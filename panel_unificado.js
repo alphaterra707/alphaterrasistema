@@ -7553,8 +7553,10 @@ export function inicializarPanelUnificado() {
       sel.dispatchEvent(new Event('change'));
     }
   };
+  const btnNuevaCompra = el('btn-nueva-compra');
   const btnNuevaVenta = el('btn-nueva-venta');
   const btnNuevoIoc = el('btn-nuevo-ioc');
+  if (btnNuevaCompra) btnNuevaCompra.addEventListener('click', () => abrirNuevoPedidoConTipo('orden_compra'));
   if (btnNuevaVenta) btnNuevaVenta.addEventListener('click', () => abrirNuevoPedidoConTipo('cash_bill'));
   if (btnNuevoIoc) btnNuevoIoc.addEventListener('click', () => abrirNuevoPedidoConTipo('paquete_ioc'));
 

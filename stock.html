@@ -1070,7 +1070,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.28.0</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.28.1</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -1299,6 +1299,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       <div class="controles">
         <button id="btn-leer-supabase" class="btn-primario" type="button">Actualizar desde Supabase</button>
         <button id="btn-conteo-fisico" type="button" title="Cargar conteo físico real de productos en el local">Cargar conteo físico</button>
+        <button id="btn-nueva-compra" class="btn-primario" type="button" hidden title="Cargar una nueva Orden de compra del centro">+ Nueva compra</button>
         <button id="btn-pendientes-recibir" type="button" title="Ver compras que llegan por partes y están pendientes de recibir">Pendientes de recibir</button>
         <button id="btn-nueva-venta" class="btn-primario" type="button" hidden title="Crear una nueva venta individual (Cash Bill) o Paquete IOC">+ Nueva venta</button>
         <button id="btn-nuevo-ioc" class="btn-primario" type="button" hidden style="background:#7e22ce;border-color:#7e22ce;" title="Cargar un nuevo Paquete IOC para un socio">+ Nuevo Paquete IOC</button>
@@ -2667,6 +2668,96 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       return '';
     }
 
+    const MAPA_ETIQUETAS_FILTROS_DXN = {
+      cn_id: 'País',
+      country: 'País',
+      cbocountry: 'País',
+      status: 'Estado',
+      cbostatus: 'Estado',
+      cboscid: 'Centro DXN',
+      sc_id: 'Centro DXN',
+      scid: 'Centro DXN',
+      branch: 'Centro DXN',
+      cbobranch: 'Centro DXN',
+      sales: 'Tipo de movimiento',
+      cbosales: 'Tipo de movimiento',
+      txttgl1: 'Fecha desde',
+      txtdate1: 'Fecha desde',
+      date1: 'Fecha desde',
+      tgl1: 'Fecha desde',
+      fromdate: 'Fecha desde',
+      txtfrom: 'Fecha desde',
+      txttgl2: 'Fecha hasta',
+      txtdate2: 'Fecha hasta',
+      date2: 'Fecha hasta',
+      tgl2: 'Fecha hasta',
+      todate: 'Fecha hasta',
+      txtto: 'Fecha hasta',
+      txtcode: 'Código de socio',
+      code: 'Código de socio',
+      mcode: 'Código de socio',
+      membercode: 'Código de socio',
+      dist_code: 'Código de socio',
+      txtname: 'Nombre',
+      name: 'Nombre',
+      mname: 'Nombre',
+      membername: 'Nombre',
+      cbomonth: 'Mes',
+      month: 'Mes',
+      bln: 'Mes',
+      cboyear: 'Año',
+      year: 'Año',
+      thn: 'Año',
+      cboprod: 'Producto',
+      prod: 'Producto',
+      product: 'Producto',
+      item_code: 'Producto',
+      pcode: 'Producto',
+      cbocat: 'Categoría',
+      category: 'Categoría',
+      cbotype: 'Tipo',
+      type: 'Tipo',
+      trtype: 'Tipo',
+      txttrx: 'Nº Comprobante',
+      trx: 'Nº Comprobante',
+      invoice: 'Nº Comprobante',
+      inv_no: 'Nº Comprobante',
+      bill_no: 'Nº Comprobante',
+      sort: 'Ordenar por',
+      cbosort: 'Ordenar por',
+      orderby: 'Ordenar por',
+      cbolimit: 'Cantidad',
+      limit: 'Cantidad',
+    };
+
+    function etiquetaLegibleFiltroDxn(campo) {
+      const raw = String(campo?.label || campo?.name || '').trim();
+      const key = String(campo?.name || '').trim().toLowerCase();
+      if (MAPA_ETIQUETAS_FILTROS_DXN[key]) return MAPA_ETIQUETAS_FILTROS_DXN[key];
+      const clean = raw
+        .replace(/^(cbo|txt|sel|chk|rad)/i, '')
+        .replace(/[_-]+/g, ' ')
+        .trim();
+      if (!clean) return raw || 'Filtro';
+      return clean.charAt(0).toUpperCase() + clean.slice(1);
+    }
+
+    function traducirOpcionFiltroDxn(txt) {
+      const s = String(txt || '').trim();
+      const low = s.toLowerCase();
+      if (low === 'with ventas' || low === 'with sales') return 'Con ventas';
+      if (low === 'without ventas' || low === 'without sales' || low === 'no sales') return 'Sin ventas';
+      if (low === 'all') return 'Todos';
+      if (low === 'active') return 'Activo';
+      if (low === 'inactive') return 'Inactivo';
+      if (low === 'pending') return 'Pendiente';
+      if (low === 'approved') return 'Aprobado';
+      if (low === 'cancelled' || low === 'canceled') return 'Anulado';
+      if (low === 'auto received') return 'Recibido automático';
+      if (low === 'yes') return 'Sí';
+      return s.replace(/\bWith\b/gi, 'Con').replace(/\bWithout\b/gi, 'Sin');
+    }
+
     function renderizarFiltrosEn(contenedor, lista) {
       contenedor.replaceChildren();
       if (!Array.isArray(lista) || !lista.length) {
@@ -2675,12 +2766,13 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       }
       for (const campo of lista) {
         const lbl = document.createElement('label');
-        lbl.textContent = campo.name;
+        lbl.textContent = etiquetaLegibleFiltroDxn(campo);
+        lbl.title = campo.name ? `Campo DXN: ${campo.name}` : '';
         if (campo.type === 'select') {
           const sel = document.createElement('select');
           sel.name = campo.name;
           for (const opt of campo.options || []) {
-            const o = new Option(opt.label || opt.value, opt.value);
+            const o = new Option(traducirOpcionFiltroDxn(opt.label || opt.value), opt.value);
             if (opt.value === campo.value) o.selected = true;
             sel.append(o);
           }
@@ -2690,6 +2782,9 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
           inp.name = campo.name;
           inp.type = campo.type === 'date' ? 'date' : 'text';
           inp.value = campo.value || '';
+          if (/tgl|date|from|to/i.test(campo.name || '') && inp.type === 'text') {
+            inp.placeholder = 'DD/MM/AAAA';
+          }
           lbl.append(inp);
         }
         contenedor.append(lbl);
@@ -3341,10 +3436,12 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       selector.replaceChildren(...modulos[nombre].map(([id, etiqueta]) => new Option(etiqueta, id)));
       const btnLeerSb = document.querySelector('#btn-leer-supabase');
       const btnCF = document.querySelector('#btn-conteo-fisico');
+      const btnNC = document.querySelector('#btn-nueva-compra');
       const btnPR = document.querySelector('#btn-pendientes-recibir');
       const btnNV = document.querySelector('#btn-nueva-venta');
       const btnNI = document.querySelector('#btn-nuevo-ioc');
       if (btnCF) btnCF.hidden = nombre !== 'Stock';
+      if (btnNC) btnNC.hidden = nombre !== 'Compras';
       if (btnPR) btnPR.hidden = !(nombre === 'Stock' || nombre === 'Compras');
       if (btnNV) btnNV.hidden = nombre !== 'Ventas';
       if (btnNI) btnNI.hidden = nombre !== 'IOC';
