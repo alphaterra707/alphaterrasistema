@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Administración Supabase | Sistema DXN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eff5f2; color: #12382e; font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    header { padding: 15px max(20px, calc((100% - 1300px) / 2)); background: #123d32; color: white; display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+    header .acciones { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+    a { color: inherit; }
+    main { max-width: 1340px; margin: auto; padding: 24px 20px 56px; }
+    h1 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); margin: 0 0 12px; letter-spacing: -0.03em; }
+    h2 { font-size: 19px; margin: 0 0 10px; }
+    h3 { font-size: 15px; margin: 14px 0 8px; }
+    nav, .controles, .fila-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+    nav { margin: 0 0 18px; }
+    [hidden] { display: none !important; }
+    button, select, input, textarea { font: inherit; border: 1px solid #96b8aa; border-radius: 8px; padding: 8px 11px; background: white; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: default; }
+    button[aria-current="page"], .btn-primario { background: #12614e; color: white; border-color: #12614e; font-weight: 600; }
+    .btn-header { background: transparent; color: white; border-color: rgba(255,255,255,0.45); padding: 6px 12px; font-size: 14px; }
+    .panel { background: white; border: 1px solid #d6e6de; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .login-card { width: min(100%, 440px); margin: 48px auto; padding: 28px; background: white; border: 1px solid #cfe0d6; border-radius: 16px; box-shadow: 0 8px 24px rgba(18, 56, 46, 0.06); }
+    .login-card label { display: grid; gap: 5px; margin: 14px 0; font-weight: 500; }
+    .login-card input { width: 100%; }
+    .login-card button[type=submit] { width: 100%; margin-top: 8px; }
+    .campo { display: grid; gap: 4px; font-size: 13px; color: #3d5d51; min-width: 150px; flex: 1 1 160px; }
+    .campo input, .campo select, .campo textarea { width: 100%; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi { background: #f4faf7; border: 1px solid #d6e6de; border-radius: 10px; padding: 11px 14px; }
+    .kpi span { display: block; font-size: 12px; color: #4b6d60; }
+    .kpi strong { font-size: 20px; color: #12382e; font-variant-numeric: tabular-nums; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid #cfe0d6; background: #f4f9f6; color: #35584b; }
+    .pill.ok { background: #e6f6ed; border-color: #8fd1ae; color: #0e5a3b; }
+    .pill.warn { background: #fef7e6; border-color: #e6c47a; color: #7a5200; }
+    .pill.err { background: #fdeeee; border-color: #ebb0b0; color: #8f1d1d; }
+    .alerta { margin: 12px 0; padding: 10px 13px; border-radius: 8px; font-size: 13px; white-space: pre-wrap; }
+    .alerta.err { background: #fdeeee; border: 1px solid #ebb0b0; color: #8f1d1d; }
+    .alerta.ok { background: #e6f6ed; border: 1px solid #8fd1ae; color: #0e5a3b; }
+    .alerta.info { background: #eef6f9; border: 1px solid #b5d4e0; color: #1b4b5c; }
+    .tabla { overflow: auto; margin-top: 10px; max-height: 480px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #dce8e0; }
+    th { background: #edf5f0; position: sticky; top: 0; white-space: nowrap; }
+    tr.clickeable { cursor: pointer; }
+    tr.clickeable:hover { background: #e8f5ef; }
+    .num { font-variant-numeric: tabular-nums; text-align: right; }
+    .mapeo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 12px 0; padding: 12px; background: #f7fbf9; border: 1px solid #d6e6de; border-radius: 10px; }
+    .modal-fondo { position: fixed; inset: 0; background: rgba(12, 34, 28, 0.45); display: grid; place-items: center; padding: 20px; z-index: 50; }
+    .modal-caja { width: min(100%, 960px); max-height: 90vh; overflow: auto; background: white; border-radius: 14px; border: 1px solid #cfe0d6; padding: 22px 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); }
+    .modal-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #e1ede6; padding-bottom: 12px; margin-bottom: 14px; }
+    small.muted { color: #547568; }
+  
+/* Rediseño integral DXN · administración */
+:root{--dxn-green:#55b987;--dxn-deep:#176d4d;--dxn-ink:#263d34;--dxn-muted:#7b8983;--dxn-bg:#f4f6f8;--dxn-line:#e8edef}
+body{background:var(--dxn-bg);color:var(--dxn-ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:20;background:#fff;color:#2d453a;border-bottom:1px solid #e8edef;box-shadow:0 3px 12px #15372e06;padding:14px clamp(18px,3vw,42px)}header>strong{font-size:14px;letter-spacing:-.02em}header .acciones{gap:10px;font-size:12px}header a{color:#4d675a;text-decoration:none;font-weight:650}header a:hover{color:#238057}main{max-width:1500px;padding:26px clamp(16px,3vw,42px) 56px}
+#vista-login{background:#fff;border:1px solid #e8edef;border-radius:15px;box-shadow:0 14px 45px #193e2d0a;padding:26px;width:min(100%,500px);margin:38px auto}
+#vista-login h1{color:#263d34;font-size:28px;letter-spacing:-.05em}
+#vista-app #admin-nav{position:fixed;z-index:15;left:0;top:62px;bottom:0;width:220px;background:linear-gradient(180deg,#55b987,#49ad7b);padding:22px 13px;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow:auto}
+#admin-nav button{border:0;background:transparent;color:#effaf4;text-align:left;padding:11px;border-radius:9px;font-size:12px;font-weight:650}
+#admin-nav button:hover{background:#ffffff20}#admin-nav button[aria-current="page"]{background:#fff;color:#287753;box-shadow:0 6px 16px #155a3d22}
+#vista-app>section.panel{margin:0 0 16px 240px;max-width:none;background:#fff;border:1px solid var(--dxn-line);border-radius:13px;padding:19px;box-shadow:0 5px 18px #173b2d05}
+.panel{border-color:var(--dxn-line)}h1,h2,h3{color:#2b4238;letter-spacing:-.025em}h2{font-size:19px}small.muted,.muted{color:#7b8983!important}
+button,select,input,textarea{border:1px solid #e1e8e4;border-radius:8px;color:#344a40;background:#fff;font-size:12px}button{font-weight:650;transition:background .15s,border-color .15s,transform .15s}button:hover:not(:disabled){border-color:#74bf96;transform:translateY(-1px)}.btn-primario{background:#27825a!important;border-color:#27825a!important;color:#fff!important}.btn-primario:hover:not(:disabled){background:#1e704d!important}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#58b785;box-shadow:0 0 0 3px #58b78520}.kpi{background:#f8fbf9;border:1px solid #edf1ee;border-radius:11px}.kpi span{color:#829089;font-size:11px}.kpi strong{color:#2b473a}.tabla{border:1px solid #edf0f2;border-radius:10px;margin-top:12px;max-height:65vh;overflow:auto}table{font-size:12px}th,td{padding:10px 11px;border-bottom:1px solid #edf0f2}th{position:sticky;top:0;background:#f8faf9;color:#64746c;font-size:10px;text-transform:uppercase;letter-spacing:.045em;z-index:1}tbody tr:hover{background:#f8fcf9}.alerta{border-radius:10px}
+@media(max-width:820px){header{position:relative;flex-wrap:wrap}#vista-app #admin-nav{position:static;width:auto;height:auto;flex-direction:row;overflow:auto;margin:0 0 15px;padding:10px;border-radius:11px}#admin-nav button{white-space:nowrap;background:#ffffff20}#admin-nav button[aria-current="page"]{background:white;color:#287753}#vista-app>section.panel{margin-left:0}main{padding:18px 14px 38px}}@media(max-width:560px){header{padding:12px 14px}header .acciones{gap:8px;font-size:11px}main{padding:14px 10px 28px}#vista-login{margin:20px auto;padding:20px}.panel{padding:13px}#admin-nav{gap:4px!important}#admin-nav button{font-size:10px;padding:8px}}
+
+/* Gestión editorial de artículos */
+.article-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}.article-eyebrow{display:block;text-transform:uppercase;color:#2b8a60;letter-spacing:.13em;font-size:9px;font-weight:800;margin-bottom:5px}.article-head h2{margin:0 0 4px}.article-preview{display:inline-flex;align-items:center;background:#fff;border:1px solid #dfe9e3;border-radius:9px;padding:10px 13px;color:#27815a;text-decoration:none;font-size:11px;font-weight:750;white-space:nowrap}.article-grid{display:grid;grid-template-columns:minmax(270px,360px) minmax(0,1fr);gap:16px;align-items:start}.article-editor,.article-list{background:#fff;border:1px solid #e8edef;border-radius:12px;padding:16px}.article-editor{display:grid;gap:10px}.editor-title{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0f2;padding-bottom:10px}.editor-title h3,.article-list-head h3{margin:0;font-size:14px}.editor-title span{font-size:9px;letter-spacing:.12em;color:#9ca5a0;font-weight:800}.article-editor>label:not(.article-check){display:grid;gap:5px;font-size:10px;font-weight:700;color:#50645a}.article-editor input,.article-editor select,.article-editor textarea{width:100%;font-size:11px;padding:9px 10px}.article-editor textarea{resize:vertical;line-height:1.5}.article-image-preview{height:132px;border:1px dashed #d6e2db;border-radius:9px;background:#fafcfb;display:grid;place-items:center;overflow:hidden;color:#9aa49f;font-size:10px}.article-image-preview img{max-width:100%;max-height:100%;object-fit:contain}.article-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.article-numbers label{display:grid;gap:5px;font-size:10px;font-weight:700;color:#50645a}.article-check{display:flex;align-items:center;gap:8px;font-size:10px;color:#53655c}.article-check input{width:15px;height:15px;accent-color:#27825a}.article-actions{display:flex;flex-wrap:wrap;gap:8px}.article-actions button{font-size:10px}.article-list-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.article-list-head small{font-size:10px}.article-search{display:flex;align-items:center;gap:7px;margin:12px 0;color:#88948e}.article-search input{flex:1;min-width:100px;font-size:11px}.article-table-img{width:38px;height:38px;object-fit:contain;border:1px solid #eee;border-radius:6px;background:white}.article-product-cell{display:flex;align-items:center;gap:9px;min-width:170px}.article-product-cell strong{display:block;font-size:10px}.article-product-cell small{display:block;color:#929b96;font-size:9px;margin-top:3px}.article-row-actions{display:flex;gap:5px;white-space:nowrap}.article-row-actions button{font-size:9px;padding:6px 8px}.article-state{font-size:9px;font-weight:750;color:#4e946a}.article-state.off{color:#929b96}.article-list .tabla{max-height:68vh}@media(max-width:1050px){.article-grid{grid-template-columns:1fr}.article-editor{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-title,.article-image-preview,.article-actions,#articulos-msg{grid-column:1/-1}}@media(max-width:700px){.article-head{align-items:flex-start;flex-direction:column}.article-editor{grid-template-columns:1fr}.editor-title,.article-image-preview,.article-actions,#articulos-msg{grid-column:auto}.article-list{padding:10px}.article-product-cell{min-width:140px}}
+
+</style>
+</head>
+<body>
+  <header>
+    <strong>Sistema DXN — Base de Datos Administrativa (Supabase)</strong>
+    <div class="acciones">
+      <a href="/panel">Panel OBS6 existente</a>
+      <a href="/">Login OBS6</a>
+      <span id="admin-email-badge" class="pill" hidden></span>
+      <button id="btn-logout-admin" class="btn-header" type="button" hidden>Cerrar sesión admin</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- BLOQUE DE ACCESO ÚNICO DE ADMINISTRADOR (SIN REGISTRO PÚBLICO) -->
+    <section id="vista-login" class="login-card">
+      <strong>Acceso exclusivo de administrador</strong>
+      <h1 style="margin-top:6px;">Iniciar sesión</h1>
+      <p style="color:#49675a;margin:0 0 12px;">
+        Ingresá con tu usuario administrador de Supabase. Los socios no tienen cuentas de acceso y el registro público está deshabilitado.
+      </p>
+      <div style="margin-bottom:12px;">
+        <span id="login-cfg-pill" class="pill">Verificando configuración local…</span>
+      </div>
+      <form id="form-admin-login">
+        <label>
+          Email del administrador
+          <input name="email" type="email" autocomplete="username" required>
+        </label>
+        <label>
+          Contraseña
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button id="btn-login-admin" class="btn-primario" type="submit">Entrar al panel administrativo</button>
+      </form>
+      <div id="login-error" class="alerta err" hidden></div>
+    </section>
+
+    <!-- ESPACIO ADMINISTRATIVO PROTEGIDO POR SESIÓN + RLS -->
+    <section id="vista-app" hidden>
+      <nav aria-label="Secciones administrativas" id="admin-nav">
+        <button type="button" data-sec="socios" aria-current="page">Socios</button>
+        <button type="button" data-sec="importar">Importar ventas</button>
+        <button type="button" data-sec="stock">Stock (productos y movimientos)</button>
+        <button type="button" data-sec="articulos">Artículos de la tienda</button>
+        <button type="button" data-sec="importaciones">Historial de importaciones</button>
+        <button type="button" data-sec="conexion">Conexión Supabase</button>
+      </nav>
+
+      <!-- 1. SOCIOS (PERFILES CALCULADOS DESDE TRANSACCIONES) -->
+      <section id="sec-socios" class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2>Perfiles de socios</h2>
+            <small class="muted">
+              Clientes registrados a partir de compras en el negocio. Todos los totales (PV, SV, importe, primera y última compra) se calculan desde <code>ventas_transacciones</code>.
+            </small>
+          </div>
+          <button id="btn-refrescar-socios" class="btn-primario" type="button">Actualizar</button>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><span>Socios registrados</span><strong id="kpi-soc-cant">0</strong></div>
+          <div class="kpi"><span>PV acumulado</span><strong id="kpi-soc-pv">0,00</strong></div>
+          <div class="kpi"><span>SV acumulado</span><strong id="kpi-soc-sv">0,00</strong></div>
+          <div class="kpi"><span>Importe acumulado</span><strong id="kpi-soc-imp">0,00</strong></div>
+        </div>
+
+        <div class="controles">
+          <input id="filtro-socios" type="search" placeholder="Buscar por código, nombre, teléfono o email…" style="min-width:260px;">
+          <label>Ordenar
+            <select id="orden-socios">
+              <option value="pv">Mayor PV</option>
+              <option value="importe">Mayor importe</option>
+              <option value="ultima">Última compra</option>
+              <option value="nombre">Nombre (A–Z)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="socios-msg" class="alerta info" hidden></div>
+
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th class="num">Compras</th>
+                <th>Primera compra</th>
+                <th>Última compra</th>
+                <th class="num">Total PV</th>
+                <th class="num">Total SV</th>
+                <th class="num">Total importe</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-socios"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. IMPORTAR VENTAS (VISTA PREVIA + VALIDACIÓN + DUPLICADOS) -->
+      <section id="sec-importar" class="panel" hidden>
+        <h2>Importar reporte de ventas</h2>
+        <small class="muted">
+          Subí un reporte exportado por el administrador (<code>.csv</code>, <code>.tsv</code>, <code>.xls</code> HTML o <code>.xlsx</code>).
+          Primero verás la vista previa, la validación de columnas y los duplicados detectados antes de confirmar.
+          Re-importar el mismo archivo no duplica ventas.
+        </small>
+
+        <div class="controles" style="margin-top:14px;">
+          <input id="archivo-ventas" type="file" accept=".csv,.tsv,.txt,.xls,.xlsx,.html,.htm">
+          <button id="btn-revalidar" type="button" hidden>Revalidar vista previa</button>
+          <button id="btn-confirmar-import" class="btn-primario" type="button" disabled>Confirmar importación</button>
+        </div>
+
+        <div id="import-alerta" class="alerta info" hidden></div>
+
+        <!-- Mapeo de columnas detectadas -->
+        <div id="bloque-mapeo" hidden>
+          <h3>1. Validación y asignación de columnas</h3>
+          <div id="mapeo-grid" class="mapeo-grid"></div>
+        </div>
+
+        <!-- Resumen previo a confirmar -->
+        <div id="bloque-resumen-import" hidden>
+          <h3>2. Resumen antes de confirmar</h3>
+          <div class="kpis">
+            <div class="kpi"><span>Filas leídas</span><strong id="imp-total">0</strong></div>
+            <div class="kpi"><span>Nuevas a importar</span><strong id="imp-nuevas">0</strong></div>
+            <div class="kpi"><span>Duplicadas (se omiten)</span><strong id="imp-dup">0</strong></div>
+            <div class="kpi"><span>Con error (se omiten)</span><strong id="imp-err">0</strong></div>
+            <div class="kpi"><span>Socios nuevos</span><strong id="imp-soc-nuevos">0</strong></div>
+            <div class="kpi"><span>PV nuevas</span><strong id="imp-pv">0,00</strong></div>
+            <div class="kpi"><span>SV nuevas</span><strong id="imp-sv">0,00</strong></div>
+            <div class="kpi"><span>Importe nuevas</span><strong id="imp-monto">0,00</strong></div>
+          </div>
+
+          <div id="import-errores-detalle" class="alerta err" hidden></div>
+
+          <h3>3. Vista previa de filas (primeras 50)</h3>
+          <div class="tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fila</th>
+                  <th>Estado</th>
+                  <th>Fecha</th>
+                  <th>Nº Transacción</th>
+                  <th>ID único</th>
+                  <th>Código socio</th>
+                  <th>Nombre socio</th>
+                  <th class="num">PV</th>
+                  <th class="num">SV</th>
+                  <th class="num">Importe</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-preview"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. STOCK (PRODUCTOS Y MOVIMIENTOS EN SUPABASE) -->
+      <section id="sec-stock" class="panel" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2>Stock — Productos y movimientos</h2>
+            <small class="muted">Persistencia en <code>public.productos</code> y <code>public.stock_movimientos</code> sin tocar datos previos.</small>
+          </div>
+          <button id="btn-refrescar-stock" class="btn-primario" type="button">Actualizar stock</button>
+        </div>
+
+        <h3>Agregar o actualizar producto</h3>
+        <form id="form-producto" class="fila-form" style="margin-bottom:16px;">
+          <label class="campo">Código *<input name="codigo" required></label>
+          <label class="campo" style="flex:2 1 220px;">Nombre *<input name="nombre" required></label>
+          <label class="campo">Categoría<input name="categoria"></label>
+          <label class="campo">Stock inicial/actual<input name="stock_actual" type="number" step="0.01" value="0"></label>
+          <label class="campo">Stock mínimo<input name="stock_minimo" type="number" step="0.01" value="0"></label>
+          <label class="campo">PV unit.<input name="pv_unitario" type="number" step="0.01" value="0"></label>
+          <label class="campo">SV unit.<input name="sv_unitario" type="number" step="0.01" value="0"></label>
+          <label class="campo">Precio unit.<input name="precio_unitario" type="number" step="0.01" value="0"></label>
+          <button type="submit" class="btn-primario">Guardar producto</button>
+        </form>
+
+        <h3>Registrar movimiento de stock</h3>
+        <form id="form-movimiento" class="fila-form" style="margin-bottom:14px;">
+          <label class="campo" style="flex:2 1 240px;">Producto *
+            <select name="producto_id" id="mov-producto" required></select>
+          </label>
+          <label class="campo">Tipo *
+            <select name="tipo" required>
+              <option value="ingreso">Ingreso (+)</option>
+              <option value="recepcion">Recepción (+)</option>
+              <option value="apertura">Apertura (+)</option>
+              <option value="egreso">Egreso (-)</option>
+              <option value="venta">Venta (-)</option>
+              <option value="ajuste">Ajuste (+/-)</option>
+            </select>
+          </label>
+          <label class="campo">Cantidad *<input name="cantidad" type="number" step="0.01" required></label>
+          <label class="campo">Referencia<input name="referencia" placeholder="Ej: Remito / Cash Bill"></label>
+          <label class="campo">Observaciones<input name="observaciones"></label>
+          <button type="submit" class="btn-primario">Registrar movimiento</button>
+        </form>
+
+        <div id="stock-msg" class="alerta info" hidden></div>
+
+        <h3>Catálogo de productos</h3>
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th class="num">Stock actual</th>
+                <th class="num">Mínimo</th>
+                <th class="num">PV</th>
+                <th class="num">SV</th>
+                <th class="num">Precio</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-productos"></tbody>
+          </table>
+        </div>
+
+        <h3>Últimos movimientos de stock</h3>
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>Tipo</th>
+                <th class="num">Cantidad</th>
+                <th class="num">Stock resultante</th>
+                <th>Referencia</th>
+                <th>Observaciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-movimientos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Gestión editorial de la tienda pública -->
+      <section id="sec-articulos" class="panel" hidden>
+        <div class="article-head"><div><span class="article-eyebrow">Catálogo público</span><h2>Gestión de artículos</h2><small class="muted">Editá nombres, descripciones, fotos, precios y qué artículos se muestran en la tienda.</small></div><a class="article-preview" href="/panel?view=tienda" target="_blank" rel="noopener">Ver tienda pública ↗</a></div>
+        <div class="article-grid">
+          <form id="form-articulo" class="article-editor">
+            <input type="hidden" name="id">
+            <div class="editor-title"><h3 id="articulo-form-title">Nuevo artículo</h3><span id="articulo-form-code">ALTA</span></div>
+            <label>Código del producto *<input name="codigo" required maxlength="40" placeholder="Ej. FB396"></label>
+            <label>Nombre que verá el cliente *<input name="nombre" required maxlength="180" placeholder="Nombre del producto"></label>
+            <label>Categoría<select name="categoria"><option value="fb">Alimentos y bebidas</option><option value="hfs">Suplementos alimenticios</option><option value="pc">Cuidado personal</option><option value="sc">Cuidado de la piel</option></select></label>
+            <label>Descripción<textarea name="descripcion" rows="5" placeholder="Información del artículo para la tienda"></textarea></label>
+            <label>URL de la imagen<input name="imagen_url" type="url" placeholder="https://…/producto.jpg"></label>
+            <div class="article-image-preview"><img id="articulo-image-preview" alt="Vista previa de la imagen" hidden><span id="articulo-image-placeholder">La foto aparecerá acá</span></div>
+            <div class="article-numbers"><label>Precio de venta<input name="precio_unitario" type="number" min="0" step="0.01" value="0"></label><label>Puntos PV<input name="pv_unitario" type="number" min="0" step="0.01" value="0"></label><label>Puntos SV<input name="sv_unitario" type="number" min="0" step="0.01" value="0"></label><label>Orden<input name="orden_tienda" type="number" step="1" value="0"></label></div>
+            <label class="article-check"><input name="visible_tienda" type="checkbox" checked> Publicar en la tienda</label>
+            <label class="article-check"><input name="activo" type="checkbox" checked> Artículo activo en el sistema</label>
+            <div class="article-actions"><button type="submit" class="btn-primario" id="btn-guardar-articulo">Guardar artículo</button><button type="button" id="btn-cancelar-articulo">Limpiar formulario</button></div>
+            <div id="articulos-msg" class="alerta info" hidden></div>
+          </form>
+          <section class="article-list"><div class="article-list-head"><div><h3>Artículos registrados</h3><small id="articulos-count" class="muted">Cargando…</small></div><button type="button" id="btn-refrescar-articulos">Actualizar lista</button></div><label class="article-search">⌕ <input id="filtro-articulos" type="search" placeholder="Buscar código o nombre…"></label><div class="tabla"><table><thead><tr><th>Artículo</th><th>Categoría</th><th>Precio</th><th>En tienda</th><th>Acciones</th></tr></thead><tbody id="tbody-articulos"></tbody></table></div></section>
+        </div>
+      </section>
+
+      <!-- 4. HISTORIAL DE IMPORTACIONES -->
+      <section id="sec-importaciones" class="panel" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h2>Historial de importaciones</h2>
+          <button id="btn-refrescar-imports" class="btn-primario" type="button">Actualizar</button>
+        </div>
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Archivo</th>
+                <th>Estado</th>
+                <th class="num">Filas</th>
+                <th class="num">Insertadas</th>
+                <th class="num">Duplicadas</th>
+                <th class="num">Errores</th>
+                <th class="num">Socios nuevos</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-importaciones"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. CONEXIÓN Y DIAGNÓSTICO SUPABASE -->
+      <section id="sec-conexion" class="panel" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2>Diagnóstico de conexión Supabase</h2>
+            <small class="muted">Comprueba la sesión de administrador, RLS y que existan las tablas/vistas de la migración.</small>
+          </div>
+          <button id="btn-probar-conexion" class="btn-primario" type="button">Probar conexión</button>
+        </div>
+        <div id="diag-resumen" class="alerta info" style="margin-top:12px;"></div>
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr><th>Tabla / Vista</th><th>Estado</th><th>Filas / Detalle</th></tr>
+            </thead>
+            <tbody id="tbody-diag"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- MODAL PERFIL DEL SOCIO -->
+  <div id="modal-socio" class="modal-fondo" hidden>
+    <div class="modal-caja" role="dialog" aria-modal="true">
+      <div class="modal-cab">
+        <div>
+          <h2 id="ms-nombre" style="margin:0;">Socio</h2>
+          <small id="ms-codigo" class="muted"></small>
+        </div>
+        <button id="ms-cerrar" type="button">✕ Cerrar</button>
+      </div>
+
+      <div class="kpis" id="ms-kpis"></div>
+
+      <form id="form-socio-datos" class="fila-form" style="margin-bottom:14px;">
+        <input type="hidden" name="id">
+        <label class="campo">Nombre<input name="nombre" required></label>
+        <label class="campo">Teléfono<input name="telefono"></label>
+        <label class="campo">Email<input name="email" type="email"></label>
+        <label class="campo" style="flex:2 1 240px;">Notas<input name="notas"></label>
+        <button type="submit" class="btn-primario">Guardar datos de contacto</button>
+      </form>
+      <div id="ms-msg" class="alerta ok" hidden></div>
+
+      <h3>Compras registradas en <code>ventas_transacciones</code></h3>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Nº Transacción</th>
+              <th>Producto</th>
+              <th class="num">Cant.</th>
+              <th class="num">PV</th>
+              <th class="num">SV</th>
+              <th class="num">Importe</th>
+            </tr>
+          </thead>
+          <tbody id="ms-compras"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      obtenerConfigSupabase,
+      obtenerSupabase,
+      verificarAdminActual,
+      iniciarSesionAdmin,
+      cerrarSesionAdmin,
+      diagnosticarEsquema,
+    } from '/supabase_client.js';
+
+    const vistaLogin = document.querySelector('#vista-login');
+    const vistaApp = document.querySelector('#vista-app');
+    const loginCfgPill = document.querySelector('#login-cfg-pill');
+    const loginError = document.querySelector('#login-error');
+    const formAdminLogin = document.querySelector('#form-admin-login');
+    const btnLoginAdmin = document.querySelector('#btn-login-admin');
+    const adminEmailBadge = document.querySelector('#admin-email-badge');
+    const btnLogoutAdmin = document.querySelector('#btn-logout-admin');
+
+    const fmtNum = (n) => Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtFechaHora = (iso) => (iso ? new Date(iso).toLocaleString('es-AR') : '—');
+
+    function mostrarAlerta(el, tipo, texto) {
+      if (!texto) {
+        el.hidden = true;
+        el.textContent = '';
+        return;
+      }
+      el.className = 'alerta ' + tipo;
+      el.textContent = texto;
+      el.hidden = false;
+    }
+
+    // -------------------------------------------------------------------------
+    // NAVEGACIÓN
+    // -------------------------------------------------------------------------
+    const secciones = ['socios', 'importar', 'stock', 'articulos', 'importaciones', 'conexion'];
+    function mostrarSeccion(id) {
+      for (const s of secciones) {
+        document.querySelector('#sec-' + s).hidden = s !== id;
+      }
+      for (const b of document.querySelectorAll('#admin-nav button')) {
+        b.setAttribute('aria-current', b.dataset.sec === id ? 'page' : 'false');
+      }
+      if (id === 'socios') cargarSocios();
+      if (id === 'stock') cargarStock();
+      if (id === 'articulos') cargarArticulos();
+      if (id === 'importaciones') cargarImportaciones();
+      if (id === 'conexion') correrDiagnostico();
+    }
+
+    for (const b of document.querySelectorAll('#admin-nav button')) {
+      b.addEventListener('click', () => mostrarSeccion(b.dataset.sec));
+    }
+
+    // -------------------------------------------------------------------------
+    // AUTENTICACIÓN DE ADMINISTRADOR ÚNICO
+    // -------------------------------------------------------------------------
+    async function activarWorkspace(user) {
+      vistaLogin.hidden = true;
+      vistaApp.hidden = false;
+      adminEmailBadge.textContent = 'Admin: ' + (user.email || user.id);
+      adminEmailBadge.className = 'pill ok';
+      adminEmailBadge.hidden = false;
+      btnLogoutAdmin.hidden = false;
+      mostrarSeccion('socios');
+    }
+
+    function mostrarPantallaLogin(msg = '') {
+      vistaApp.hidden = true;
+      vistaLogin.hidden = false;
+      adminEmailBadge.hidden = true;
+      btnLogoutAdmin.hidden = true;
+      mostrarAlerta(loginError, 'err', msg);
+    }
+
+    formAdminLogin.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      btnLoginAdmin.disabled = true;
+      mostrarAlerta(loginError, 'err', '');
+      try {
+        const email = formAdminLogin.elements.email.value.trim();
+        const password = formAdminLogin.elements.password.value;
+        const { user } = await iniciarSesionAdmin(email, password);
+        formAdminLogin.elements.password.value = '';
+        await activarWorkspace(user);
+      } catch (err) {
+        mostrarAlerta(loginError, 'err', err?.message || String(err));
+      } finally {
+        btnLoginAdmin.disabled = false;
+      }
+    });
+
+    btnLogoutAdmin.addEventListener('click', async () => {
+      await cerrarSesionAdmin();
+      mostrarPantallaLogin('');
+    });
+
+    // -------------------------------------------------------------------------
+    // 1. SOCIOS (LEYENDO DE v_socios_resumen)
+    // -------------------------------------------------------------------------
+    let sociosCache = [];
+
+    function renderizarSocios() {
+      const tbody = document.querySelector('#tbody-socios');
+      tbody.replaceChildren();
+      const q = document.querySelector('#filtro-socios').value.trim().toLowerCase();
+      const ord = document.querySelector('#orden-socios').value;
+
+      const filtrados = sociosCache
+        .filter((s) => !q || `${s.codigo_socio} ${s.nombre} ${s.telefono || ''} ${s.email || ''}`.toLowerCase().includes(q))
+        .sort((a, b) => {
+          if (ord === 'pv') return Number(b.total_pv) - Number(a.total_pv);
+          if (ord === 'importe') return Number(b.total_importe) - Number(a.total_importe);
+          if (ord === 'ultima') return String(b.ultima_compra || '').localeCompare(String(a.ultima_compra || ''));
+          return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es');
+        });
+
+      let pv = 0, sv = 0, imp = 0;
+      for (const s of filtrados) {
+        pv += Number(s.total_pv || 0);
+        sv += Number(s.total_sv || 0);
+        imp += Number(s.total_importe || 0);
+        const tr = tbody.insertRow();
+        tr.className = 'clickeable';
+        tr.insertCell().textContent = s.codigo_socio;
+        tr.insertCell().textContent = s.nombre;
+        const cComp = tr.insertCell(); cComp.className = 'num'; cComp.textContent = String(s.cantidad_compras || 0);
+        tr.insertCell().textContent = s.primera_compra || '—';
+        tr.insertCell().textContent = s.ultima_compra || '—';
+        const cPv = tr.insertCell(); cPv.className = 'num'; cPv.textContent = fmtNum(s.total_pv);
+        const cSv = tr.insertCell(); cSv.className = 'num'; cSv.textContent = fmtNum(s.total_sv);
+        const cIm = tr.insertCell(); cIm.className = 'num'; cIm.textContent = fmtNum(s.total_importe);
+        tr.addEventListener('click', () => abrirPerfilSocio(s));
+      }
+
+      document.querySelector('#kpi-soc-cant').textContent = String(filtrados.length);
+      document.querySelector('#kpi-soc-pv').textContent = fmtNum(pv);
+      document.querySelector('#kpi-soc-sv').textContent = fmtNum(sv);
+      document.querySelector('#kpi-soc-imp').textContent = fmtNum(imp);
+    }
+
+    async function cargarSocios() {
+      const msgEl = document.querySelector('#socios-msg');
+      mostrarAlerta(msgEl, 'info', 'Cargando socios desde Supabase…');
+      try {
+        const sb = await obtenerSupabase();
+        const { data, error } = await sb
+          .from('v_socios_resumen')
+          .select('*')
+          .order('total_pv', { ascending: false });
+        if (error) throw error;
+        sociosCache = data || [];
+        renderizarSocios();
+        if (!sociosCache.length) {
+          mostrarAlerta(msgEl, 'info', 'Todavía no hay socios cargados. Importá un reporte de ventas en "Importar ventas" para crear perfiles automáticamente.');
+        } else {
+          mostrarAlerta(msgEl, 'info', '');
+        }
+      } catch (err) {
+        mostrarAlerta(msgEl, 'err', 'No se pudieron cargar socios: ' + (err?.message || err));
+      }
+    }
+
+    document.querySelector('#btn-refrescar-socios').addEventListener('click', cargarSocios);
+    document.querySelector('#filtro-socios').addEventListener('input', renderizarSocios);
+    document.querySelector('#orden-socios').addEventListener('change', renderizarSocios);
+
+    // Modal perfil del socio
+    const modalSocio = document.querySelector('#modal-socio');
+    const formSocioDatos = document.querySelector('#form-socio-datos');
+    const msMsg = document.querySelector('#ms-msg');
+
+    async function abrirPerfilSocio(socio) {
+      document.querySelector('#ms-nombre').textContent = socio.nombre;
+      document.querySelector('#ms-codigo').textContent = `Código de socio: ${socio.codigo_socio}`;
+      formSocioDatos.elements.id.value = socio.id;
+      formSocioDatos.elements.nombre.value = socio.nombre || '';
+      formSocioDatos.elements.telefono.value = socio.telefono || '';
+      formSocioDatos.elements.email.value = socio.email || '';
+      formSocioDatos.elements.notas.value = socio.notas || '';
+      mostrarAlerta(msMsg, 'ok', '');
+
+      const kpis = document.querySelector('#ms-kpis');
+      kpis.replaceChildren();
+      for (const [label, val] of [
+        ['Primera compra', socio.primera_compra || '—'],
+        ['Última compra', socio.ultima_compra || '—'],
+        ['Compras', String(socio.cantidad_compras || 0)],
+        ['Total PV', fmtNum(socio.total_pv)],
+        ['Total SV', fmtNum(socio.total_sv)],
+        ['Total importe', fmtNum(socio.total_importe)],
+      ]) {
+        const d = document.createElement('div');
+        d.className = 'kpi';
+        d.innerHTML = `<span>${label}</span><strong>${val}</strong>`;
+        kpis.append(d);
+      }
+
+      const tbody = document.querySelector('#ms-compras');
+      tbody.replaceChildren();
+      const trLoad = tbody.insertRow();
+      trLoad.insertCell().textContent = 'Cargando compras…';
+      modalSocio.hidden = false;
+
+      try {
+        const sb = await obtenerSupabase();
+        const { data, error } = await sb
+          .from('ventas_transacciones')
+          .select('fecha_venta, numero_transaccion, producto_codigo, producto_nombre, cantidad, pv, sv, importe')
+          .eq('socio_id', socio.id)
+          .order('fecha_venta', { ascending: false });
+        if (error) throw error;
+        tbody.replaceChildren();
+        if (!data?.length) {
+          const tr = tbody.insertRow();
+          tr.insertCell().textContent = 'Este socio no tiene transacciones registradas.';
+          return;
+        }
+        for (const v of data) {
+          const tr = tbody.insertRow();
+          tr.insertCell().textContent = v.fecha_venta;
+          tr.insertCell().textContent = v.numero_transaccion;
+          tr.insertCell().textContent = [v.producto_codigo, v.producto_nombre].filter(Boolean).join(' — ') || '—';
+          const cCant = tr.insertCell(); cCant.className = 'num'; cCant.textContent = v.cantidad != null ? String(v.cantidad) : '—';
+          const cPv = tr.insertCell(); cPv.className = 'num'; cPv.textContent = fmtNum(v.pv);
+          const cSv = tr.insertCell(); cSv.className = 'num'; cSv.textContent = fmtNum(v.sv);
+          const cIm = tr.insertCell(); cIm.className = 'num'; cIm.textContent = fmtNum(v.importe);
+        }
+      } catch (err) {
+        tbody.replaceChildren();
+        const tr = tbody.insertRow();
+        tr.insertCell().textContent = 'Error cargando compras: ' + (err?.message || err);
+      }
+    }
+
+    formSocioDatos.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      try {
+        const sb = await obtenerSupabase();
+        const id = formSocioDatos.elements.id.value;
+        const { error } = await sb
+          .from('socios')
+          .update({
+            nombre: formSocioDatos.elements.nombre.value.trim(),
+            telefono: formSocioDatos.elements.telefono.value.trim() || null,
+            email: formSocioDatos.elements.email.value.trim() || null,
+            notas: formSocioDatos.elements.notas.value.trim() || null,
+          })
+          .eq('id', id);
+        if (error) throw error;
+        mostrarAlerta(msMsg, 'ok', 'Datos del socio actualizados.');
+        cargarSocios();
+      } catch (err) {
+        mostrarAlerta(msMsg, 'err', 'Error al guardar: ' + (err?.message || err));
+      }
+    });
+
+    document.querySelector('#ms-cerrar').addEventListener('click', () => { modalSocio.hidden = true; });
+    modalSocio.addEventListener('click', (e) => { if (e.target === modalSocio) modalSocio.hidden = true; });
+
+    // -------------------------------------------------------------------------
+    // 2. IMPORTAR REPORTE DE VENTAS (PARSEO + MAPEO + VISTA PREVIA + DEDUP)
+    // -------------------------------------------------------------------------
+    const CAMPOS_IMPORT = [
+      { key: 'fecha', label: 'Fecha *', req: true, rx: /fecha|date/i },
+      { key: 'codigo_socio', label: 'Código de socio *', req: true, rx: /c[oó]digo.*(miembro|socio)|member.*(code|id|no)|dist.*(code|id)|\bsocio\b|\bmiembro\b/i },
+      { key: 'nombre_socio', label: 'Nombre del socio *', req: true, rx: /nombre.*(miembro|socio)|member.*name|\bnombre\b|\bname\b/i },
+      { key: 'numero_transaccion', label: 'Nº / ID transacción *', req: true, rx: /transacci|trx|cash\s*bill|recibo|factura|invoice|bill.*no|comprobante/i },
+      { key: 'pv', label: 'PV *', req: true, rx: /\btotal\s*pv\b|\bpv\b|punt/i },
+      { key: 'sv', label: 'SV *', req: true, rx: /\btotal\s*sv\b|\bsv\b/i },
+      { key: 'importe', label: 'Importe *', req: true, rx: /importe|monto|amount|total.*(amt|net|valor|precio)|precio|valor|\btotal\b/i },
+      { key: 'producto_codigo', label: 'Código producto (opc.)', req: false, rx: /c[oó]digo.*producto|product.*code|\bsku\b/i },
+      { key: 'producto_nombre', label: 'Nombre producto (opc.)', req: false, rx: /nombre.*producto|product.*name|\bproducto\b|\bproduct\b|descripci/i },
+      { key: 'cantidad', label: 'Cantidad (opc.)', req: false, rx: /\bcant|\bqty\b|quantity/i },
+    ];
+
+    let importRaw = { nombreArchivo: '', encabezados: [], filas: [] };
+    let importEvaluado = null;
+
+    function parsearCSVTexto(texto) {
+      const limpio = texto.replace(/^\uFEFF/, '');
+      const primera = limpio.split(/\r?\n/).find((l) => l.trim()) || '';
+      const delim = (primera.match(/\t/g) || []).length >= 2
+        ? '\t'
+        : (primera.match(/;/g) || []).length > (primera.match(/,/g) || []).length
+          ? ';'
+          : ',';
+
+      const filas = [];
+      let fila = [];
+      let celda = '';
+      let enComillas = false;
+      for (let i = 0; i < limpio.length; i++) {
+        const ch = limpio[i];
+        const sig = limpio[i + 1];
+        if (enComillas) {
+          if (ch === '"' && sig === '"') { celda += '"'; i++; }
+          else if (ch === '"') enComillas = false;
+          else celda += ch;
+        } else if (ch === '"') {
+          enComillas = true;
+        } else if (ch === delim) {
+          fila.push(celda.trim());
+          celda = '';
+        } else if (ch === '\r' && sig === '\n') {
+          fila.push(celda.trim());
+          if (fila.some((c) => c !== '')) filas.push(fila);
+          fila = []; celda = ''; i++;
+        } else if (ch === '\n' || ch === '\r') {
+          fila.push(celda.trim());
+          if (fila.some((c) => c !== '')) filas.push(fila);
+          fila = []; celda = '';
+        } else {
+          celda += ch;
+        }
+      }
+      fila.push(celda.trim());
+      if (fila.some((c) => c !== '')) filas.push(fila);
+      return filas;
+    }
+
+    function parsearHTMLTabla(texto) {
+      const doc = new DOMParser().parseFromString(texto, 'text/html');
+      const tablas = Array.from(doc.querySelectorAll('table')).filter((t) => !t.querySelector('table'));
+      let mejor = [];
+      for (const t of tablas) {
+        const rows = Array.from(t.rows)
+          .map((r) => Array.from(r.cells, (c) => c.textContent.replace(/\s+/g, ' ').trim()))
+          .filter((r) => r.length >= 3 && r.some(Boolean));
+        if (rows.length > mejor.length) mejor = rows;
+      }
+      return mejor;
+    }
+
+    function parsearNumero(valor) {
+      const s = String(valor ?? '').replace(/[^\d,.\-]/g, '').trim();
+      if (!s || s === '-' || s === '.' || s === ',') return NaN;
+      let norm = s;
+      if (s.includes(',') && s.includes('.')) {
+        norm = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      } else if (s.includes(',')) {
+        const p = s.split(',');
+        norm = p.length === 2 && p[1].length <= 2 ? s.replace(',', '.') : s.replace(/,/g, '');
+      }
+      const n = Number(norm);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function parsearFechaISO(valor) {
+      const s = String(valor ?? '').trim().split(/\s+/)[0];
+      if (!s) return null;
+      // YYYY-MM-DD o YYYY/MM/DD
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (m) {
+        const [, y, mo, d] = m;
+        return `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`;
+      }
+      // DD/MM/YYYY o DD-MM-YYYY
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (m) {
+        const [, d, mo, y] = m;
+        if (Number(mo) >= 1 && Number(mo) <= 12 && Number(d) >= 1 && Number(d) <= 31) {
+          return `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`;
+        }
+      }
+      return null;
+    }
+
+    function renderizarControlesMapeo(encabezados) {
+      const grid = document.querySelector('#mapeo-grid');
+      grid.replaceChildren();
+      const usados = new Set();
+      for (const campo of CAMPOS_IMPORT) {
+        const lbl = document.createElement('label');
+        lbl.className = 'campo';
+        lbl.textContent = campo.label;
+        const sel = document.createElement('select');
+        sel.dataset.campo = campo.key;
+        sel.append(new Option('— Sin asignar —', '-1'));
+        let matchIdx = -1;
+        encabezados.forEach((h, i) => {
+          sel.append(new Option(`${i + 1}. ${h || '(sin título)'}`, String(i)));
+          if (matchIdx < 0 && !usados.has(i) && campo.rx.test(h)) {
+            matchIdx = i;
+          }
+        });
+        if (matchIdx >= 0) {
+          sel.value = String(matchIdx);
+          usados.add(matchIdx);
+        }
+        sel.addEventListener('change', () => evaluarVistaPrevia());
+        lbl.append(sel);
+        grid.append(lbl);
+      }
+      document.querySelector('#bloque-mapeo').hidden = false;
+      document.querySelector('#btn-revalidar').hidden = false;
+    }
+
+    function leerMapeo() {
+      const map = {};
+      for (const sel of document.querySelectorAll('#mapeo-grid select')) {
+        map[sel.dataset.campo] = Number(sel.value);
+      }
+      return map;
+    }
+
+    async function evaluarVistaPrevia() {
+      const alerta = document.querySelector('#import-alerta');
+      const btnConfirm = document.querySelector('#btn-confirmar-import');
+      btnConfirm.disabled = true;
+
+      if (!importRaw.filas.length) return;
+      const map = leerMapeo();
+      const faltantes = CAMPOS_IMPORT.filter((c) => c.req && (map[c.key] == null || map[c.key] < 0));
+      if (faltantes.length) {
+        mostrarAlerta(
+          alerta,
+          'err',
+          'Asigná todas las columnas obligatorias antes de continuar: ' + faltantes.map((f) => f.label).join(', ')
+        );
+        document.querySelector('#bloque-resumen-import').hidden = true;
+        return;
+      }
+
+      mostrarAlerta(alerta, 'info', 'Validando filas y verificando duplicados en Supabase…');
+
+      // Contar cuántas veces aparece cada numero_transaccion en el archivo para distinguir
+      // reportes 1-fila-por-venta vs reportes con múltiples productos por transacción.
+      const conteoTrx = new Map();
+      const preliminares = [];
+      for (let i = 0; i < importRaw.filas.length; i++) {
+        const r = importRaw.filas[i];
+        const trx = String(r[map.numero_transaccion] ?? '').trim();
+        if (trx) conteoTrx.set(trx, (conteoTrx.get(trx) || 0) + 1);
+      }
+
+      const indicePorTrx = new Map();
+      const uidsEnArchivo = new Set();
+      const uidsCandidatos = [];
+      const codigosSociosCandidatos = new Set();
+
+      for (let i = 0; i < importRaw.filas.length; i++) {
+        const r = importRaw.filas[i];
+        const numFila = i + 2;
+        const fechaRaw = r[map.fecha] ?? '';
+        const cod = String(r[map.codigo_socio] ?? '').trim();
+        const nom = String(r[map.nombre_socio] ?? '').trim();
+        const trx = String(r[map.numero_transaccion] ?? '').trim();
+        const pv = parsearNumero(r[map.pv]);
+        const sv = parsearNumero(r[map.sv]);
+        const imp = parsearNumero(r[map.importe]);
+        const pcod = map.producto_codigo >= 0 ? String(r[map.producto_codigo] ?? '').trim() : '';
+        const pnom = map.producto_nombre >= 0 ? String(r[map.producto_nombre] ?? '').trim() : '';
+        const cantRaw = map.cantidad >= 0 ? r[map.cantidad] : '';
+        const cant = cantRaw !== '' && cantRaw != null ? parsearNumero(cantRaw) : null;
+
+        // Ignorar fila de totales al pie si la hubiera
+        if (/^(total|subtotal|grand\s*total)/i.test(`${cod} ${nom} ${trx}`.trim())) continue;
+
+        const errores = [];
+        const fecha = parsearFechaISO(fechaRaw);
+        if (!fecha) errores.push(`Fecha inválida (${fechaRaw || 'vacía'})`);
+        if (!cod) errores.push('Falta código de socio');
+        if (!nom) errores.push('Falta nombre del socio');
+        if (!trx) errores.push('Falta Nº/ID de transacción');
+        if (Number.isNaN(pv)) errores.push(`PV inválido (${r[map.pv]})`);
+        if (Number.isNaN(sv)) errores.push(`SV inválido (${r[map.sv]})`);
+        if (Number.isNaN(imp)) errores.push(`Importe inválido (${r[map.importe]})`);
+
+        let uid = trx;
+        if (trx && (conteoTrx.get(trx) || 0) > 1 && (pcod || pnom)) {
+          const seq = (indicePorTrx.get(`${trx}|${pcod || pnom}`) || 0) + 1;
+          indicePorTrx.set(`${trx}|${pcod || pnom}`, seq);
+          uid = `${trx}::${pcod || pnom}::${seq}`;
+        }
+
+        const origenObj = {};
+        importRaw.encabezados.forEach((h, idx) => { origenObj[h || `col_${idx + 1}`] = r[idx] ?? ''; });
+
+        const item = {
+          numFila,
+          fecha,
+          codigo_socio: cod,
+          nombre_socio: nom,
+          numero_transaccion: trx,
+          transaccion_uid: uid,
+          producto_codigo: pcod || null,
+          producto_nombre: pnom || null,
+          cantidad: Number.isFinite(cant) ? cant : null,
+          pv: Number.isNaN(pv) ? 0 : pv,
+          sv: Number.isNaN(sv) ? 0 : sv,
+          importe: Number.isNaN(imp) ? 0 : imp,
+          datos_origen: origenObj,
+          estado: errores.length ? 'error' : 'nueva',
+          motivo: errores.join('; '),
+        };
+
+        if (item.estado === 'nueva') {
+          if (uidsEnArchivo.has(uid)) {
+            item.estado = 'duplicada';
+            item.motivo = 'Duplicada dentro del mismo archivo';
+          } else {
+            uidsEnArchivo.add(uid);
+            uidsCandidatos.push(uid);
+            codigosSociosCandidatos.add(cod);
+          }
+        }
+        preliminares.push(item);
+      }
+
+      // Consultar duplicados existentes en Supabase y socios ya existentes (por lotes de 200)
+      try {
+        const sb = await obtenerSupabase();
+        const existentesUids = new Set();
+        for (let i = 0; i < uidsCandidatos.length; i += 200) {
+          const lote = uidsCandidatos.slice(i, i + 200);
+          const { data, error } = await sb
+            .from('ventas_transacciones')
+            .select('transaccion_uid')
+            .in('transaccion_uid', lote);
+          if (error) throw error;
+          for (const row of data || []) existentesUids.add(row.transaccion_uid);
+        }
+
+        const sociosExistentes = new Set();
+        const listaCodigos = Array.from(codigosSociosCandidatos);
+        for (let i = 0; i < listaCodigos.length; i += 200) {
+          const lote = listaCodigos.slice(i, i + 200);
+          const { data, error } = await sb
+            .from('socios')
+            .select('codigo_socio')
+            .in('codigo_socio', lote);
+          if (error) throw error;
+          for (const row of data || []) sociosExistentes.add(row.codigo_socio);
+        }
+
+        const sociosNuevos = new Set();
+        let nuevas = 0, dup = 0, errs = 0, sumPv = 0, sumSv = 0, sumImp = 0;
+        const listaErrores = [];
+
+        for (const it of preliminares) {
+          if (it.estado === 'nueva' && existentesUids.has(it.transaccion_uid)) {
+            it.estado = 'duplicada';
+            it.motivo = 'Ya existe en Supabase';
+          }
+          if (it.estado === 'nueva') {
+            nuevas++;
+            sumPv += it.pv;
+            sumSv += it.sv;
+            sumImp += it.importe;
+            if (!sociosExistentes.has(it.codigo_socio)) sociosNuevos.add(it.codigo_socio);
+          } else if (it.estado === 'duplicada') {
+            dup++;
+          } else {
+            errs++;
+            if (listaErrores.length < 15) listaErrores.push(`Fila ${it.numFila}: ${it.motivo}`);
+          }
+        }
+
+        importEvaluado = {
+          nombreArchivo: importRaw.nombreArchivo,
+          items: preliminares,
+          resumen: {
+            total: preliminares.length,
+            nuevas,
+            duplicadas: dup,
+            errores: errs,
+            sociosNuevos: sociosNuevos.size,
+            pv: Math.round(sumPv * 100) / 100,
+            sv: Math.round(sumSv * 100) / 100,
+            importe: Math.round(sumImp * 100) / 100,
+          },
+        };
+
+        document.querySelector('#imp-total').textContent = String(preliminares.length);
+        document.querySelector('#imp-nuevas').textContent = String(nuevas);
+        document.querySelector('#imp-dup').textContent = String(dup);
+        document.querySelector('#imp-err').textContent = String(errs);
+        document.querySelector('#imp-soc-nuevos').textContent = String(sociosNuevos.size);
+        document.querySelector('#imp-pv').textContent = fmtNum(sumPv);
+        document.querySelector('#imp-sv').textContent = fmtNum(sumSv);
+        document.querySelector('#imp-monto').textContent = fmtNum(sumImp);
+
+        mostrarAlerta(
+          document.querySelector('#import-errores-detalle'),
+          'err',
+          listaErrores.length ? 'Primeros errores detectados:\n' + listaErrores.join('\n') : ''
+        );
+
+        const tbodyPrev = document.querySelector('#tbody-preview');
+        tbodyPrev.replaceChildren();
+        for (const it of preliminares.slice(0, 50)) {
+          const tr = tbodyPrev.insertRow();
+          tr.insertCell().textContent = String(it.numFila);
+          const cEst = tr.insertCell();
+          const sp = document.createElement('span');
+          sp.className = 'pill ' + (it.estado === 'nueva' ? 'ok' : it.estado === 'duplicada' ? 'warn' : 'err');
+          sp.textContent = it.estado;
+          cEst.append(sp);
+          tr.insertCell().textContent = it.fecha || '—';
+          tr.insertCell().textContent = it.numero_transaccion || '—';
+          tr.insertCell().textContent = it.transaccion_uid || '—';
+          tr.insertCell().textContent = it.codigo_socio || '—';
+          tr.insertCell().textContent = it.nombre_socio || '—';
+          const cPv = tr.insertCell(); cPv.className = 'num'; cPv.textContent = fmtNum(it.pv);
+          const cSv = tr.insertCell(); cSv.className = 'num'; cSv.textContent = fmtNum(it.sv);
+          const cIm = tr.insertCell(); cIm.className = 'num'; cIm.textContent = fmtNum(it.importe);
+          tr.insertCell().textContent = it.motivo || 'Lista para importar';
+        }
+
+        document.querySelector('#bloque-resumen-import').hidden = false;
+        btnConfirm.disabled = preliminares.length === 0;
+        mostrarAlerta(
+          alerta,
+          nuevas > 0 ? 'ok' : 'info',
+          nuevas > 0
+            ? `Vista previa lista: ${nuevas} ventas nuevas para importar (${dup} duplicadas se omitirán automáticamente).`
+            : `No hay ventas nuevas para insertar (${dup} duplicadas, ${errs} errores). Podés confirmar igual para dejar registro de la revisión o elegir otro archivo.`
+        );
+      } catch (err) {
+        mostrarAlerta(alerta, 'err', 'Error verificando duplicados en Supabase: ' + (err?.message || err));
+      }
+    }
+
+    document.querySelector('#archivo-ventas').addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      const alerta = document.querySelector('#import-alerta');
+      importEvaluado = null;
+      document.querySelector('#btn-confirmar-import').disabled = true;
+      document.querySelector('#bloque-resumen-import').hidden = true;
+      if (!file) return;
+
+      mostrarAlerta(alerta, 'info', `Leyendo ${file.name}…`);
+      try {
+        let matriz = [];
+        if (/\.xlsx$/i.test(file.name)) {
+          const fd = new FormData();
+          fd.append('archivo', file);
+          const r = await fetch('/api/importar/parsear-xlsx', { method: 'POST', body: fd });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) throw new Error(d.detail || 'No se pudo leer el archivo .xlsx.');
+          matriz = d.filas || [];
+        } else {
+          const texto = await file.text();
+          if (/<table[\s>]/i.test(texto)) {
+            matriz = parsearHTMLTabla(texto);
+          } else {
+            matriz = parsearCSVTexto(texto);
+          }
+        }
+
+        if (matriz.length < 2) {
+          throw new Error('El archivo no tiene al menos una fila de encabezados y una fila de datos.');
+        }
+
+        // Detectar la fila de encabezados (primera fila con >= 4 columnas con texto)
+        const idxHead = Math.max(0, matriz.findIndex((r) => r.filter(Boolean).length >= 4));
+        importRaw = {
+          nombreArchivo: file.name,
+          encabezados: matriz[idxHead],
+          filas: matriz.slice(idxHead + 1).filter((r) => r.some(Boolean)),
+        };
+
+        renderizarControlesMapeo(importRaw.encabezados);
+        await evaluarVistaPrevia();
+      } catch (err) {
+        mostrarAlerta(alerta, 'err', 'Error leyendo archivo: ' + (err?.message || err));
+      }
+    });
+
+    document.querySelector('#btn-revalidar').addEventListener('click', evaluarVistaPrevia);
+
+    document.querySelector('#btn-confirmar-import').addEventListener('click', async () => {
+      if (!importEvaluado) return;
+      const btn = document.querySelector('#btn-confirmar-import');
+      const alerta = document.querySelector('#import-alerta');
+      btn.disabled = true;
+      mostrarAlerta(alerta, 'info', 'Guardando importación en Supabase…');
+
+      try {
+        const sb = await obtenerSupabase();
+        const validas = importEvaluado.items.filter((i) => i.estado === 'nueva');
+        const res = importEvaluado.resumen;
+
+        // 1. Upsert de socios (solo perfil cliente; nunca puntos duplicados)
+        const sociosUnicos = new Map();
+        for (const it of validas) {
+          if (!sociosUnicos.has(it.codigo_socio)) {
+            sociosUnicos.set(it.codigo_socio, { codigo_socio: it.codigo_socio, nombre: it.nombre_socio });
+          }
+        }
+        const listaSocios = Array.from(sociosUnicos.values());
+        for (let i = 0; i < listaSocios.length; i += 200) {
+          const { error } = await sb
+            .from('socios')
+            .upsert(listaSocios.slice(i, i + 200), { onConflict: 'codigo_socio' });
+          if (error) throw error;
+        }
+
+        // Obtener IDs de socios
+        const mapaSocioId = new Map();
+        const cods = listaSocios.map((s) => s.codigo_socio);
+        for (let i = 0; i < cods.length; i += 200) {
+          const { data, error } = await sb
+            .from('socios')
+            .select('id, codigo_socio')
+            .in('codigo_socio', cods.slice(i, i + 200));
+          if (error) throw error;
+          for (const row of data || []) mapaSocioId.set(row.codigo_socio, row.id);
+        }
+
+        // 2. Registrar auditoría de la importación
+        const estadoImp =
+          res.errores > 0 ? 'con_errores' : res.duplicadas > 0 ? 'con_duplicados' : 'completada';
+        const { data: impRow, error: impErr } = await sb
+          .from('importaciones')
+          .insert({
+            nombre_archivo: importEvaluado.nombreArchivo,
+            tipo_reporte: 'ventas',
+            estado: estadoImp,
+            total_filas: res.total,
+            filas_insertadas: res.nuevas,
+            filas_duplicadas: res.duplicadas,
+            filas_error: res.errores,
+            socios_creados: res.sociosNuevos,
+            resumen: res,
+          })
+          .select('id')
+          .single();
+        if (impErr) throw impErr;
+
+        // 3. Insertar transacciones idempotentes (ignoreDuplicates sobre transaccion_uid UNIQUE)
+        const registros = validas.map((it) => ({
+          transaccion_uid: it.transaccion_uid,
+          numero_transaccion: it.numero_transaccion,
+          fecha_venta: it.fecha,
+          socio_id: mapaSocioId.get(it.codigo_socio),
+          codigo_socio: it.codigo_socio,
+          nombre_socio: it.nombre_socio,
+          producto_codigo: it.producto_codigo,
+          producto_nombre: it.producto_nombre,
+          cantidad: it.cantidad,
+          pv: it.pv,
+          sv: it.sv,
+          importe: it.importe,
+          importacion_id: impRow.id,
+          datos_origen: it.datos_origen,
+        }));
+
+        for (let i = 0; i < registros.length; i += 200) {
+          const { error } = await sb
+            .from('ventas_transacciones')
+            .upsert(registros.slice(i, i + 200), {
+              onConflict: 'transaccion_uid',
+              ignoreDuplicates: true,
+            });
+          if (error) throw error;
+        }
+
+        mostrarAlerta(
+          alerta,
+          'ok',
+          `Importación completada: ${res.nuevas} ventas guardadas, ${res.duplicadas} duplicadas omitidas, ${res.errores} errores, ${res.sociosNuevos} socios nuevos.`
+        );
+        await evaluarVistaPrevia();
+      } catch (err) {
+        mostrarAlerta(alerta, 'err', 'Error guardando importación: ' + (err?.message || err));
+        btn.disabled = false;
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 3. STOCK (PRODUCTOS Y MOVIMIENTOS)
+    // -------------------------------------------------------------------------
+    let productosCache = [];
+
+    async function cargarStock() {
+      const msgEl = document.querySelector('#stock-msg');
+      mostrarAlerta(msgEl, 'info', 'Cargando productos y movimientos…');
+      try {
+        const sb = await obtenerSupabase();
+        const [{ data: prods, error: e1 }, { data: movs, error: e2 }] = await Promise.all([
+          sb.from('productos').select('*').order('nombre', { ascending: true }),
+          sb.from('stock_movimientos')
+            .select('id, fecha, tipo, cantidad, stock_resultante, referencia, observaciones, productos(codigo, nombre)')
+            .order('fecha', { ascending: false })
+            .limit(50),
+        ]);
+        if (e1) throw e1;
+        if (e2) throw e2;
+
+        productosCache = prods || [];
+        const selMov = document.querySelector('#mov-producto');
+        selMov.replaceChildren();
+        for (const p of productosCache) {
+          selMov.append(new Option(`${p.codigo} — ${p.nombre} (stock: ${p.stock_actual})`, p.id));
+        }
+
+        const tbP = document.querySelector('#tbody-productos');
+        tbP.replaceChildren();
+        for (const p of productosCache) {
+          const tr = tbP.insertRow();
+          tr.insertCell().textContent = p.codigo;
+          tr.insertCell().textContent = p.nombre;
+          tr.insertCell().textContent = p.categoria || '—';
+          const cSt = tr.insertCell(); cSt.className = 'num'; cSt.textContent = fmtNum(p.stock_actual);
+          const cMi = tr.insertCell(); cMi.className = 'num'; cMi.textContent = fmtNum(p.stock_minimo);
+          const cPv = tr.insertCell(); cPv.className = 'num'; cPv.textContent = fmtNum(p.pv_unitario);
+          const cSv = tr.insertCell(); cSv.className = 'num'; cSv.textContent = fmtNum(p.sv_unitario);
+          const cPr = tr.insertCell(); cPr.className = 'num'; cPr.textContent = fmtNum(p.precio_unitario);
+          const cEs = tr.insertCell();
+          const bajo = Number(p.stock_actual) <= Number(p.stock_minimo);
+          cEs.innerHTML = `<span class="pill ${bajo ? 'warn' : 'ok'}">${bajo ? 'Bajo mínimo' : 'OK'}</span>`;
+        }
+
+        const tbM = document.querySelector('#tbody-movimientos');
+        tbM.replaceChildren();
+        for (const m of movs || []) {
+          const tr = tbM.insertRow();
+          tr.insertCell().textContent = fmtFechaHora(m.fecha);
+          tr.insertCell().textContent = m.productos ? `${m.productos.codigo} — ${m.productos.nombre}` : '—';
+          tr.insertCell().textContent = m.tipo;
+          const cCa = tr.insertCell(); cCa.className = 'num'; cCa.textContent = fmtNum(m.cantidad);
+          const cSr = tr.insertCell(); cSr.className = 'num'; cSr.textContent = m.stock_resultante != null ? fmtNum(m.stock_resultante) : '—';
+          tr.insertCell().textContent = m.referencia || '—';
+          tr.insertCell().textContent = m.observaciones || '—';
+        }
+
+        mostrarAlerta(msgEl, 'info', productosCache.length ? '' : 'Aún no hay productos registrados en Supabase.');
+      } catch (err) {
+        mostrarAlerta(msgEl, 'err', 'Error cargando stock: ' + (err?.message || err));
+      }
+    }
+
+
+    let articulosCache = [];
+    let articuloEditandoId = null;
+    const articuloForm = document.querySelector('#form-articulo');
+    const articuloBody = document.querySelector('#tbody-articulos');
+    const articuloFiltro = document.querySelector('#filtro-articulos');
+    const articuloImgInput = articuloForm.elements.imagen_url;
+    const articuloPreview = document.querySelector('#articulo-image-preview');
+    const articuloPlaceholder = document.querySelector('#articulo-image-placeholder');
+
+    function resetArticuloForm() {
+      articuloForm.reset(); articuloForm.elements.id.value=''; articuloEditandoId=null;
+      articuloForm.elements.precio_unitario.value='0'; articuloForm.elements.pv_unitario.value='0'; articuloForm.elements.sv_unitario.value='0'; articuloForm.elements.orden_tienda.value='0';
+      articuloForm.elements.visible_tienda.checked=true; articuloForm.elements.activo.checked=true;
+      document.querySelector('#articulo-form-title').textContent='Nuevo artículo'; document.querySelector('#articulo-form-code').textContent='ALTA';
+      document.querySelector('#btn-guardar-articulo').textContent='Guardar artículo'; articuloPreview.hidden=true; articuloPreview.removeAttribute('src'); articuloPlaceholder.hidden=false;
+    }
+    function actualizarPreviewArticulo(){const url=articuloImgInput.value.trim();if(url){articuloPreview.src=url;articuloPreview.hidden=false;articuloPlaceholder.hidden=true}else{articuloPreview.hidden=true;articuloPlaceholder.hidden=false}}
+    articuloImgInput.addEventListener('input',actualizarPreviewArticulo);
+    articuloPreview.addEventListener('error',()=>{articuloPreview.hidden=true;articuloPlaceholder.hidden=false;articuloPlaceholder.textContent='No se pudo cargar esa imagen'});
+    function renderArticulos(){const q=articuloFiltro.value.trim().toLocaleLowerCase('es');const rows=articulosCache.filter(p=>!q||[p.codigo,p.nombre,p.categoria].join(' ').toLocaleLowerCase('es').includes(q));document.querySelector('#articulos-count').textContent=rows.length+' de '+articulosCache.length+' artículos';articuloBody.replaceChildren();for(const p of rows){const tr=articuloBody.insertRow();const cell=tr.insertCell();cell.className='article-product-cell';const img=document.createElement('img');img.className='article-table-img';img.src=p.imagen_url||'';img.alt='';img.onerror=()=>{img.hidden=true};const text=document.createElement('div');const name=document.createElement('strong');name.textContent=p.nombre;const code=document.createElement('small');code.textContent=p.codigo;text.append(name,code);cell.append(img,text);tr.insertCell().textContent=p.categoria||'—';const price=tr.insertCell();price.className='num';price.textContent=fmtNum(p.precio_unitario);const state=tr.insertCell();state.innerHTML='<span class="article-state '+(p.visible_tienda&&p.activo?'':'off')+'">'+(p.visible_tienda&&p.activo?'Publicado':'Oculto')+'</span>';const actions=tr.insertCell();actions.className='article-row-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>editarArticulo(p));const toggle=document.createElement('button');toggle.type='button';toggle.textContent=p.visible_tienda?'Ocultar':'Publicar';toggle.addEventListener('click',()=>cambiarPublicacionArticulo(p));actions.append(edit,toggle)}}
+    async function cargarArticulos(){const msg=document.querySelector('#articulos-msg');mostrarAlerta(msg,'info','Cargando artículos…');try{const sb=await obtenerSupabase();const {data,error}=await sb.from('productos').select('id,codigo,nombre,categoria,descripcion,imagen_url,precio_unitario,pv_unitario,sv_unitario,visible_tienda,orden_tienda,activo').order('orden_tienda').order('nombre');if(error)throw error;articulosCache=data||[];renderArticulos();mostrarAlerta(msg,'info',articulosCache.length?'':'Todavía no hay artículos cargados. Aplicá la migración 002 para preparar la tienda.')}catch(err){mostrarAlerta(msg,'err','No se pudo cargar la gestión de artículos. Verificá que esté aplicada 002_catalogo_tienda.sql: '+(err?.message||err))}}
+    function editarArticulo(p){articuloEditandoId=p.id;articuloForm.elements.id.value=p.id;articuloForm.elements.codigo.value=p.codigo||'';articuloForm.elements.nombre.value=p.nombre||'';articuloForm.elements.categoria.value=p.categoria||'fb';articuloForm.elements.descripcion.value=p.descripcion||'';articuloForm.elements.imagen_url.value=p.imagen_url||'';articuloForm.elements.precio_unitario.value=p.precio_unitario||0;articuloForm.elements.pv_unitario.value=p.pv_unitario||0;articuloForm.elements.sv_unitario.value=p.sv_unitario||0;articuloForm.elements.orden_tienda.value=p.orden_tienda||0;articuloForm.elements.visible_tienda.checked=!!p.visible_tienda;articuloForm.elements.activo.checked=p.activo!==false;document.querySelector('#articulo-form-title').textContent='Editar artículo';document.querySelector('#articulo-form-code').textContent=p.codigo||'';document.querySelector('#btn-guardar-articulo').textContent='Guardar cambios';actualizarPreviewArticulo();articuloForm.scrollIntoView({behavior:'smooth',block:'start'})}
+    async function cambiarPublicacionArticulo(p){try{const sb=await obtenerSupabase();const {error}=await sb.from('productos').update({visible_tienda:!p.visible_tienda}).eq('id',p.id);if(error)throw error;await cargarArticulos()}catch(err){mostrarAlerta(document.querySelector('#articulos-msg'),'err','No se pudo cambiar la publicación: '+(err?.message||err))}}
+    articuloForm.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.currentTarget;const msg=document.querySelector('#articulos-msg');const payload={codigo:f.elements.codigo.value.trim(),nombre:f.elements.nombre.value.trim(),categoria:f.elements.categoria.value,descripcion:f.elements.descripcion.value.trim(),imagen_url:f.elements.imagen_url.value.trim()||null,precio_unitario:Number(f.elements.precio_unitario.value||0),pv_unitario:Number(f.elements.pv_unitario.value||0),sv_unitario:Number(f.elements.sv_unitario.value||0),orden_tienda:Number(f.elements.orden_tienda.value||0),visible_tienda:f.elements.visible_tienda.checked,activo:f.elements.activo.checked};try{const sb=await obtenerSupabase();let result;if(articuloEditandoId)result=await sb.from('productos').update(payload).eq('id',articuloEditandoId);else result=await sb.from('productos').upsert(payload,{onConflict:'codigo'});if(result.error)throw result.error;resetArticuloForm();await cargarArticulos();mostrarAlerta(msg,'ok','Artículo guardado. La tienda pública mostrará estos cambios al actualizarse.')}catch(err){mostrarAlerta(msg,'err','No se pudo guardar el artículo: '+(err?.message||err))}});
+    document.querySelector('#btn-cancelar-articulo').addEventListener('click',resetArticuloForm);
+    document.querySelector('#btn-refrescar-articulos').addEventListener('click',cargarArticulos);
+    articuloFiltro.addEventListener('input',renderArticulos);
+
+    document.querySelector('#btn-refrescar-stock').addEventListener('click', cargarStock);
+
+    document.querySelector('#form-producto').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.target;
+      const msgEl = document.querySelector('#stock-msg');
+      try {
+        const sb = await obtenerSupabase();
+        const { error } = await sb.from('productos').upsert(
+          {
+            codigo: f.elements.codigo.value.trim(),
+            nombre: f.elements.nombre.value.trim(),
+            categoria: f.elements.categoria.value.trim() || null,
+            stock_actual: Number(f.elements.stock_actual.value || 0),
+            stock_minimo: Number(f.elements.stock_minimo.value || 0),
+            pv_unitario: Number(f.elements.pv_unitario.value || 0),
+            sv_unitario: Number(f.elements.sv_unitario.value || 0),
+            precio_unitario: Number(f.elements.precio_unitario.value || 0),
+          },
+          { onConflict: 'codigo' }
+        );
+        if (error) throw error;
+        f.reset();
+        mostrarAlerta(msgEl, 'ok', 'Producto guardado en Supabase.');
+        await cargarStock();
+      } catch (err) {
+        mostrarAlerta(msgEl, 'err', 'Error guardando producto: ' + (err?.message || err));
+      }
+    });
+
+    document.querySelector('#form-movimiento').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.target;
+      const msgEl = document.querySelector('#stock-msg');
+      try {
+        const sb = await obtenerSupabase();
+        const prodId = f.elements.producto_id.value;
+        const tipo = f.elements.tipo.value;
+        const cant = Number(f.elements.cantidad.value);
+        const prod = productosCache.find((p) => p.id === prodId);
+        if (!prod) throw new Error('Seleccioná un producto válido.');
+
+        const signo = (tipo === 'egreso' || tipo === 'venta') ? -Math.abs(cant) : (tipo === 'ajuste' ? cant : Math.abs(cant));
+        const nuevoStock = Math.round((Number(prod.stock_actual || 0) + signo) * 100) / 100;
+
+        const { error: eMov } = await sb.from('stock_movimientos').insert({
+          producto_id: prodId,
+          tipo,
+          cantidad: signo,
+          stock_resultante: nuevoStock,
+          referencia: f.elements.referencia.value.trim() || null,
+          observaciones: f.elements.observaciones.value.trim() || null,
+        });
+        if (eMov) throw eMov;
+
+        const { error: eProd } = await sb
+          .from('productos')
+          .update({ stock_actual: nuevoStock })
+          .eq('id', prodId);
+        if (eProd) throw eProd;
+
+        f.reset();
+        mostrarAlerta(msgEl, 'ok', `Movimiento registrado. Nuevo stock de ${prod.codigo}: ${fmtNum(nuevoStock)}.`);
+        await cargarStock();
+      } catch (err) {
+        mostrarAlerta(msgEl, 'err', 'Error registrando movimiento: ' + (err?.message || err));
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. HISTORIAL DE IMPORTACIONES
+    // -------------------------------------------------------------------------
+    async function cargarImportaciones() {
+      const tbody = document.querySelector('#tbody-importaciones');
+      tbody.replaceChildren();
+      try {
+        const sb = await obtenerSupabase();
+        const { data, error } = await sb
+          .from('importaciones')
+          .select('*')
+          .order('fecha_importacion', { ascending: false })
+          .limit(100);
+        if (error) throw error;
+        if (!data?.length) {
+          const tr = tbody.insertRow();
+          tr.insertCell().textContent = 'Todavía no hay importaciones registradas.';
+          return;
+        }
+        for (const row of data) {
+          const tr = tbody.insertRow();
+          tr.insertCell().textContent = fmtFechaHora(row.fecha_importacion);
+          tr.insertCell().textContent = row.nombre_archivo;
+          const cEst = tr.insertCell();
+          const cls = row.estado === 'completada' ? 'ok' : row.estado === 'con_duplicados' ? 'warn' : 'err';
+          cEst.innerHTML = `<span class="pill ${cls}">${row.estado}</span>`;
+          for (const v of [row.total_filas, row.filas_insertadas, row.filas_duplicadas, row.filas_error, row.socios_creados]) {
+            const td = tr.insertCell();
+            td.className = 'num';
+            td.textContent = String(v ?? 0);
+          }
+        }
+      } catch (err) {
+        const tr = tbody.insertRow();
+        tr.insertCell().textContent = 'Error cargando historial: ' + (err?.message || err);
+      }
+    }
+
+    document.querySelector('#btn-refrescar-imports').addEventListener('click', cargarImportaciones);
+
+    // -------------------------------------------------------------------------
+    // 5. DIAGNÓSTICO DE CONEXIÓN SUPABASE
+    // -------------------------------------------------------------------------
+    async function correrDiagnostico() {
+      const resEl = document.querySelector('#diag-resumen');
+      const tbody = document.querySelector('#tbody-diag');
+      tbody.replaceChildren();
+      mostrarAlerta(resEl, 'info', 'Verificando conexión y tablas en Supabase…');
+      try {
+        const cfg = await obtenerConfigSupabase();
+        const resultados = await diagnosticarEsquema();
+        let todosOk = true;
+        for (const r of resultados) {
+          if (!r.ok) todosOk = false;
+          const tr = tbody.insertRow();
+          tr.insertCell().textContent = r.nombre;
+          const cEst = tr.insertCell();
+          cEst.innerHTML = `<span class="pill ${r.ok ? 'ok' : 'err'}">${r.ok ? 'OK' : r.codigo}</span>`;
+          tr.insertCell().textContent = r.ok ? `${r.filas} filas` : r.detalle;
+        }
+        mostrarAlerta(
+          resEl,
+          todosOk ? 'ok' : 'err',
+          todosOk
+            ? `Conexión verificada correctamente contra ${cfg.url} con sesión de administrador y RLS activo.`
+            : 'Algunas tablas o vistas aún no existen o no tienen permiso RLS. Ejecutá la migración 001_sistema_dxn_inicial.sql en el SQL Editor de Supabase.'
+        );
+      } catch (err) {
+        mostrarAlerta(resEl, 'err', 'Error en diagnóstico: ' + (err?.message || err));
+      }
+    }
+
+    document.querySelector('#btn-probar-conexion').addEventListener('click', correrDiagnostico);
+
+    // -------------------------------------------------------------------------
+    // ARRANQUE INICIAL
+    // -------------------------------------------------------------------------
+    (async () => {
+      try {
+        const cfg = await obtenerConfigSupabase();
+        if (!cfg.configured) {
+          loginCfgPill.className = 'pill err';
+          loginCfgPill.textContent = 'Falta .env.local';
+          mostrarPantallaLogin('Configurá VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en .env.local.');
+          return;
+        }
+        loginCfgPill.className = 'pill ok';
+        loginCfgPill.textContent = 'Proyecto Supabase configurado';
+
+        const estado = await verificarAdminActual();
+        if (estado.esAdmin) {
+          await activarWorkspace(estado.user);
+        } else if (estado.autenticado) {
+          mostrarPantallaLogin(estado.motivo);
+        } else {
+          mostrarPantallaLogin('');
+        }
+      } catch (err) {
+        loginCfgPill.className = 'pill err';
+        loginCfgPill.textContent = 'Error de configuración';
+        mostrarPantallaLogin(err?.message || String(err));
+      }
+    })();
+  </script>
+</body>
+</html>

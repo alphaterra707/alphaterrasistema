@@ -1,0 +1,1281 @@
+{
+  "titulo": "Catálogo interno DXN Argentina",
+  "fuente_stock": "Informe DXN OBS6 cargado en el sistema local",
+  "fecha_informe": "2026-12-05",
+  "fuente_productos": "DXN Latinoamérica — catálogo de Argentina",
+  "url_fuente": "https://www.dxn2ulatam.com/product/index.php#0",
+  "renglones_stock": 43,
+  "productos_con_codigo_unificado": 41,
+  "notas": [
+    "Se conservan los 43 renglones originales del informe.",
+    "Se unifican códigos de informe repetidos por alias.",
+    "FB344 se vincula con FB343 (DXN Shii Latte) y PC133 con PC007 (Aceite de Masaje Gano) según coincidencia del nombre del producto.",
+    "Las cantidades son las del informe del 05/12/2026, no una consulta de stock en vivo."
+  ],
+  "productos": [
+    {
+      "codigo_dxn_argentina": "FB396",
+      "nombre": "DXN Lion's Mane Oocha Latte",
+      "stock_cierre": 1,
+      "descripcion_es": "La combinación perfecta de los sabores híbridos únicos del té Oolong, el sustituto de crema y el hongo Melena de León, sin azúcar añadido, hace que el DXN Lion’s Mane Oocha Latte sea un delicioso equilibrio de sabor a té y cremosidad. Esta mezcla puede ofrecer una experiencia de té con leche deliciosa y equilibrada. Esta bebida simple y deliciosa es fácil de preparar, sabrosa y su sabor puede competir fácilmente con el del mejor té elaborado por baristas expertos. Haga que el DXN Lion’s Mane Oocha Latte sea una parte esencial de su rutina diaria.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB396.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "251FB396"
+      ],
+      "codigos_fuente": [
+        "FB396"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF271",
+      "nombre": "DXN Hibiscus Capsule 30's",
+      "stock_cierre": 41,
+      "descripcion_es": "Las flores secas de hibisco son el componente clave para elaborar suplementos a base de hibisco. Ricas en nutrientes que contribuyen a tu bienestar. Adapta tus necesidades y preferencias de preparación con nuestras opciones de consumo: cápsulas y polvo. Apto para adultos, personas mayores y niños. Sin saborizantes, colorantes, conservantes ni aditivos artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF271.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "251HF271",
+        "HF271"
+      ],
+      "codigos_fuente": [
+        "HF271",
+        "HF271"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "PC042",
+      "nombre": "DXN Toothbrush (For Children)",
+      "stock_cierre": 5,
+      "descripcion_es": "¡Las sonrisas hermosas comienzan con dientes hermosos! El DXN Toothbrush está especialmente diseñado con un limpiador de lengua en la parte posterior del cabezal del cepillo para eliminar las bacterias y promover un aliento fresco. Tiene un mango de fácil agarre para un mejor y más cómodo control durante el cepillado. El cepillo de dientes de DXN está disponible ahora para adultos; ambos están disponibles en 4 colores. Asegúrese de que usted y su familia mantengan una salud bucal adecuada con el DXN Toothbrush.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC042.jpg",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "251PC042"
+      ],
+      "codigos_fuente": [
+        "PC042"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "SC119",
+      "nombre": "DXN Maximum Hydration Cream",
+      "stock_cierre": 28,
+      "descripcion_es": "La hidratación profunda asegura que la piel se mantenga adecuadamente hidratada. La hidratación es crucial para mantener la función de barrera natural de la piel, previniendo la resequedad. La hidratación puede ayudar en el proceso de curación natural de la piel. Una piel sana e hidratada tiende a lucir más brillante, clara y vibrante. Formulado para cuidar, suavizar, hidratar y nutrir la piel. El uso diario ayuda a mantener una piel hermosa y radiante todos los días. Sin parabenos y elaborado con emolientes naturales. Este producto no fue probado en animales. La coenzima Q10 tiene una acción antioxidante sobre la piel, complementada con extracto de arándano. El aceite de coco ayuda a hidratar la piel, dándole luminosidad y suavidad.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC119.jpg",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "251SC119",
+        "SC119"
+      ],
+      "codigos_fuente": [
+        "SC119",
+        "SC119"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB094",
+      "nombre": "DXN Black Coffee",
+      "stock_cierre": 107,
+      "descripcion_es": "DXN Black Coffee no tiene aditivos de azúcar, sin embargo, logra mantener su sabor audaz y rico aroma a café. Es ideal para aquellas personas que quieren controlar su consumo de azúcar.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB094.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB094"
+      ],
+      "codigos_fuente": [
+        "FB094"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB215",
+      "nombre": "DXN Lion's Mane Coffee",
+      "stock_cierre": 148,
+      "descripcion_es": "Lion's Mane Coffee está hecho de café en polvo premezclado con hongo Melana de Leon en polvo, sustituto de crema y azúcar. Es delicioso y fácil de preparar. Se puede servir frío o caliente.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB215.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB215"
+      ],
+      "codigos_fuente": [
+        "FB215"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB219",
+      "nombre": "DXN Aloe Vita",
+      "stock_cierre": 39,
+      "descripcion_es": "No hay nada mejor que disfrutar de una bebida refrescante en un día de calor abrasador. Presentamos DXN Aloe Vita, un jugo de aloe vera repleto de una generosa cantidad de pulpa fresca de aloe vera que definitivamente alegrará tu día. ¡Simplemente delicioso y refrescante!",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB219.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB219"
+      ],
+      "codigos_fuente": [
+        "FB219"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB250",
+      "nombre": "DXN Lion's Mane Oocha",
+      "stock_cierre": 9,
+      "descripcion_es": "DXN Lion's Mane Oocha está hecho de té Oolong en polvo premezclado con hongo Melena de León en polvo, sustituto de crema y azúcar. Es delicioso y fácil de preparar. Se puede servir frío o caliente.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB250.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB250"
+      ],
+      "codigos_fuente": [
+        "FB250"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB273",
+      "nombre": "DXN Cocoshii",
+      "stock_cierre": 54,
+      "descripcion_es": "DXN Cocoshii está formulada del cacao de la mejor calidad con Shiitake. Se encuentra en una presentación de bebida instantánea en polvo lista para preparar , que le da un sabor a chocolate. Solo vierta el contenido en una taza de agua caliente y mezcle para disfrutar una revitalizante bebida apta para toda la familia.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB273.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB273"
+      ],
+      "codigos_fuente": [
+        "FB273"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB274",
+      "nombre": "DXN Shiitake Coffee 3 in 1",
+      "stock_cierre": 72,
+      "descripcion_es": "El DXN Shiitake Coffee 3 en 1 está especialmente mezclado con granos de café de la mejor calidad y Shiitake 100% puro, sin colorantes, saborizantes ni conservadores artificiales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB274.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB274"
+      ],
+      "codigos_fuente": [
+        "FB274"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB276",
+      "nombre": "DXN Shiitake Coffee 3 en 1 Suave",
+      "stock_cierre": 24,
+      "descripcion_es": "DXN Shiitake Coffee 3 en 1 Suave es otra nueva variante de la serie DXN Shiitake Coffee que ofrece un café suave, cremoso y de cuerpo completo con un aroma irresistible. Disfrute del auténtico sabor suave y aroma del café.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB276.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB276"
+      ],
+      "codigos_fuente": [
+        "FB276"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB277",
+      "nombre": "DXN Shiitake Cream Coffee",
+      "stock_cierre": 2,
+      "descripcion_es": "El DXN Shiitake Cream Coffee es una mezcla armoniosa del café instantáneo en polvo de alta calidad, Shiitake y sustituto de crema de leche. Ofrece una textura suave como la seda, rica en aroma y un sabor al que no te puedes resistir. No tiene azúcares añadidos. Recomendado para quienes desean reducir la ingesta diaria de azúcar.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB277.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB277"
+      ],
+      "codigos_fuente": [
+        "FB277"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB278",
+      "nombre": "DXN Lemonshii",
+      "stock_cierre": 63,
+      "descripcion_es": "DXN Lemonshii está especialmente formulado a partir de limón con la adición de té instantáneo y Shiitake. Es una variación única y una bebida refrescante y deliciosa para comenzar el día o como un descanso, o para tomar el té.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB278.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB278"
+      ],
+      "codigos_fuente": [
+        "FB278"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB281",
+      "nombre": "DXN Shiitake Mocha",
+      "stock_cierre": 15,
+      "descripcion_es": "DXN Shiitake Mocha está mezclado con café instantáneo en polvo, Shiitake y cacao en polvo. Recomendado para todos los amantes del café que aman el sabor del chocolate. Ya sea frio o caliente, DXN Shiitake Mocha tiene un sabor cremoso, dulce y único con un ligero sabor amargo al final",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB281.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB281"
+      ],
+      "codigos_fuente": [
+        "FB281"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB284",
+      "nombre": "DXN White Coffee Shino",
+      "stock_cierre": 6,
+      "descripcion_es": "Deleite a su entusiasta interior del café con el DXN White Coffee Shino, que está cubierto con una ligera capa de espuma de sustituto de crema y formulado junto con Shiitake. El atractivo aroma de este capuchino instantáneo evoca indirectamente una sensación de alegría después de beberlo.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB284.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB284"
+      ],
+      "codigos_fuente": [
+        "FB284"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB343",
+      "nombre": "DXN Shii Latte",
+      "stock_cierre": 10,
+      "descripcion_es": "Es una mezcla de té en polvo de primera calidad con sustituto de crema y Shiitake. Esta combinación le da un fuerte y menos amargo sabor al té, que ha mejorado con la adición el delicioso sustituto de crema. Con un delicioso aroma distintivo, se sentirá definitivamente con más energía para iniciar el día.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB343.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB344"
+      ],
+      "codigos_fuente": [
+        "FB344"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB382",
+      "nombre": "El DXN Lion's Mane Lemon Tea",
+      "stock_cierre": 24,
+      "descripcion_es": "El DXN Lion's Mane Lemon Tea es una bebida híbrida única hecha a partir de té negro y oolong en polvo de alta calidad. Esta mezcla única en polvo de té negro y oolong tiene un sabor base perfecto que se combina bien con un sabor agridulce del polvo de limón y hongo melena de león. Es una bebida perfecta que puedes disfrutar cómodamente en cualquier momento.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB382.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB382"
+      ],
+      "codigos_fuente": [
+        "FB382"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB395",
+      "nombre": "DXN Lion's Mane Coffee Latte",
+      "stock_cierre": 34,
+      "descripcion_es": "El DXN Lion’s Mane Coffee Latte te ofrece el sabor italiano original de un café latte, ¡sin azúcar añadido! Es muy probable que no tenga azúcar añadido, pero podrás saborearlo con notas sutiles de café, sustituto de crema y Hongo Melena de León que equilibran la sensación cremosa y suave en boca. Con una pizca de sal como sustituto perfecto del azúcar en la fórmula creativa del DXN Lion’s Mane Coffee Latte, puede neutralizar el amargor del café y mejorar el sabor del café para que sea más equilibrado y suave. Esto también hará que el café latte sea una forma rápida y sencilla de despertarte por la mañana",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB395.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB395"
+      ],
+      "codigos_fuente": [
+        "FB395"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "FB603",
+      "nombre": "DXN Miel con Limón",
+      "stock_cierre": 72,
+      "descripcion_es": "La dulzura natural que cuida de ti. Una deliciosa combinación de miel pura de abeja, limón natural y propóleo, ingredientes cuidadosamente seleccionados y reconocidos por sus propiedades naturales. Su agradable sabor la convierte en una opción ideal para disfrutar en cualquier momento del día. Presentación: botella de 460 g.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB603.jpg",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "FB603"
+      ],
+      "codigos_fuente": [
+        "FB603"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF264",
+      "nombre": "DXN Spirulina Powder 50g",
+      "stock_cierre": 114,
+      "descripcion_es": "La espirulina es un tipo de alga verde azulada. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Nuestros suplementos de espirulina son adecuados para todas las personas, desde adultos hasta adultos mayores. Debido a su rico perfil de nutrimentos, como proteínas (aminoácidos esenciales), carbohidratos, lípidos, vitaminas y minerales, es que puede contribuir a la salud y el bienestar general. Sin colorantes, saborizantes ni conservantes artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco, polvo 50 g/bolsa y polvo 100 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF264.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF264"
+      ],
+      "codigos_fuente": [
+        "HF264"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF265",
+      "nombre": "DXN Spirulina Capsule 30's",
+      "stock_cierre": 92,
+      "descripcion_es": "La espirulina es un tipo de alga verde azulada. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Nuestros suplementos de espirulina son adecuados para todas las personas, desde adultos hasta adultos mayores. Debido a su rico perfil de nutrimentos, como proteínas (aminoácidos esenciales), carbohidratos, lípidos, vitaminas y minerales, es que puede contribuir a la salud y el bienestar general. Sin colorantes, saborizantes ni conservantes artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco, polvo 50 g/bolsa y polvo 100 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF265.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF265"
+      ],
+      "codigos_fuente": [
+        "HF265"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF266",
+      "nombre": "DXN Turmeric Powder 50g (doypack)",
+      "stock_cierre": 16,
+      "descripcion_es": "La cúrcuma es una especia de color amarillo brillante derivada de la planta Cúrcuma longa. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Sin colorantes, saborizantes ni conservantes artificiales. Tamaño de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF266.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF266"
+      ],
+      "codigos_fuente": [
+        "HF266"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF267",
+      "nombre": "DXN Turmeric Powder 50g",
+      "stock_cierre": 52,
+      "descripcion_es": "La cúrcuma es una especia de color amarillo brillante derivada de la planta Cúrcuma longa. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Sin colorantes, saborizantes ni conservantes artificiales. Tamaño de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF267.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF267"
+      ],
+      "codigos_fuente": [
+        "HF267"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF268",
+      "nombre": "DXN Turmeric Capsule 30's",
+      "stock_cierre": 68,
+      "descripcion_es": "La cúrcuma es una especia de color amarillo brillante derivada de la planta Cúrcuma longa. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Sin colorantes, saborizantes ni conservantes artificiales. Tamaño de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF268.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF268"
+      ],
+      "codigos_fuente": [
+        "HF268"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF269",
+      "nombre": "DXN Hibiscus Powder 50g (doypack)",
+      "stock_cierre": 15,
+      "descripcion_es": "Las flores secas de hibisco son el componente clave para elaborar suplementos a base de hibisco. Ricas en nutrientes que contribuyen a tu bienestar. Adapta tus necesidades y preferencias de preparación con nuestras opciones de consumo: cápsulas y polvo. Apto para adultos, personas mayores y niños. Sin saborizantes, colorantes, conservantes ni aditivos artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF269.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF269"
+      ],
+      "codigos_fuente": [
+        "HF269"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF270",
+      "nombre": "DXN Hibiscus Powder 50g",
+      "stock_cierre": 82,
+      "descripcion_es": "Las flores secas de hibisco son el componente clave para elaborar suplementos a base de hibisco. Ricas en nutrientes que contribuyen a tu bienestar. Adapta tus necesidades y preferencias de preparación con nuestras opciones de consumo: cápsulas y polvo. Apto para adultos, personas mayores y niños. Sin saborizantes, colorantes, conservantes ni aditivos artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF270.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF270"
+      ],
+      "codigos_fuente": [
+        "HF270"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF272",
+      "nombre": "DXN Spirulina Powder 100g",
+      "stock_cierre": 102,
+      "descripcion_es": "La espirulina es un tipo de alga verde azulada. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Nuestros suplementos de espirulina son adecuados para todas las personas, desde adultos hasta adultos mayores. Debido a su rico perfil de nutrimentos, como proteínas (aminoácidos esenciales), carbohidratos, lípidos, vitaminas y minerales, es que puede contribuir a la salud y el bienestar general. Sin colorantes, saborizantes ni conservantes artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco, polvo 50 g/bolsa y polvo 100 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF272.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF272"
+      ],
+      "codigos_fuente": [
+        "HF272"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "HF273",
+      "nombre": "DXN Pollen Tablet 30's",
+      "stock_cierre": 32,
+      "descripcion_es": "El polen es un derivado de las flores , su combinación de nutrimentos lo convierte en una alternativa adecuada para complementar tu dieta. La vitamina C es conocida por su papel en el apoyo al sistema inmunológico. Disponible en forma de comprimidos para adaptarse a tus necesidades. Tamaño de presentación disponible: 30 comprimidos x 380 mg por frasco.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF273.jpg",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "HF273"
+      ],
+      "codigos_fuente": [
+        "HF273"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "PC004",
+      "nombre": "Shampoo Ganozhi",
+      "stock_cierre": 29,
+      "descripcion_es": "DXN Ganozhi Shampoo con pH balanceado es apto para todos los tipos de cabello. Enriquecido con extracto de Ganoderma y vitamina B5. El DXN Ganozhi Shampoo es suave y hace que su cabello sea más sano, suave y saludable.\nShampoo Ganozhi DXN con pH balanceado es apropiado para todo tipo de cabello.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC004.jpg",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "PC004"
+      ],
+      "codigos_fuente": [
+        "PC004"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "PC005",
+      "nombre": "Gel de Baño Ganozhi",
+      "stock_cierre": 15,
+      "descripcion_es": "El DXN Ganozhi Body Foam está enriquecido con extracto de Ganoderma. Limpia suavemente la piel sin eliminar los aceites naturales de la piel, dejándola suave y lisa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC005.jpg",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "PC005"
+      ],
+      "codigos_fuente": [
+        "PC005"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "PC006",
+      "nombre": "Pasta de Dientes Ganozhi",
+      "stock_cierre": 85,
+      "descripcion_es": "DXN Ganozhi Toothpaste no contiene sacarina ni colorantes. Contiene extracto de Ganoderma de la más alta calidad. Puede limpiar efectivamente sus dientes y dejar un sabor placentero en su boca.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC006.jpg",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "PC006"
+      ],
+      "codigos_fuente": [
+        "PC006"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "PC036",
+      "nombre": "Jabón Ganozhi",
+      "stock_cierre": 289,
+      "descripcion_es": "DXN Ganozhi Soap está especialmente formulado con aceite de palma y enriquecido con extracto de Ganoderma. Limpia suavemente la piel mientras preserva los aceites naturales de la piel sin dañar la estructura de la piel. Además, el uso del aceite de palma, el cual es rico en vitamina E y agentes antioxidantes, ayuda a revitalizar su piel. El Ganozhi Soap deja su piel con sensación más lisa y tersa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC036.jpg",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "PC036"
+      ],
+      "codigos_fuente": [
+        "PC036"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "PC041",
+      "nombre": "DXN Toothbrush (For Adults)",
+      "stock_cierre": 16,
+      "descripcion_es": "¡Las sonrisas hermosas comienzan con dientes hermosos! El DXN Toothbrush está especialmente diseñado con un limpiador de lengua en la parte posterior del cabezal del cepillo para eliminar las bacterias y promover un aliento fresco. Tiene un mango de fácil agarre para un mejor y más cómodo control durante el cepillado. El cepillo de dientes de DXN está disponible ahora para adultos; ambos están disponibles en 4 colores. Asegúrese de que usted y su familia mantengan una salud bucal adecuada con el DXN Toothbrush.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC041.jpg",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "PC041"
+      ],
+      "codigos_fuente": [
+        "PC041"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "PC007",
+      "nombre": "Aceite de Masaje Gano",
+      "stock_cierre": 74,
+      "descripcion_es": "DXN Gano Massage Oil es una combinación ideal y extraordinaria de aceite de masaje que contiene el mejor aceite de palma y extracto de Ganoderma, que es totalmente natural. Simplemente comience con el aceite de masaje Gano como una forma revolucionaria de realzar su masaje y calmar su cuerpo todo el tiempo. El DXN Gano Massage Oil es adecuado para todo tipo de piel.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC007.jpg",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "PC133"
+      ],
+      "codigos_fuente": [
+        "PC133"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "SC114",
+      "nombre": "DXN Organics Hydrating Cream",
+      "stock_cierre": 18,
+      "descripcion_es": "Los hidratantes orgánicos suelen contener humectantes naturales y estos ingredientes naturales ayudan a atraer la humedad a la piel, manteniéndola hidratada y flexible. Los ingredientes orgánicos ayudan a mantener el equilibrio de humedad natural de la piel, evitando la sequedad y la aspereza. La combinación de extracto de té verde y aloe vera orgánico provee vitaminas y antioxidantes necesarios para mantener la piel hidratada. Mientras que la manteca de karité proporciona nutrientes esenciales y suaviza la piel sin dejar una sensación grasosa. Sin parabenos y elaborado con emolientes naturales. Este producto no fue testeado en animales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC114.jpg",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "SC114"
+      ],
+      "codigos_fuente": [
+        "SC114"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "SC115",
+      "nombre": "DXN Organics Firming Cream",
+      "stock_cierre": 16,
+      "descripcion_es": "Los productos reafirmantes orgánicos suelen contener ingredientes naturales ricos en vitaminas, antioxidantes y minerales, que ayudan a restaurar la firmeza y suavidad natural de la piel. Los productos reafirmantes orgánicos suelen estar formulados sin productos químicos agresivos. El aceite de argán y oliva orgánico combinados forman una gran fuente de minerales, agentes antioxidantes, Omega 3 y 6 que contribuyen a la recuperación de la firmeza y suavidad natural de la piel. Sin parabenos y elaborado con emolientes naturales. Este producto no fue testeado en animales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC115.jpg",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "SC115"
+      ],
+      "codigos_fuente": [
+        "SC115"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "SC116",
+      "nombre": "DXN Organics Moisturizing Cream",
+      "stock_cierre": 21,
+      "descripcion_es": "Los humectantes orgánicos están elaborados a partir de ingredientes naturales, lo que los convierte en la opción más segura y equilibrada para la piel. Ayudan a nutrir la piel y mejorar su textura. La combinación de extracto de flor de loto y aloe vera orgánico aporta los nutrientes necesarios para generar el equilibrio adecuado que tu piel necesita. Aportando una mezcla de vitaminas, minerales, ácidos grasos vegetales y enzimas que colaboran con la síntesis natural de colágeno. Sin parabenos y elaborado con emolientes naturales. Este producto no fue testeado en animales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC116.jpg",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "SC116"
+      ],
+      "codigos_fuente": [
+        "SC116"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "SC117",
+      "nombre": "DXN Ultra Nutritive Cream",
+      "stock_cierre": 39,
+      "descripcion_es": "Las cremas corporales ultra nutritivas están formuladas con emolientes y humectantes ricos que ayudan a hidratar profundamente la piel, proporcionando una humectación duradera y haciendo que la piel se sienta suave y flexible. El uso regular de cremas corporales ultra nutritivas puede mejorar la textura general de la piel, dejándola más tersa. Formuladas para cuidar, suavizar, hidratar y nutrir la piel. El uso diario ayuda a mantener una piel hermosa y radiante todos los días. Sin parabenos y elaborado con emolientes naturales. Este producto no fue probado en animales. La combinación de manteca de karité, extracto de flor de loto y pepino proporciona los nutrientes necesarios para generar el equilibrio adecuado que la piel necesita.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC117.jpg",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "SC117"
+      ],
+      "codigos_fuente": [
+        "SC117"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "SC118",
+      "nombre": "DXN Deep Moisturizing Cream",
+      "stock_cierre": 40,
+      "descripcion_es": null,
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC118.jpg",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "SC118"
+      ],
+      "codigos_fuente": [
+        "SC118"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "SC120",
+      "nombre": "DXN Total Moisturizing Cream",
+      "stock_cierre": 45,
+      "descripcion_es": "Las cremas hidratantes proporcionan una hidratación profunda a la piel, ayudando a reponer los niveles de humedad y prevenir la sequedad, al mismo tiempo que fortalecen la función de barrera natural de la piel. Al ofrecer hidratación y nutrición esenciales a la piel, las cremas hidratantes totales refuerzan la salud de la piel a largo plazo. La aplicación constante puede ayudar a mantener un equilibrio de humedad saludable, mejorando la resistencia de la piel y protegiéndola contra el daño ambiental. El extracto natural de aloe vera y la coenzima Q10 brindan una hidratación inmediata y duradera a las manos y el cuerpo, dejando la piel suave, con aroma agradable y protegida por más tiempo. Su fórmula no grasosa se absorbe rápidamente sin dejar una sensación pegajosa. Sin parabenos y no probado en animales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC120.jpg",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "SC120"
+      ],
+      "codigos_fuente": [
+        "SC120"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_dxn_argentina": "SC121",
+      "nombre": "DXN Smoothness and Nourishment Cream",
+      "stock_cierre": 74,
+      "descripcion_es": "Estas cremas proporcionan una hidratación profunda a la piel, ayudando a prevenir la sequedad y a mantener las manos humectadas. Esto es particularmente beneficioso en condiciones climáticas secas o frías, asegurando que la fragancia dure más tiempo. El uso regular de cremas de manos suavizantes y nutritivas puede ayudar a suavizar y hacer que la piel de las manos sea más flexible. El extracto de avena natural y el aceite de coco proporcionan una nutrición inmediata y duradera a las manos y al cuerpo, dejando la piel suave, tersa y perfumada durante más tiempo. Su fórmula no grasosa se absorbe rápidamente sin dejar una sensación pegajosa. Sin parabenos y no testeado en animals.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC121.jpg",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "codigos_informe": [
+        "SC121"
+      ],
+      "codigos_fuente": [
+        "SC121"
+      ],
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    }
+  ],
+  "lineas_informe": [
+    {
+      "codigo_informe": "251FB396",
+      "codigo_producto": "FB396",
+      "nombre": "DXN Lion's Mane Oocha Latte",
+      "stock_cierre": 1,
+      "descripcion_es": "La combinación perfecta de los sabores híbridos únicos del té Oolong, el sustituto de crema y el hongo Melena de León, sin azúcar añadido, hace que el DXN Lion’s Mane Oocha Latte sea un delicioso equilibrio de sabor a té y cremosidad. Esta mezcla puede ofrecer una experiencia de té con leche deliciosa y equilibrada. Esta bebida simple y deliciosa es fácil de preparar, sabrosa y su sabor puede competir fácilmente con el del mejor té elaborado por baristas expertos. Haga que el DXN Lion’s Mane Oocha Latte sea una parte esencial de su rutina diaria.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB396.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB396",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB396",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "251HF271",
+      "codigo_producto": "HF271",
+      "nombre": "DXN Hibiscus Capsule 30's",
+      "stock_cierre": 13,
+      "descripcion_es": "Las flores secas de hibisco son el componente clave para elaborar suplementos a base de hibisco. Ricas en nutrientes que contribuyen a tu bienestar. Adapta tus necesidades y preferencias de preparación con nuestras opciones de consumo: cápsulas y polvo. Apto para adultos, personas mayores y niños. Sin saborizantes, colorantes, conservantes ni aditivos artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF271.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF271",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF271",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "251PC042",
+      "codigo_producto": "PC042",
+      "nombre": "DXN Toothbrush (For Children)",
+      "stock_cierre": 5,
+      "descripcion_es": "¡Las sonrisas hermosas comienzan con dientes hermosos! El DXN Toothbrush está especialmente diseñado con un limpiador de lengua en la parte posterior del cabezal del cepillo para eliminar las bacterias y promover un aliento fresco. Tiene un mango de fácil agarre para un mejor y más cómodo control durante el cepillado. El cepillo de dientes de DXN está disponible ahora para adultos; ambos están disponibles en 4 colores. Asegúrese de que usted y su familia mantengan una salud bucal adecuada con el DXN Toothbrush.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC042.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=PC042",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "PC042",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "251SC119",
+      "codigo_producto": "SC119",
+      "nombre": "DXN Maximum Hydration Cream",
+      "stock_cierre": 7,
+      "descripcion_es": "La hidratación profunda asegura que la piel se mantenga adecuadamente hidratada. La hidratación es crucial para mantener la función de barrera natural de la piel, previniendo la resequedad. La hidratación puede ayudar en el proceso de curación natural de la piel. Una piel sana e hidratada tiende a lucir más brillante, clara y vibrante. Formulado para cuidar, suavizar, hidratar y nutrir la piel. El uso diario ayuda a mantener una piel hermosa y radiante todos los días. Sin parabenos y elaborado con emolientes naturales. Este producto no fue probado en animales. La coenzima Q10 tiene una acción antioxidante sobre la piel, complementada con extracto de arándano. El aceite de coco ayuda a hidratar la piel, dándole luminosidad y suavidad.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC119.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC119",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC119",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB094",
+      "codigo_producto": "FB094",
+      "nombre": "DXN Black Coffee",
+      "stock_cierre": 107,
+      "descripcion_es": "DXN Black Coffee no tiene aditivos de azúcar, sin embargo, logra mantener su sabor audaz y rico aroma a café. Es ideal para aquellas personas que quieren controlar su consumo de azúcar.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB094.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB094",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB094",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB215",
+      "codigo_producto": "FB215",
+      "nombre": "DXN Lion's Mane Coffee",
+      "stock_cierre": 148,
+      "descripcion_es": "Lion's Mane Coffee está hecho de café en polvo premezclado con hongo Melana de Leon en polvo, sustituto de crema y azúcar. Es delicioso y fácil de preparar. Se puede servir frío o caliente.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB215.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB215",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB215",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB219",
+      "codigo_producto": "FB219",
+      "nombre": "DXN Aloe Vita",
+      "stock_cierre": 39,
+      "descripcion_es": "No hay nada mejor que disfrutar de una bebida refrescante en un día de calor abrasador. Presentamos DXN Aloe Vita, un jugo de aloe vera repleto de una generosa cantidad de pulpa fresca de aloe vera que definitivamente alegrará tu día. ¡Simplemente delicioso y refrescante!",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB219.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB219",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB219",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB250",
+      "codigo_producto": "FB250",
+      "nombre": "DXN Lion's Mane Oocha",
+      "stock_cierre": 9,
+      "descripcion_es": "DXN Lion's Mane Oocha está hecho de té Oolong en polvo premezclado con hongo Melena de León en polvo, sustituto de crema y azúcar. Es delicioso y fácil de preparar. Se puede servir frío o caliente.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB250.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB250",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB250",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB273",
+      "codigo_producto": "FB273",
+      "nombre": "DXN Cocoshii",
+      "stock_cierre": 54,
+      "descripcion_es": "DXN Cocoshii está formulada del cacao de la mejor calidad con Shiitake. Se encuentra en una presentación de bebida instantánea en polvo lista para preparar , que le da un sabor a chocolate. Solo vierta el contenido en una taza de agua caliente y mezcle para disfrutar una revitalizante bebida apta para toda la familia.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB273.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB273",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB273",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB274",
+      "codigo_producto": "FB274",
+      "nombre": "DXN Shiitake Coffee 3 in 1",
+      "stock_cierre": 72,
+      "descripcion_es": "El DXN Shiitake Coffee 3 en 1 está especialmente mezclado con granos de café de la mejor calidad y Shiitake 100% puro, sin colorantes, saborizantes ni conservadores artificiales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB274.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB274",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB274",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB276",
+      "codigo_producto": "FB276",
+      "nombre": "DXN Shiitake Coffee 3 en 1 Suave",
+      "stock_cierre": 24,
+      "descripcion_es": "DXN Shiitake Coffee 3 en 1 Suave es otra nueva variante de la serie DXN Shiitake Coffee que ofrece un café suave, cremoso y de cuerpo completo con un aroma irresistible. Disfrute del auténtico sabor suave y aroma del café.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB276.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB276",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB276",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB277",
+      "codigo_producto": "FB277",
+      "nombre": "DXN Shiitake Cream Coffee",
+      "stock_cierre": 2,
+      "descripcion_es": "El DXN Shiitake Cream Coffee es una mezcla armoniosa del café instantáneo en polvo de alta calidad, Shiitake y sustituto de crema de leche. Ofrece una textura suave como la seda, rica en aroma y un sabor al que no te puedes resistir. No tiene azúcares añadidos. Recomendado para quienes desean reducir la ingesta diaria de azúcar.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB277.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB277",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB277",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB278",
+      "codigo_producto": "FB278",
+      "nombre": "DXN Lemonshii",
+      "stock_cierre": 63,
+      "descripcion_es": "DXN Lemonshii está especialmente formulado a partir de limón con la adición de té instantáneo y Shiitake. Es una variación única y una bebida refrescante y deliciosa para comenzar el día o como un descanso, o para tomar el té.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB278.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB278",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB278",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB281",
+      "codigo_producto": "FB281",
+      "nombre": "DXN Shiitake Mocha",
+      "stock_cierre": 15,
+      "descripcion_es": "DXN Shiitake Mocha está mezclado con café instantáneo en polvo, Shiitake y cacao en polvo. Recomendado para todos los amantes del café que aman el sabor del chocolate. Ya sea frio o caliente, DXN Shiitake Mocha tiene un sabor cremoso, dulce y único con un ligero sabor amargo al final",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB281.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB281",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB281",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB284",
+      "codigo_producto": "FB284",
+      "nombre": "DXN White Coffee Shino",
+      "stock_cierre": 6,
+      "descripcion_es": "Deleite a su entusiasta interior del café con el DXN White Coffee Shino, que está cubierto con una ligera capa de espuma de sustituto de crema y formulado junto con Shiitake. El atractivo aroma de este capuchino instantáneo evoca indirectamente una sensación de alegría después de beberlo.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB284.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB284",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB284",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB344",
+      "codigo_producto": "FB344",
+      "nombre": "DXN Shii Latte",
+      "stock_cierre": 10,
+      "descripcion_es": "Es una mezcla de té en polvo de primera calidad con sustituto de crema y Shiitake. Esta combinación le da un fuerte y menos amargo sabor al té, que ha mejorado con la adición el delicioso sustituto de crema. Con un delicioso aroma distintivo, se sentirá definitivamente con más energía para iniciar el día.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB343.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB344",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB343",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB382",
+      "codigo_producto": "FB382",
+      "nombre": "El DXN Lion's Mane Lemon Tea",
+      "stock_cierre": 24,
+      "descripcion_es": "El DXN Lion's Mane Lemon Tea es una bebida híbrida única hecha a partir de té negro y oolong en polvo de alta calidad. Esta mezcla única en polvo de té negro y oolong tiene un sabor base perfecto que se combina bien con un sabor agridulce del polvo de limón y hongo melena de león. Es una bebida perfecta que puedes disfrutar cómodamente en cualquier momento.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB382.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB382",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB382",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB395",
+      "codigo_producto": "FB395",
+      "nombre": "DXN Lion's Mane Coffee Latte",
+      "stock_cierre": 34,
+      "descripcion_es": "El DXN Lion’s Mane Coffee Latte te ofrece el sabor italiano original de un café latte, ¡sin azúcar añadido! Es muy probable que no tenga azúcar añadido, pero podrás saborearlo con notas sutiles de café, sustituto de crema y Hongo Melena de León que equilibran la sensación cremosa y suave en boca. Con una pizca de sal como sustituto perfecto del azúcar en la fórmula creativa del DXN Lion’s Mane Coffee Latte, puede neutralizar el amargor del café y mejorar el sabor del café para que sea más equilibrado y suave. Esto también hará que el café latte sea una forma rápida y sencilla de despertarte por la mañana",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB395.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB395",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB395",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "FB603",
+      "codigo_producto": "FB603",
+      "nombre": "DXN Miel con Limón",
+      "stock_cierre": 72,
+      "descripcion_es": "La dulzura natural que cuida de ti. Una deliciosa combinación de miel pura de abeja, limón natural y propóleo, ingredientes cuidadosamente seleccionados y reconocidos por sus propiedades naturales. Su agradable sabor la convierte en una opción ideal para disfrutar en cualquier momento del día. Presentación: botella de 460 g.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/FB603.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=FB603",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "FB603",
+      "categoria": "fb",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF264",
+      "codigo_producto": "HF264",
+      "nombre": "DXN Spirulina Powder 50g",
+      "stock_cierre": 114,
+      "descripcion_es": "La espirulina es un tipo de alga verde azulada. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Nuestros suplementos de espirulina son adecuados para todas las personas, desde adultos hasta adultos mayores. Debido a su rico perfil de nutrimentos, como proteínas (aminoácidos esenciales), carbohidratos, lípidos, vitaminas y minerales, es que puede contribuir a la salud y el bienestar general. Sin colorantes, saborizantes ni conservantes artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco, polvo 50 g/bolsa y polvo 100 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF264.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF264",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF264",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF265",
+      "codigo_producto": "HF265",
+      "nombre": "DXN Spirulina Capsule 30's",
+      "stock_cierre": 92,
+      "descripcion_es": "La espirulina es un tipo de alga verde azulada. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Nuestros suplementos de espirulina son adecuados para todas las personas, desde adultos hasta adultos mayores. Debido a su rico perfil de nutrimentos, como proteínas (aminoácidos esenciales), carbohidratos, lípidos, vitaminas y minerales, es que puede contribuir a la salud y el bienestar general. Sin colorantes, saborizantes ni conservantes artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco, polvo 50 g/bolsa y polvo 100 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF265.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF265",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF265",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF266",
+      "codigo_producto": "HF266",
+      "nombre": "DXN Turmeric Powder 50g (doypack)",
+      "stock_cierre": 16,
+      "descripcion_es": "La cúrcuma es una especia de color amarillo brillante derivada de la planta Cúrcuma longa. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Sin colorantes, saborizantes ni conservantes artificiales. Tamaño de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF266.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF266",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF266",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF267",
+      "codigo_producto": "HF267",
+      "nombre": "DXN Turmeric Powder 50g",
+      "stock_cierre": 52,
+      "descripcion_es": "La cúrcuma es una especia de color amarillo brillante derivada de la planta Cúrcuma longa. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Sin colorantes, saborizantes ni conservantes artificiales. Tamaño de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF267.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF267",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF267",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF268",
+      "codigo_producto": "HF268",
+      "nombre": "DXN Turmeric Capsule 30's",
+      "stock_cierre": 68,
+      "descripcion_es": "La cúrcuma es una especia de color amarillo brillante derivada de la planta Cúrcuma longa. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Sin colorantes, saborizantes ni conservantes artificiales. Tamaño de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF268.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF268",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF268",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF269",
+      "codigo_producto": "HF269",
+      "nombre": "DXN Hibiscus Powder 50g (doypack)",
+      "stock_cierre": 15,
+      "descripcion_es": "Las flores secas de hibisco son el componente clave para elaborar suplementos a base de hibisco. Ricas en nutrientes que contribuyen a tu bienestar. Adapta tus necesidades y preferencias de preparación con nuestras opciones de consumo: cápsulas y polvo. Apto para adultos, personas mayores y niños. Sin saborizantes, colorantes, conservantes ni aditivos artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF269.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF269",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF269",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF270",
+      "codigo_producto": "HF270",
+      "nombre": "DXN Hibiscus Powder 50g",
+      "stock_cierre": 82,
+      "descripcion_es": "Las flores secas de hibisco son el componente clave para elaborar suplementos a base de hibisco. Ricas en nutrientes que contribuyen a tu bienestar. Adapta tus necesidades y preferencias de preparación con nuestras opciones de consumo: cápsulas y polvo. Apto para adultos, personas mayores y niños. Sin saborizantes, colorantes, conservantes ni aditivos artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF270.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF270",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF270",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF271",
+      "codigo_producto": "HF271",
+      "nombre": "DXN Hibiscus Capsule 30's",
+      "stock_cierre": 28,
+      "descripcion_es": "Las flores secas de hibisco son el componente clave para elaborar suplementos a base de hibisco. Ricas en nutrientes que contribuyen a tu bienestar. Adapta tus necesidades y preferencias de preparación con nuestras opciones de consumo: cápsulas y polvo. Apto para adultos, personas mayores y niños. Sin saborizantes, colorantes, conservantes ni aditivos artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco y polvo 50 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF271.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF271",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF271",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF272",
+      "codigo_producto": "HF272",
+      "nombre": "DXN Spirulina Powder 100g",
+      "stock_cierre": 102,
+      "descripcion_es": "La espirulina es un tipo de alga verde azulada. Disponible en cápsulas y en polvo para adaptarse a sus necesidades. Nuestros suplementos de espirulina son adecuados para todas las personas, desde adultos hasta adultos mayores. Debido a su rico perfil de nutrimentos, como proteínas (aminoácidos esenciales), carbohidratos, lípidos, vitaminas y minerales, es que puede contribuir a la salud y el bienestar general. Sin colorantes, saborizantes ni conservantes artificiales. Tamaños de presentación disponibles: 30 cápsulas x 250 mg por frasco, polvo 50 g/frasco, polvo 50 g/bolsa y polvo 100 g/bolsa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF272.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF272",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF272",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "HF273",
+      "codigo_producto": "HF273",
+      "nombre": "DXN Pollen Tablet 30's",
+      "stock_cierre": 32,
+      "descripcion_es": "El polen es un derivado de las flores , su combinación de nutrimentos lo convierte en una alternativa adecuada para complementar tu dieta. La vitamina C es conocida por su papel en el apoyo al sistema inmunológico. Disponible en forma de comprimidos para adaptarse a tus necesidades. Tamaño de presentación disponible: 30 comprimidos x 380 mg por frasco.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/HF273.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=HF273",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "HF273",
+      "categoria": "hfs",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "PC004",
+      "codigo_producto": "PC004",
+      "nombre": "Shampoo Ganozhi",
+      "stock_cierre": 29,
+      "descripcion_es": "DXN Ganozhi Shampoo con pH balanceado es apto para todos los tipos de cabello. Enriquecido con extracto de Ganoderma y vitamina B5. El DXN Ganozhi Shampoo es suave y hace que su cabello sea más sano, suave y saludable.\nShampoo Ganozhi DXN con pH balanceado es apropiado para todo tipo de cabello.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC004.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=PC004",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "PC004",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "PC005",
+      "codigo_producto": "PC005",
+      "nombre": "Gel de Baño Ganozhi",
+      "stock_cierre": 15,
+      "descripcion_es": "El DXN Ganozhi Body Foam está enriquecido con extracto de Ganoderma. Limpia suavemente la piel sin eliminar los aceites naturales de la piel, dejándola suave y lisa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC005.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=PC005",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "PC005",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "PC006",
+      "codigo_producto": "PC006",
+      "nombre": "Pasta de Dientes Ganozhi",
+      "stock_cierre": 85,
+      "descripcion_es": "DXN Ganozhi Toothpaste no contiene sacarina ni colorantes. Contiene extracto de Ganoderma de la más alta calidad. Puede limpiar efectivamente sus dientes y dejar un sabor placentero en su boca.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC006.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=PC006",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "PC006",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "PC036",
+      "codigo_producto": "PC036",
+      "nombre": "Jabón Ganozhi",
+      "stock_cierre": 289,
+      "descripcion_es": "DXN Ganozhi Soap está especialmente formulado con aceite de palma y enriquecido con extracto de Ganoderma. Limpia suavemente la piel mientras preserva los aceites naturales de la piel sin dañar la estructura de la piel. Además, el uso del aceite de palma, el cual es rico en vitamina E y agentes antioxidantes, ayuda a revitalizar su piel. El Ganozhi Soap deja su piel con sensación más lisa y tersa.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC036.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=PC036",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "PC036",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "PC041",
+      "codigo_producto": "PC041",
+      "nombre": "DXN Toothbrush (For Adults)",
+      "stock_cierre": 16,
+      "descripcion_es": "¡Las sonrisas hermosas comienzan con dientes hermosos! El DXN Toothbrush está especialmente diseñado con un limpiador de lengua en la parte posterior del cabezal del cepillo para eliminar las bacterias y promover un aliento fresco. Tiene un mango de fácil agarre para un mejor y más cómodo control durante el cepillado. El cepillo de dientes de DXN está disponible ahora para adultos; ambos están disponibles en 4 colores. Asegúrese de que usted y su familia mantengan una salud bucal adecuada con el DXN Toothbrush.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC041.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=PC041",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "PC041",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "PC133",
+      "codigo_producto": "PC133",
+      "nombre": "Aceite de Masaje Gano",
+      "stock_cierre": 74,
+      "descripcion_es": "DXN Gano Massage Oil es una combinación ideal y extraordinaria de aceite de masaje que contiene el mejor aceite de palma y extracto de Ganoderma, que es totalmente natural. Simplemente comience con el aceite de masaje Gano como una forma revolucionaria de realzar su masaje y calmar su cuerpo todo el tiempo. El DXN Gano Massage Oil es adecuado para todo tipo de piel.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/PC007.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=PC133",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "PC007",
+      "categoria": "pc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "SC114",
+      "codigo_producto": "SC114",
+      "nombre": "DXN Organics Hydrating Cream",
+      "stock_cierre": 18,
+      "descripcion_es": "Los hidratantes orgánicos suelen contener humectantes naturales y estos ingredientes naturales ayudan a atraer la humedad a la piel, manteniéndola hidratada y flexible. Los ingredientes orgánicos ayudan a mantener el equilibrio de humedad natural de la piel, evitando la sequedad y la aspereza. La combinación de extracto de té verde y aloe vera orgánico provee vitaminas y antioxidantes necesarios para mantener la piel hidratada. Mientras que la manteca de karité proporciona nutrientes esenciales y suaviza la piel sin dejar una sensación grasosa. Sin parabenos y elaborado con emolientes naturales. Este producto no fue testeado en animales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC114.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC114",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC114",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "SC115",
+      "codigo_producto": "SC115",
+      "nombre": "DXN Organics Firming Cream",
+      "stock_cierre": 16,
+      "descripcion_es": "Los productos reafirmantes orgánicos suelen contener ingredientes naturales ricos en vitaminas, antioxidantes y minerales, que ayudan a restaurar la firmeza y suavidad natural de la piel. Los productos reafirmantes orgánicos suelen estar formulados sin productos químicos agresivos. El aceite de argán y oliva orgánico combinados forman una gran fuente de minerales, agentes antioxidantes, Omega 3 y 6 que contribuyen a la recuperación de la firmeza y suavidad natural de la piel. Sin parabenos y elaborado con emolientes naturales. Este producto no fue testeado en animales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC115.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC115",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC115",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "SC116",
+      "codigo_producto": "SC116",
+      "nombre": "DXN Organics Moisturizing Cream",
+      "stock_cierre": 21,
+      "descripcion_es": "Los humectantes orgánicos están elaborados a partir de ingredientes naturales, lo que los convierte en la opción más segura y equilibrada para la piel. Ayudan a nutrir la piel y mejorar su textura. La combinación de extracto de flor de loto y aloe vera orgánico aporta los nutrientes necesarios para generar el equilibrio adecuado que tu piel necesita. Aportando una mezcla de vitaminas, minerales, ácidos grasos vegetales y enzimas que colaboran con la síntesis natural de colágeno. Sin parabenos y elaborado con emolientes naturales. Este producto no fue testeado en animales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC116.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC116",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC116",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "SC117",
+      "codigo_producto": "SC117",
+      "nombre": "DXN Ultra Nutritive Cream",
+      "stock_cierre": 39,
+      "descripcion_es": "Las cremas corporales ultra nutritivas están formuladas con emolientes y humectantes ricos que ayudan a hidratar profundamente la piel, proporcionando una humectación duradera y haciendo que la piel se sienta suave y flexible. El uso regular de cremas corporales ultra nutritivas puede mejorar la textura general de la piel, dejándola más tersa. Formuladas para cuidar, suavizar, hidratar y nutrir la piel. El uso diario ayuda a mantener una piel hermosa y radiante todos los días. Sin parabenos y elaborado con emolientes naturales. Este producto no fue probado en animales. La combinación de manteca de karité, extracto de flor de loto y pepino proporciona los nutrientes necesarios para generar el equilibrio adecuado que la piel necesita.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC117.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC117",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC117",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "SC118",
+      "codigo_producto": "SC118",
+      "nombre": "DXN Deep Moisturizing Cream",
+      "stock_cierre": 40,
+      "descripcion_es": null,
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC118.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC118",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC118",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "SC119",
+      "codigo_producto": "SC119",
+      "nombre": "DXN Maximum Hydration Cream",
+      "stock_cierre": 21,
+      "descripcion_es": "La hidratación profunda asegura que la piel se mantenga adecuadamente hidratada. La hidratación es crucial para mantener la función de barrera natural de la piel, previniendo la resequedad. La hidratación puede ayudar en el proceso de curación natural de la piel. Una piel sana e hidratada tiende a lucir más brillante, clara y vibrante. Formulado para cuidar, suavizar, hidratar y nutrir la piel. El uso diario ayuda a mantener una piel hermosa y radiante todos los días. Sin parabenos y elaborado con emolientes naturales. Este producto no fue probado en animales. La coenzima Q10 tiene una acción antioxidante sobre la piel, complementada con extracto de arándano. El aceite de coco ayuda a hidratar la piel, dándole luminosidad y suavidad.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC119.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC119",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC119",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "SC120",
+      "codigo_producto": "SC120",
+      "nombre": "DXN Total Moisturizing Cream",
+      "stock_cierre": 45,
+      "descripcion_es": "Las cremas hidratantes proporcionan una hidratación profunda a la piel, ayudando a reponer los niveles de humedad y prevenir la sequedad, al mismo tiempo que fortalecen la función de barrera natural de la piel. Al ofrecer hidratación y nutrición esenciales a la piel, las cremas hidratantes totales refuerzan la salud de la piel a largo plazo. La aplicación constante puede ayudar a mantener un equilibrio de humedad saludable, mejorando la resistencia de la piel y protegiéndola contra el daño ambiental. El extracto natural de aloe vera y la coenzima Q10 brindan una hidratación inmediata y duradera a las manos y el cuerpo, dejando la piel suave, con aroma agradable y protegida por más tiempo. Su fórmula no grasosa se absorbe rápidamente sin dejar una sensación pegajosa. Sin parabenos y no probado en animales.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC120.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC120",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC120",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    },
+    {
+      "codigo_informe": "SC121",
+      "codigo_producto": "SC121",
+      "nombre": "DXN Smoothness and Nourishment Cream",
+      "stock_cierre": 74,
+      "descripcion_es": "Estas cremas proporcionan una hidratación profunda a la piel, ayudando a prevenir la sequedad y a mantener las manos humectadas. Esto es particularmente beneficioso en condiciones climáticas secas o frías, asegurando que la fragancia dure más tiempo. El uso regular de cremas de manos suavizantes y nutritivas puede ayudar a suavizar y hacer que la piel de las manos sea más flexible. El extracto de avena natural y el aceite de coco proporcionan una nutrición inmediata y duradera a las manos y al cuerpo, dejando la piel suave, tersa y perfumada durante más tiempo. Su fórmula no grasosa se absorbe rápidamente sin dejar una sensación pegajosa. Sin parabenos y no testeado en animals.",
+      "imagen_url": "https://www.dxn2ulatam.com/product/images/ar/SC121.jpg",
+      "ficha_oficial": "https://eworld.dxn2u.com/products/detail/?prdcd=SC121",
+      "estado_ficha": "pendiente de validar para Argentina",
+      "codigo_dxn_argentina": "SC121",
+      "categoria": "sc",
+      "fuente_catalogo": "https://www.dxn2ulatam.com/product/index.php#0",
+      "estado_enriquecimiento": "ficha e imagen encontrada"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Variables de entorno locales (nunca versionar claves)
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Bases locales temporales, build estático y copias sandbox OBS6
+*.sqlite
+*.sqlite3
+dist/
+obs_sandbox/
+
+# Certificados, claves privadas y tokens locales de ARCA (NUNCA versionar)
+arca_certs/
+*.key
+*.crt
+*.csr
+*.pem

@@ -1,0 +1,15 @@
+Sistema DXN local — Conexión directa (sin extensión)
+
+Cómo usar en cualquier PC:
+1. Ejecutá Iniciar.cmd. Si el puerto 5000 está ocupado por una versión anterior, inicia esta versión en el puerto 5001.
+2. Abrí la dirección que muestra la consola (http://127.0.0.1:5000/ o http://127.0.0.1:5001/) en cualquier navegador.
+3. Tienda pública: agregá /tienda a esa dirección (por ejemplo, http://127.0.0.1:5001/tienda).
+4. Para habilitar gestión dinámica, ejecutá supabase/migrations/002_catalogo_tienda.sql en Supabase SQL Editor. El script agrega campos editoriales, crea la vista pública segura y carga el catálogo base sin modificar stock, PV ni SV.
+3. Verás de inmediato la imagen CAPTCHA oficial de DXN OBS6.
+4. Escribí tu usuario DXN, contraseña y los dígitos del CAPTCHA, y pulsá "Ingresar al sistema DXN".
+5. Si DXN confirma el acceso, se abre /panel con los módulos en vivo: Stock, Ventas, Compras, Socios e IOC.
+
+Privacidad y seguridad:
+- No usa OCR ni resuelve CAPTCHAs automáticamente.
+- Ni el usuario, ni la contraseña ni el CAPTCHA se guardan en archivos, SQLite, logs ni en el navegador.
+- La cookie de sesión oficial de DXN (PHPSESSID) vive únicamente en memoria RAM mientras el servidor está abierto y se borra al cerrar sesión o cerrar el programa.

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ingresar | Sistema DXN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #edf5f0;
+      color: #143a30;
+      font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    main {
+      width: min(100%, 460px);
+      padding: 28px;
+      background: #fff;
+      border: 1px solid #cfe0d6;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(18, 56, 46, 0.06);
+    }
+    h1 {
+      margin: 6px 0 8px;
+      font-size: 32px;
+      letter-spacing: -0.04em;
+    }
+    p { color: #49675a; margin: 0 0 14px; }
+    .estado-barra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #cfe0d6;
+      background: #f4f9f6;
+      color: #35584b;
+    }
+    .pill[data-estado="ok"] {
+      background: #e6f6ed;
+      border-color: #8fd1ae;
+      color: #0e5a3b;
+    }
+    .pill[data-estado="error"] {
+      background: #fdeeee;
+      border-color: #ebb0b0;
+      color: #8f1d1d;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      margin: 14px 0;
+      font-weight: 500;
+    }
+    input, button {
+      font: inherit;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid #94b2a2;
+    }
+    input { width: 100%; }
+    button { cursor: pointer; background: #fff; color: #143a30; }
+    button[type=submit] {
+      width: 100%;
+      margin-top: 6px;
+      color: #fff;
+      background: #14604c;
+      border-color: #14604c;
+      font-weight: 600;
+    }
+    button:disabled { opacity: 0.55; cursor: default; }
+    .captcha {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .captcha-box {
+      width: 130px;
+      height: 48px;
+      border: 1px solid #b9ccc1;
+      border-radius: 8px;
+      background: #f7faf8;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 2px;
+    }
+    .captcha-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .captcha-box img[hidden] { display: none; }
+    #captcha-placeholder {
+      font-size: 12px;
+      color: #5b776b;
+      text-align: center;
+      padding: 0 4px;
+    }
+    #captcha-placeholder[hidden] { display: none; }
+    .captcha button {
+      padding: 9px 12px;
+      min-width: 42px;
+    }
+    #mensaje {
+      margin: 16px 0 0;
+      min-height: 1.5em;
+      font-size: 14px;
+      color: #214c3e;
+    }
+    #detalle-error {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fdeeee;
+      border: 1px solid #ebb0b0;
+      color: #8f1d1d;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    #detalle-error[hidden] { display: none; }
+  
+/* Rediseño DXN · acceso */
+:root{--dxn-green:#55b987;--dxn-deep:#176d4d;--dxn-ink:#263d34}
+body{position:relative;overflow-x:hidden;background:radial-gradient(ellipse at 12% 20%,#dff4e8 0,transparent 35%),linear-gradient(135deg,#edf6f1,#f6f8f7 58%,#e8f4ed);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--dxn-ink)}body:before{content:"DXN";position:fixed;left:-40px;top:12%;font-size:clamp(90px,17vw,220px);font-weight:900;letter-spacing:-.1em;color:#53b7850c;pointer-events:none}main{position:relative;width:min(100%,470px);padding:34px;background:#fff;border:1px solid #e5ece8;border-radius:18px;box-shadow:0 24px 70px #18432d14}main>strong{color:#2f8a60;font-size:12px;letter-spacing:.03em}h1{color:#263d34;font-size:34px;letter-spacing:-.06em}p{color:#778680;font-size:13px}label{font-size:12px;font-weight:650;color:#52675d}input{border:1px solid #e1e8e4;border-radius:9px;background:#fbfcfc;padding:12px;color:#344a40;font-size:13px}input:focus{outline:none;border-color:#58b785;box-shadow:0 0 0 3px #58b78520}button{border-radius:9px;border:1px solid #dfe8e3;background:#fff;color:#456157;transition:all .15s}button:hover:not(:disabled){border-color:#65b98b;transform:translateY(-1px)}button[type=submit]{background:#27825a;border-color:#27825a;color:#fff;font-weight:700;box-shadow:0 6px 16px #27825a2b}button[type=submit]:disabled{background:#9bbdaf;border-color:#9bbdaf}.pill{border-color:#e1ece5;background:#f6faf7;color:#4b6759;font-size:11px}.captcha-box{border:1px solid #e1e8e4;border-radius:8px;background:#fbfcfc;min-height:54px;padding:5px}.captcha-box img{max-width:100%;height:auto}#mensaje{padding:11px 12px;background:#f4faf6;border:1px solid #e5f2e9;border-radius:9px;font-size:11px}#detalle-error{padding:10px 12px;border-radius:9px}main>p:last-child a{color:#237d55!important}@media(max-width:520px){main{padding:25px 21px;border-radius:15px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+  <main>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong>Sistema DXN</strong>
+      <span id="login-version-badge" style="padding:2px 8px;border-radius:999px;background:#e6f6ed;border:1px solid #8fd1ae;color:#0e5a3b;font-size:11px;font-weight:700;">v1.5.0</span>
+    </div>
+    <h1>Ingresar</h1>
+    <p>Ingresá con tu cuenta oficial de DXN OBS6. No requiere extensiones ni configuración en el navegador.</p>
+
+    <div class="estado-barra" aria-live="polite">
+      <span id="badge-conexion" class="pill" data-estado="esperando">Conexión DXN: iniciando…</span>
+      <span id="badge-captcha" class="pill" data-estado="esperando">CAPTCHA: cargando…</span>
+    </div>
+
+    <form id="login" autocomplete="off">
+      <label>
+        Usuario DXN
+        <input name="usuario" autocomplete="username" required>
+      </label>
+      <label>
+        Contraseña DXN
+        <input name="clave" type="password" autocomplete="current-password" required>
+      </label>
+      <label>
+        Código de seguridad DXN
+        <span class="captcha">
+          <span class="captcha-box">
+            <img id="captcha" alt="Captura del CAPTCHA oficial de DXN" hidden>
+            <span id="captcha-placeholder">Cargando…</span>
+          </span>
+          <button id="renovar" type="button" title="Actualizar CAPTCHA" aria-label="Actualizar CAPTCHA">↻</button>
+        </span>
+        <input name="captcha" inputmode="numeric" autocomplete="off" required>
+      </label>
+      <button type="submit" id="ingresar" disabled>Ingresar al sistema DXN</button>
+    </form>
+
+    <p id="mensaje" role="status">Conectando con DXN OBS6 y solicitando CAPTCHA oficial…</p>
+    <div id="detalle-error" role="alert" hidden></div>
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #e1ede6;font-size:14px;text-align:center;">
+      <a href="/panel?view=tienda" style="color:#a41614;font-weight:700;">Ver tienda pública →</a><br><br>
+      <a href="/panel" style="color:#14604c;font-weight:600;">Entrar al panel unificado (Equipo / Pedidos / Stock) →</a>
+    </p>
+  </main>
+
+  <script>
+    const form = document.querySelector('#login');
+    const badgeConexion = document.querySelector('#badge-conexion');
+    const badgeCaptcha = document.querySelector('#badge-captcha');
+    const imagen = document.querySelector('#captcha');
+    const placeholder = document.querySelector('#captcha-placeholder');
+    const btnRenovar = document.querySelector('#renovar');
+    const btnIngresar = document.querySelector('#ingresar');
+    const mensaje = document.querySelector('#mensaje');
+    const detalleError = document.querySelector('#detalle-error');
+
+    let captchaListo = false;
+    let ocupado = false;
+
+    function mostrarError(texto) {
+      if (texto) {
+        detalleError.textContent = texto;
+        detalleError.hidden = false;
+      } else {
+        detalleError.textContent = '';
+        detalleError.hidden = true;
+      }
+    }
+
+    function ocultarImagen(textoPlaceholder) {
+      captchaListo = false;
+      imagen.hidden = true;
+      imagen.removeAttribute('src');
+      placeholder.textContent = textoPlaceholder;
+      placeholder.hidden = false;
+      btnIngresar.disabled = true;
+    }
+
+    async function renderizarCaptcha(dataUrl, width, height) {
+      if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+        throw new Error('El servidor no devolvió una imagen CAPTCHA válida.');
+      }
+      imagen.hidden = true;
+      await new Promise((resolve, reject) => {
+        const onLoad = () => {
+          limpiar();
+          if (imagen.naturalWidth > 0 && imagen.naturalHeight > 0) resolve();
+          else reject(new Error('La imagen CAPTCHA tiene dimensiones 0×0.'));
+        };
+        const onError = () => {
+          limpiar();
+          reject(new Error('El navegador no pudo mostrar la imagen CAPTCHA de DXN.'));
+        };
+        const limpiar = () => {
+          imagen.removeEventListener('load', onLoad);
+          imagen.removeEventListener('error', onError);
+        };
+        imagen.addEventListener('load', onLoad, { once: true });
+        imagen.addEventListener('error', onError, { once: true });
+        imagen.src = dataUrl;
+      });
+      placeholder.hidden = true;
+      imagen.hidden = false;
+      captchaListo = true;
+      btnIngresar.disabled = false;
+      const w = imagen.naturalWidth || width || 100;
+      const h = imagen.naturalHeight || height || 41;
+      badgeConexion.dataset.estado = 'ok';
+      badgeConexion.textContent = 'Conexión DXN: directa (sin extensión)';
+      badgeCaptcha.dataset.estado = 'ok';
+      badgeCaptcha.textContent = `CAPTCHA: listo (${w}×${h} px)`;
+      mensaje.textContent = 'Completá tu usuario, contraseña y los dígitos de la imagen.';
+    }
+
+    async function cargarCaptcha(url, metodo = 'GET') {
+      if (ocupado) return;
+      ocupado = true;
+      btnRenovar.disabled = true;
+      ocultarImagen('Cargando…');
+      badgeCaptcha.dataset.estado = 'esperando';
+      badgeCaptcha.textContent = 'CAPTCHA: cargando…';
+      mensaje.textContent = 'Obteniendo CAPTCHA oficial desde DXN OBS6…';
+      mostrarError(null);
+
+      try {
+        const resp = await fetch(url, { method: metodo, cache: 'no-store' });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.detail || data.error || `Error HTTP ${resp.status} al obtener CAPTCHA.`);
+        }
+        if (data.ya_ingresado) {
+          badgeConexion.dataset.estado = 'ok';
+          badgeConexion.textContent = 'Conexión DXN: sesión activa';
+          mensaje.textContent = 'Ya tenés una sesión activa en DXN OBS6. Abriendo panel…';
+          location.replace('/panel');
+          return;
+        }
+        await renderizarCaptcha(data.captcha, data.width, data.height);
+        form.elements.captcha.value = '';
+      } catch (err) {
+        const texto = err?.message || String(err);
+        console.error('[Sistema DXN] Error CAPTCHA:', texto);
+        badgeConexion.dataset.estado = 'error';
+        badgeConexion.textContent = 'Conexión DXN: error';
+        badgeCaptcha.dataset.estado = 'error';
+        badgeCaptcha.textContent = 'CAPTCHA: error';
+        ocultarImagen('Error CAPTCHA');
+        mensaje.textContent = 'No se pudo obtener el CAPTCHA oficial de DXN. Pulsá ↻ para reintentar.';
+        mostrarError(texto);
+      } finally {
+        ocupado = false;
+        btnRenovar.disabled = false;
+      }
+    }
+
+    btnRenovar.addEventListener('click', () => {
+      cargarCaptcha(captchaListo ? '/api/auth/captcha/refresh' : '/api/auth/captcha', captchaListo ? 'POST' : 'GET');
+    });
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!captchaListo || ocupado) return;
+
+      const usuario = form.elements.usuario.value.trim();
+      const clave = form.elements.clave.value;
+      const captcha = form.elements.captcha.value.trim();
+      if (!usuario || !clave || !captcha) {
+        mensaje.textContent = 'Completá usuario, contraseña y los dígitos del CAPTCHA.';
+        return;
+      }
+
+      ocupado = true;
+      btnIngresar.disabled = true;
+      btnRenovar.disabled = true;
+      mostrarError(null);
+      mensaje.textContent = 'Validando acceso en el portal oficial DXN OBS6…';
+
+      try {
+        const resp = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario, clave, captcha }),
+          cache: 'no-store',
+        });
+        const data = await resp.json().catch(() => ({}));
+
+        if (resp.ok && data.ok) {
+          mensaje.textContent = 'Acceso confirmado por DXN. Abriendo panel…';
+          location.replace(data.redirect || '/panel');
+          return;
+        }
+
+        const errMsg = data.error || data.detail || `DXN rechazó el acceso (HTTP ${resp.status}).`;
+        mostrarError(errMsg);
+        mensaje.textContent = 'Revisá los datos e ingresá el nuevo CAPTCHA.';
+        form.elements.captcha.value = '';
+
+        if (data.captcha) {
+          await renderizarCaptcha(data.captcha, data.width, data.height);
+          mensaje.textContent = 'Ingresá nuevamente tus datos con el nuevo CAPTCHA.';
+        } else {
+          ocupado = false;
+          await cargarCaptcha('/api/auth/captcha', 'GET');
+          mostrarError(errMsg);
+        }
+      } catch (err) {
+        const texto = err?.message || String(err);
+        console.error('[Sistema DXN] Error en ingreso:', texto);
+        mostrarError('Error de conexión con el servidor local: ' + texto);
+        mensaje.textContent = 'No se pudo completar el ingreso.';
+        btnIngresar.disabled = false;
+      } finally {
+        ocupado = false;
+        btnRenovar.disabled = false;
+      }
+    });
+
+    cargarCaptcha('/api/auth/captcha', 'GET');
+    fetch('/VERSION.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v) => {
+        const b = document.querySelector('#login-version-badge');
+        if (b && v?.version) {
+          b.textContent = 'v' + v.version;
+          b.title = (v.cambios || []).join('\n');
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+{
+  "version": "1.27.0",
+  "fecha": "2026-12-17",
+  "cambios": [
+    "v1.18.0 — Dashboard interactivo rediseñado estilo moderno: 30 días por día y 90 días por semana, gráfico SVG interactivo con tooltip flotante (Barras degradadas / Área suave + Unidades / Ventas) y cruce dinámico Producto ↔ Socio (clic en producto filtra gráfico y compradores; clic en socio filtra productos y gráfico; ambos juntos muestran evolución y compras exactas)",
+    "v1.17.0 — Nuevo Dashboard ejecutivo (Top productos más vendidos Cash Bill + IOC, Ranking de compradores por $/PV/compras/unidades, evolución mensual y alertas de stock) + pestaña IOC ahora muestra los 540 Paquetes IOC reales desde Supabase con comprobante cliqueable + botones '+ Nueva venta' y '+ Nuevo Paquete IOC' con soporte de Paquete IOC en Pedidos (Cola)",
+    "v1.16.2 — Simplifica KPIs y columnas eliminando la tarjeta redundante 'Esperado en local': unifica todo bajo 'Stock teórico (Local)' (= Stock DXN − En camino) comparado directo contra 'Físico real (Local)'",
+    "v1.16.1 — Agrega GRANTs faltantes para el rol authenticated en las 3 tablas de migración 005 (stock_conteos_fisicos, compras_recepciones_estado, compras_recepciones_entregas) + asegura mostrar siempre Stock Físico Real y Esperado en local dentro del Kardex",
+    "v1.16.0 — Stock Físico Real del local + Control de Compras por Partes (En camino): columnas Stock DXN, En camino, Esperado en local, Físico real y Diferencia real; modal de Conteo Físico rápido; registro de llegadas parciales con remito e historial en cada Orden de Compra + vista Pendientes de recibir (requiere migración SQL 005 en Supabase)",
+    "v1.15.4 — Todos los 540 paquetes IOC (AR014-RS...) y sus socios cargados en Supabase (ya figuran en Socios, ficha del cliente y Ventas con importe final con IVA, PV y detalle) + limpieza de filas 'IOC Pago por Adelantado / Balance a pagar' en facturas IOC + soporte directo tt=15",
+    "v1.15.3 — Todas las fechas unificadas al formato DD/MM/AAAA (día/mes/año) y ordenadas de más reciente a más antigua en Kardex (pedidos, ventas dentro de cada pedido y movimientos), Ventas, Compras y Socios",
+    "v1.15.2 — Apilado dinámico automático de ventanas emergentes (z-index): al abrir cualquier venta, recibo o socio desde el Kardex (o viceversa), la ventana nueva siempre se abre encima",
+    "v1.15.1 — Fix error de sintaxis en panel_unificado.js (que bloqueaba el inicio de Supabase) + parámetros exactos de DXN OBS6 para listar y abrir todos los paquetes IOC (list_ioc_ajax.php + show_receipt)",
+    "v1.15.0 — Paquetes IOC integrados en el Kardex de Stock: indexa automáticamente todas las ventas IOC (list_ioc_ajax.php + receipt.php) con fecha real, Nº comprobante cliqueable (etiqueta violeta IOC) y socio comprador, cuadrando 100% de los pedidos contra el stock real",
+    "v1.14.1 — Evita relanzar la barra de indexación una vez completados los 9.433 recibos + explica claramente el impacto de salidas IOC en el remanente de pedidos + habilita diagnóstico solo-lectura de páginas IOC para indexar también las ventas IOC",
+    "v1.14.0 — Kardex con ventas 100% reales por fecha y socio comprador (indexador automático permanente de recibos oficiales DXN en segundo plano + FIFO estricto por fecha: ningún pedido recibe ventas anteriores o sin fecha real + clic en cada Nº Venta abre el comprobante completo + detalle de venta 3x más rápido)",
+    "v1.13.2 — Fix salidas en Kardex de Stock: lee todas las filas de ventas por producto/precio en rpt_dsr_prd2.php (llevando el cuadre exacto Compras − Cash Bill − IOC = Stock real) + habilita inspección de dpa_download.php",
+    "v1.13.1 — Kardex de stock mejorado: lee la Stock Card oficial de sc_sb_rpt_dsp.php y rpt_dsr_prd2.php (Por Producto) + cuadre exacto incluyendo IOC/DSP/Ajustes",
+    "v1.13.0 — Histórico y Cuadre de Stock (Kardex FIFO): clic en cualquier producto (desde Stock o desde una Orden de Compra) muestra todos los pedidos desde el 1º, a qué socios se vendió cada unidad y si coincide el stock real con compras − ventas",
+    "v1.12.0 — Compras con Ver recibo en vivo (pop-up), Descargar PDF real en 1 clic e Imprimir el Recibo del Centro de Distribución oficial de DXN + tabla con precios unitarios, PV, SV y totales por producto",
+    "v1.11.0 — Compras ordenadas por fecha más reciente arriba + captura todos los productos de cada orden (rowspan) + modal de detalle completo al hacer clic en cualquier orden",
+    "v1.10.1 — Fix Compras (Órdenes del centro + RR): autocompleta código de centro con comillas requeridas por OBS6 (scs='610034508'), rango del año y consulta automática al abrir la pestaña",
+    "v1.10.0 — Botón llamativo del cliente dentro del comprobante (clic abre la ficha completa y compras del socio) + botón Ver recibo para ver el formulario oficial de DXN en vivo en pop-up",
+    "v1.9.3 — Botón Imprimir ahora usa el recibo oficial exacto de DXN (receipt.php, con Patrocinador, Dirección, Método de pago y Creado por) y lo guarda en Supabase para futuras impresiones/PDFs",
+    "v1.9.2 — Descarga directa de archivo .pdf real en 1 clic (sin diálogo de impresión ni extensiones) usando Chrome headless en servidor local (con o sin sesión DXN)",
+    "v1.9.1 — Fix impresión/PDF limpio sin widgets de extensiones de Chrome (elimina el iframe oculto de DXN donde se inyectaba Ubersuggest e imprime desde iframe aislado about:srcdoc)",
+    "v1.9.0 — Descarga de PDF oficial DXN (Recibo del Miembro) directo desde el detalle de venta + botón Imprimir / Guardar PDF estilo Recibo del Miembro (funciona en cualquier PC sin DXN)",
+    "v1.8.3 — Fix definitivo de columna No. de Transacción en Detail Cash Bill + deduplicación por lote en upsert + 9.433 ventas 2025-2026 actualizadas a Gran Total con IVA y Cant.",
+    "v1.8.2 — Columna SV agregada al detalle de venta (factura) + listado de Ventas y Socios pasa a usar el Gran Total final con IVA (Detail Cash Bill) con actualización automática única del historial",
+    "v1.8.1 — Resumen de venta con formato de factura estándar limpio (Código, Producto, Cant., Precio unit., PV, Total + Subtotal, IVA 21%, Redondeo y TOTAL final)",
+    "v1.8.0 — Clic en cualquier venta (en Ventas o dentro de un Socio) abre el Resumen de Venta con los productos vendidos (consulta solo-lectura a DXN la primera vez y queda cacheado en Supabase)",
+    "v1.7.1 — Fix upsert de stock real en Supabase (precio_unitario nunca null en lotes mixtos + conserva nombres del catálogo)",
+    "v1.7.0 — 100% datos reales (cero mock/simulados): 2.750 socios y 9.433 ventas reales 2025-2026 + stock real; carga lazy paginada + caché local (5 min) + sync automática silenciosa en segundo plano",
+    "v1.6.0 — Stock, Ventas y Socios ahora leen directo desde Supabase por defecto (rápido y multi-PC); consulta en vivo DXN como opción secundaria",
+    "v1.5.0 — Versionado automático visible en el panel y login + historial de cambios",
+    "v1.4.0 — Login único automático para Admin (al entrar a DXN conecta Supabase por detrás)",
+    "v1.3.0 — Sincronización incremental con cierre diario (sync_control + sync_dias)",
+    "v1.2.0 — Modo Sandbox naranja/ámbar + simulador local FIFO de Cash Bill y Órdenes de Compra",
+    "v1.1.0 — Panel unificado multiusuario (Admin + Vendedores), cola compartida y build Cloudflare Pages",
+    "v1.0.0 — Conexión directa DXN OBS6 sin extensión + base de datos Supabase con RLS"
+  ],
+  "updated_at": "2026-12-16",
+  "historial": [
+    {
+      "version": "1.27.0",
+      "fecha": "2026-12-17",
+      "cambios": [
+        "Facturación ARCA: nueva Vista previa (Prueba) en formato legal A4 con todas las líneas y totales antes de emitir en ARCA (con opción de imprimir prueba, volver a editar o emitir).",
+        "Selector de Cash Bills con 3 modos de detalle para facturar: Solo Nº de Cash Bill, Cash Bill + Nombre del cliente, o Productos agrupados (cuadrados al centavo con el total real)."
+      ]
+    },
+    {
+      "version": "1.26.1",
+      "fecha": "2026-12-16",
+      "cambios": [
+        "Rediseño limpio de Facturación ARCA sin pestañas: ahora abre directo en la tabla con todas las facturas emitidas, el Próximo N° ARCA en vivo y los botones '+ Nueva factura' (abre modal con selector de Cash Bills y factura manual) y 'Configuración ARCA' (abre modal de datos fiscales y certificado).",
+        "Uniformidad visual en todas las vistas: la línea superior naranja (y verde en Esmeralda) ahora aparece en Dashboard, Stock, Ventas, Facturación ARCA, Cotizaciones, Compras, Caja y Gastos, Socios, IOC, Pedidos y Equipo."
+      ]
+    },
+    {
+      "version": "1.26.0",
+      "fecha": "2026-12-16",
+      "cambios": [
+        "Selector de Cash Bills DXN a facturar en ARCA: filtrá por período (Hoy, Ayer, 7 días, Este mes, Desde/Hasta), por un día exacto o tildando 1 por 1, con chips rápidos por día y marca automática de los ya facturados para evitar duplicados.",
+        "Consulta en vivo del Próximo Número de Comprobante ARCA (FECompUltimoAutorizado + 1) visible en tiempo real según el tipo de factura (A/B/C), más cálculo del rango al facturar en lote.",
+        "Dos modos de emisión desde Cash Bills: 'Cargar en 1 Factura' (consolidada) o 'Facturar 1 por 1 en ARCA' (emisión correlativa en serie)."
+      ]
+    },
+    {
+      "version": "1.25.0",
+      "fecha": "2026-12-15",
+      "cambios": [
+        "Nuevo módulo 'Facturación ARCA' con carga y renovación 100% autogestionable del certificado digital (.crt / .csr) directo desde la pantalla, con alerta automática de vencimiento (sin necesidad de programador ni cortar facturación).",
+        "Conexión oficial WSAA + WSFEv1 (Responsable Inscripto Factura A/B con IVA 21% y Monotributo Factura C, RG 5616), prueba de conexión solo lectura, emisión de CAE oficial, PDF A4 legal con QR obligatorio (RG 4892) y envío por WhatsApp.",
+        "Botón directo 'Facturar ARCA' desde el detalle de cualquier venta DXN."
+      ]
+    },
+    {
+      "version": "1.24.2",
+      "fecha": "2026-12-14",
+      "cambios": [
+        "Corregido el cartel de Kardex que quedaba en 'iniciando…' cuando había ventas nuevas pendientes y el indexador estaba pausado: ahora muestra el botón 'Indexar ahora', evita polling en loop y el backend relanza automáticamente si quedan pendientes."
+      ]
+    },
+    {
+      "version": "1.24.1",
+      "fecha": "2026-12-14",
+      "cambios": [
+        "Tipografía moderna 'Plus Jakarta Sans' (pesos livianos 500/600 estilo Swyft) en títulos, tarjetas y números.",
+        "Rica variedad de tonalidades naranja-durazno-mandarina-coral-terracota-carmesí (#fff6f1, #ff9248, #ff7c2e, #ff631e, #f84b2b, #ef3038, #d94e1f, #b20032) diferenciando cada tipo de botón y acción, sin amarillo.",
+        "Sidebar con ítem activo minimalista (franja translúcida + borde blanco izquierdo) y pestañas de período con subrayado naranja sobre lienzo gris-hielo limpio."
+      ]
+    },
+    {
+      "version": "1.24.0",
+      "fecha": "2026-12-14",
+      "cambios": [
+        "Eliminado el tema 'Sage Gold' y creado el nuevo tema 'Naranja Coral' (activo por defecto) con degradado Naranja (#ff631e) → Salmón (#ef3038) y acentos cálidos (#ff7c2e y carmesí #b20032, sin amarillo).",
+        "Onda Hero, gráficos interactivos (Área y Barras), Donut, rankings, botones, tarjetas y cotizaciones adaptados dinámicamente entre 'Naranja Coral' y 'Esmeralda'."
+      ]
+    },
+    {
+      "version": "1.23.1",
+      "fecha": "2026-12-14",
+      "cambios": [
+        "Distintivo visual claro en Stock para productos con 0 unidades: fila resaltada en rojo suave, borde izquierdo rojo, cantidad '0' destacada y etiqueta 'Sin stock'.",
+        "Etiquetas de color también para 'Bajo mínimo' (ámbar) y 'OK' (verde), más marca 'SIN STOCK' en los selectores de Cotizaciones y Pedidos."
+      ]
+    },
+    {
+      "version": "1.23.0",
+      "fecha": "2026-12-13",
+      "cambios": [
+        "Nuevo módulo 'Cotizaciones': armá presupuestos DXN con productos reales, precios editables, descuento, PV/SV, validez y datos de entrega.",
+        "Envío en 1 clic por WhatsApp en Imagen (PNG 2x con copia automática al portapapeles para Ctrl+V) o en PDF real descargable.",
+        "WhatsApp, dirección de entrega, link de Google Maps y notas editables en la ficha de cada socio, con botón directo para abrir WhatsApp, ver en mapa o crearle una cotización."
+      ]
+    },
+    {
+      "version": "1.22.0",
+      "fecha": "2026-12-13",
+      "cambios": [
+        "Popup automático obligatorio de ingreso a DXN OBS6: si no hay sesión activa en DXN, bloquea la navegación y muestra directo el login con CAPTCHA oficial sin salir del panel.",
+        "Control automático de sesión DXN al volver a la pestaña, cada 3 minutos o ante vencimiento (401), abriendo nuevamente el popup si la sesión caduca.",
+        "Al confirmar el ingreso en DXN, el popup se cierra solo, pasa el chip a 'DXN conectado' y dispara la sincronización automática."
+      ]
+    },
+    {
+      "version": "1.21.0",
+      "fecha": "2026-12-13",
+      "cambios": [
+        "Nuevo módulo 'Caja y Gastos' con plan de cuentas sencillo (Ingresos en Efectivo / Transferencia / IOC y Gastos de Alquiler, Empleados, Mercadería, Servicios, Impuestos, Envíos, Varios y Retiros).",
+        "Control de Caja Día a Día, Caja General y Banco / Transferencias con saldos en vivo, saldo inicial editable y movimientos entre cajas sin alterar ingresos ni gastos.",
+        "Botón rápido para traer el total real de ventas DXN del día directo desde Supabase y modal simple para agregar o ocultar cuentas del plan."
+      ]
+    },
+    {
+      "version": "1.20.0",
+      "fecha": "2026-12-13",
+      "cambios": [
+        "Nuevo tema visual 'Sage Gold' (lienzo blanco minimalista, dock lateral curvo verde salvia, acentos amarillo dorado, tarjetas bento suaves y tarjeta Hero apilada estilo Fintech).",
+        "Selector de tema instantáneo en la barra superior ('Sage Gold' ↔ 'Esmeralda') con guardado automático en el navegador.",
+        "Gráficos SVG (Barras cápsula doradas, Área salvia y Donut) adaptados dinámicamente al tema seleccionado en tiempo real."
+      ]
+    },
+    {
+      "version": "1.19.1",
+      "fecha": "2026-12-13",
+      "cambios": [
+        "Reemplazo total de emojis por íconos vectoriales SVG blancos minimalistas en toda la barra lateral (módulos y accesos inferiores) y barra superior.",
+        "Eliminado el borde negro de focus en los botones del menú lateral, con cápsula activa limpia, separadores sutiles y logo SVG nítido.",
+        "Íconos vectoriales y badges circulares numerados (1, 2, 3) en los rankings del Dashboard."
+      ]
+    },
+    {
+      "version": "1.19.0",
+      "fecha": "2026-12-13",
+      "cambios": [
+        "Rediseño visual moderno verde-turquesa con barra lateral con íconos y estado activo en cápsula blanca.",
+        "Nueva barra superior (Topbar) con saludo 'Hola, [usuario]', avatar, rol, chips de estado DXN/Sync y menú desplegable de login y conexiones.",
+        "Dashboard Bento 3 columnas: gráfico interactivo de curvas suaves (Área por defecto), tarjeta Hero Wave de facturación/unidades y gráfico Donut Cash Bill vs Paquetes IOC.",
+        "Tarjetas pastel de alertas de inventario (En camino, Diferencia física y Stock bajo)."
+      ]
+    }
+  ]
+}
