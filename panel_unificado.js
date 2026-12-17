@@ -327,6 +327,7 @@ async function cargarColaOperaciones() {
     const { data, error } = await sb
       .from('cola_operaciones')
       .select('id, referencia_local, tipo, estado, creado_por, creado_por_nombre, socio_codigo, socio_nombre, total_pv, total_sv, total_importe, dxn_comprobante, error_detalle, creado_en, cola_operaciones_items(producto_codigo, producto_nombre, cantidad)')
+      .neq('tipo', 'orden_compra')
       .order('creado_en', { ascending: false })
       .limit(100);
 
@@ -7910,6 +7911,8 @@ export function inicializarPanelUnificado() {
   const btnNuevoIoc = el('btn-nuevo-ioc');
   if (btnNuevaCompra) btnNuevaCompra.addEventListener('click', abrirModalNuevaCompra);
   if (btnNuevaVenta) btnNuevaVenta.addEventListener('click', () => abrirNuevoPedidoConTipo('cash_bill'));
+  if (el('btn-ver-cola-ventas')) el('btn-ver-cola-ventas').addEventListener('click', () => abrirNuevoPedidoConTipo('cash_bill'));
+  if (el('btn-volver-ventas-hist')) el('btn-volver-ventas-hist').addEventListener('click', () => window.__dxnPanel?.elegirModulo?.('Ventas'));
   if (btnNuevoIoc) btnNuevoIoc.addEventListener('click', () => abrirNuevoPedidoConTipo('paquete_ioc'));
   const mnc = el('modal-nueva-compra');
   if (el('mnc-cerrar') && mnc) el('mnc-cerrar').addEventListener('click', () => { mnc.hidden = true; });

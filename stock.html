@@ -1070,7 +1070,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.29.0</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.30.0</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -1302,6 +1302,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         <button id="btn-nueva-compra" class="btn-primario" type="button" hidden title="Cargar una nueva Orden de compra del centro">+ Nueva compra</button>
         <button id="btn-pendientes-recibir" type="button" title="Ver compras que llegan por partes y están pendientes de recibir">Pendientes de recibir</button>
         <button id="btn-nueva-venta" class="btn-primario" type="button" hidden title="Crear una nueva venta individual (Cash Bill) o Paquete IOC">+ Nueva venta</button>
+        <button id="btn-ver-cola-ventas" type="button" hidden title="Ver y gestionar pedidos de venta en cola">Pedidos en cola</button>
         <button id="btn-nuevo-ioc" class="btn-primario" type="button" hidden style="background:#7e22ce;border-color:#7e22ce;" title="Cargar un nuevo Paquete IOC para un socio">+ Nuevo Paquete IOC</button>
         <label>Informe DXN en vivo <select id="informe" aria-label="Informe"></select></label>
         <button id="leer" type="button">Consultar en vivo DXN</button>
@@ -1392,20 +1393,23 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       </div>
     </div>
 
-    <!-- VISTA UNIFICADA: PEDIDOS EN COLA (CASH BILL + ÓRDENES DE COMPRA MULTIUSUARIO) -->
+    <!-- SUBVISTA DE VENTAS: NUEVA VENTA Y COLA DE PEDIDOS (CASH BILL / PAQUETE IOC) -->
     <div id="vista-pedidos" class="panel" hidden>
-      <h2 style="margin:0 0 6px;font-size:18px;">Nuevo pedido en cola (Cash Bill / Orden de compra)</h2>
-      <p style="margin:0 0 12px;font-size:12px;color:#5a7368;">
-        Varios vendedores pueden cargar pedidos al mismo tiempo desde distintas PCs (local o Cloudflare Pages).
-        Todos entran a la cola compartida en Supabase para procesarse en serie sobre la única sesión oficial de DXN sin cerrarse entre sí.
-      </p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:18px;">Nueva venta y pedidos en cola</h2>
+          <p style="margin:0;font-size:12px;color:#5a7368;">
+            Cargá ventas individuales (Cash Bill) o Paquetes IOC desde cualquier PC. Todos entran a la cola compartida en Supabase para procesarse en orden sobre DXN.
+          </p>
+        </div>
+        <button id="btn-volver-ventas-hist" type="button">← Volver al historial de ventas</button>
+      </div>
 
       <div class="grid-ped">
-        <label>Tipo de operación
+        <label>Tipo de venta
           <select id="ped-tipo">
             <option value="cash_bill">Cash Bill — Venta individual a socio</option>
             <option value="paquete_ioc">Paquete IOC — Venta de paquete IOC a socio</option>
-            <option value="orden_compra">Orden de compra — Pedido del centro a DXN</option>
           </select>
         </label>
         <label>Medio de pago
@@ -1471,7 +1475,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       <div id="ped-msg" class="msg-box" hidden></div>
       <pre id="sandbox-log" class="diag-pre" hidden></pre>
 
-      <h3 style="margin:20px 0 8px;font-size:15px;">Cola compartida de Cash Bills y Órdenes de Compra</h3>
+      <h3 style="margin:20px 0 8px;font-size:15px;">Pedidos de venta en cola (Cash Bill y Paquetes IOC)</h3>
       <div class="tabla">
         <table>
           <thead>
@@ -3483,10 +3487,11 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
 
     function elegirModulo(nombre) {
       moduloActual = nombre;
-      document.querySelector('#titulo').textContent = nombre;
+      const navActivo = nombre === 'Pedidos (Cola)' ? 'Ventas' : nombre;
+      document.querySelector('#titulo').textContent = nombre === 'Pedidos (Cola)' ? 'Ventas · Pedidos en cola' : nombre;
       for (const boton of document.querySelectorAll('nav button')) {
         const modBtn = boton.dataset.modulo || boton.textContent;
-        boton.setAttribute('aria-current', modBtn === nombre ? 'page' : 'false');
+        boton.setAttribute('aria-current', modBtn === navActivo ? 'page' : 'false');
       }
       if (vistaDashboard) vistaDashboard.hidden = true;
       if (vistaCotizaciones) vistaCotizaciones.hidden = true;
@@ -3541,11 +3546,13 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       const btnNC = document.querySelector('#btn-nueva-compra');
       const btnPR = document.querySelector('#btn-pendientes-recibir');
       const btnNV = document.querySelector('#btn-nueva-venta');
+      const btnColaV = document.querySelector('#btn-ver-cola-ventas');
       const btnNI = document.querySelector('#btn-nuevo-ioc');
       if (btnCF) btnCF.hidden = nombre !== 'Stock';
       if (btnNC) btnNC.hidden = nombre !== 'Compras';
       if (btnPR) btnPR.hidden = !(nombre === 'Stock' || nombre === 'Compras');
       if (btnNV) btnNV.hidden = nombre !== 'Ventas';
+      if (btnColaV) btnColaV.hidden = nombre !== 'Ventas';
       if (btnNI) btnNI.hidden = nombre !== 'IOC';
       if (nombre === 'Stock' || nombre === 'Ventas' || nombre === 'IOC') {
         filtros.hidden = true;
@@ -3593,7 +3600,6 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         crearBtnNav('Caja y Gastos', () => elegirModulo('Caja y Gastos'));
       }
     }
-    crearBtnNav('Pedidos (Cola)', () => elegirModulo('Pedidos (Cola)'));
     const equipoNavButton = crearBtnNav('Equipo', () => elegirModulo('Equipo'), 'nav-btn-equipo');
     equipoNavButton.hidden = true;
     const tiendaNavButton = crearBtnNav('Tienda', () => location.assign('/panel?view=tienda'));
