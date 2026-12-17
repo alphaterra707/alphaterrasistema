@@ -3915,26 +3915,73 @@ let dashboardMetrica = 'unidades'; // 'unidades' | 'ventas'
 let dashboardTipoGraf = 'area';  // 'area' | 'barras'
 let dashboardCache = { periodo: '', prod: '', soc: '', ts: 0, local: null, montoTotal: null };
 
-function fechaDesdePeriodoDash(periodo) {
+const DASH_MESES_NOMBRE = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+];
+
+function rangoFechasPeriodoDash(periodo) {
+  const p = String(periodo || '').trim();
   const hoy = new Date();
-  if (periodo === '30d') {
+  if (p === '30d') {
     const d = new Date(hoy);
     d.setDate(d.getDate() - 29);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return { desde: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, hasta: '' };
   }
-  if (periodo === '90d') {
+  if (p === '90d') {
     const d = new Date(hoy);
     d.setDate(d.getDate() - 89);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return { desde: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, hasta: '' };
   }
-  if (periodo === '2026') return '2026-01-01';
-  return '';
+  const mYm = p.match(/^(\d{4})-(\d{2})$/);
+  if (mYm) {
+    const yr = Number(mYm[1]);
+    const mo = Number(mYm[2]);
+    const ultimoDia = new Date(yr, mo, 0).getDate();
+    return {
+      desde: `${yr}-${String(mo).padStart(2, '0')}-01`,
+      hasta: `${yr}-${String(mo).padStart(2, '0')}-${String(ultimoDia).padStart(2, '0')}`,
+    };
+  }
+  const mY = p.match(/^(\d{4})$/);
+  if (mY) {
+    return { desde: `${mY[1]}-01-01`, hasta: `${mY[1]}-12-31` };
+  }
+  return { desde: '', hasta: '' };
+}
+
+function etiquetaPeriodoDash(periodo, gran) {
+  const p = String(periodo || '').trim();
+  const mYm = p.match(/^(\d{4})-(\d{2})$/);
+  if (mYm) {
+    const nom = DASH_MESES_NOMBRE[Number(mYm[2]) - 1] || mYm[2];
+    return `diaria (${nom} ${mYm[1]})`;
+  }
+  const mY = p.match(/^(\d{4})$/);
+  if (mY) return `mensual (Año ${mY[1]})`;
+  if (gran === 'dia') return 'diaria (últimos 30 días)';
+  if (gran === 'semana') return 'semanal (últimos 90 días)';
+  return 'mensual (2025–2026)';
 }
 
 function actualizarTabsDashUI() {
   for (const p of ['30d', '90d', '2026', 'todo']) {
     const b = el(`dash-per-${p}`);
     if (b) b.setAttribute('aria-selected', p === dashboardPeriodoActual ? 'true' : 'false');
+  }
+  const selMes = el('dash-sel-mes');
+  const selAnio = el('dash-sel-anio');
+  const pStr = String(dashboardPeriodoActual || '');
+  const mYm = pStr.match(/^(\d{4})-(\d{2})$/);
+  const mY = pStr.match(/^(\d{4})$/);
+  if (selMes) {
+    selMes.value = mYm ? mYm[2] : '';
+    selMes.dataset.activo = mYm ? 'true' : 'false';
+  }
+  if (selAnio) {
+    if (mYm) selAnio.value = mYm[1];
+    else if (mY) selAnio.value = mY[1];
+    selAnio.dataset.activo = (mYm || (mY && mY[1] !== '2026')) ? 'true' : 'false';
   }
   if (el('dash-met-unid')) el('dash-met-unid').setAttribute('aria-selected', dashboardMetrica === 'unidades' ? 'true' : 'false');
   if (el('dash-met-vent')) el('dash-met-vent').setAttribute('aria-selected', dashboardMetrica === 'ventas' ? 'true' : 'false');
@@ -4031,7 +4078,7 @@ function renderizarGraficoModernoSVG() {
 
   const serie = localData?.serie || [];
   const gran = localData?.granularidad || 'mes';
-  const granTxt = gran === 'dia' ? 'diaria (últimos 30 días)' : gran === 'semana' ? 'semanal (últimos 90 días)' : dashboardPeriodoActual === '2026' ? 'mensual (Año 2026)' : 'mensual (2025–2026)';
+  const granTxt = etiquetaPeriodoDash(dashboardPeriodoActual, gran);
   const metTxt = dashboardMetrica === 'unidades' ? 'Unidades' : 'Ventas';
   const scope = [
     dashboardFiltroProd ? `📦 ${dashboardFiltroProd}` : '',
@@ -4574,16 +4621,30 @@ async function cargarDashboard(periodo = dashboardPeriodoActual || '30d', forzar
       if (rLoc.ok && dLoc.ok) localData = dLoc;
     } catch {}
 
+    // Actualizar opciones de años disponibles dinámicamente desde el histórico real
+    if (Array.isArray(localData?.anios_disponibles) && localData.anios_disponibles.length && el('dash-sel-anio')) {
+      const selA = el('dash-sel-anio');
+      const valAct = selA.value;
+      const existentes = [...selA.options].map((o) => o.value);
+      const nuevos = localData.anios_disponibles.map((y) => String(y));
+      if (existentes.join(',') !== nuevos.join(',')) {
+        selA.replaceChildren(...nuevos.map((y) => new Option(y, y)));
+        if (nuevos.includes(valAct)) selA.value = valAct;
+        actualizarTabsDashUI();
+      }
+    }
+
     // Facturación ($) desde Supabase cuando no hay filtro de producto (exacta por período y socio!)
     let montoTotal = null;
     if (usuarioActual && !dashboardFiltroProd) {
       const sb = await obtenerSupabase();
-      const fDesde = fechaDesdePeriodoDash(periodo);
+      const rango = rangoFechasPeriodoDash(periodo);
       let suma = 0;
       let off = 0;
       while (true) {
         let q = sb.from('ventas_transacciones').select('importe').range(off, off + 999);
-        if (fDesde) q = q.gte('fecha_venta', fDesde);
+        if (rango.desde) q = q.gte('fecha_venta', rango.desde);
+        if (rango.hasta) q = q.lte('fecha_venta', rango.hasta);
         if (dashboardFiltroSoc) q = q.eq('codigo_socio', dashboardFiltroSoc);
         const { data, error } = await q;
         if (error || !data?.length) break;
@@ -7457,6 +7518,17 @@ export function inicializarPanelUnificado() {
     const b = el(`dash-per-${per}`);
     if (b) b.addEventListener('click', () => cargarDashboard(per, true));
   }
+  const aplicarFiltroMesAnioDash = () => {
+    const mes = el('dash-sel-mes')?.value || '';
+    const anio = el('dash-sel-anio')?.value || String(new Date().getFullYear());
+    if (mes) {
+      cargarDashboard(`${anio}-${mes}`, true);
+    } else {
+      cargarDashboard(anio, true);
+    }
+  };
+  if (el('dash-sel-mes')) el('dash-sel-mes').addEventListener('change', aplicarFiltroMesAnioDash);
+  if (el('dash-sel-anio')) el('dash-sel-anio').addEventListener('change', aplicarFiltroMesAnioDash);
   const dashAct = el('dash-btn-actualizar');
   if (dashAct) dashAct.addEventListener('click', () => cargarDashboard(dashboardPeriodoActual, true));
   const dashOrdComp = el('dash-orden-compradores');

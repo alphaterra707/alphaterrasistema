@@ -592,6 +592,37 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
     body[data-theme="sunset-coral"] #vista-caja .caja-card:not(.caja-card-total) {
       border-top: 3px solid #ff7c2e !important;
     }
+    .dash-period-selects {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dash-select {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid #d5e0db;
+      background: #fff;
+      color: #24342f;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .dash-select[data-activo="true"] {
+      border-color: #26ad72;
+      background: #edf9f3;
+      color: #166534;
+    }
+    body[data-theme="sunset-coral"] .dash-select {
+      border-color: #eceef2;
+      color: #374151;
+    }
+    body[data-theme="sunset-coral"] .dash-select[data-activo="true"] {
+      border-color: #ff7c2e;
+      background: #fff3ec;
+      color: #c24515;
+    }
     body[data-theme="sunset-coral"] .dash-topbar {
       padding: 10px 18px;
     }
@@ -1039,7 +1070,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.27.0</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.28.0</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -1085,11 +1116,34 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
     <!-- DASHBOARD EJECUTIVO INTERACTIVO (CRUCE PRODUCTO <-> SOCIO + GRÁFICOS MODERNOS) -->
     <div id="vista-dashboard" class="panel" hidden>
       <div class="dash-topbar">
-        <div class="dash-pills" role="tablist" aria-label="Período del dashboard">
-          <button id="dash-per-30d" class="dash-pill" type="button" role="tab" aria-selected="true">30 días (por día)</button>
-          <button id="dash-per-90d" class="dash-pill" type="button" role="tab" aria-selected="false">90 días (por semana)</button>
-          <button id="dash-per-2026" class="dash-pill" type="button" role="tab" aria-selected="false">Año 2026 (por mes)</button>
-          <button id="dash-per-todo" class="dash-pill" type="button" role="tab" aria-selected="false">Todo 2025–2026</button>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <div class="dash-pills" role="tablist" aria-label="Período del dashboard">
+            <button id="dash-per-30d" class="dash-pill" type="button" role="tab" aria-selected="true">30 días (por día)</button>
+            <button id="dash-per-90d" class="dash-pill" type="button" role="tab" aria-selected="false">90 días (por semana)</button>
+            <button id="dash-per-2026" class="dash-pill" type="button" role="tab" aria-selected="false">Año 2026 (por mes)</button>
+            <button id="dash-per-todo" class="dash-pill" type="button" role="tab" aria-selected="false">Todo 2025–2026</button>
+          </div>
+          <div class="dash-period-selects" aria-label="Elegir mes y año específicos">
+            <select id="dash-sel-mes" class="dash-select" title="Ver un mes específico">
+              <option value="">Mes específico…</option>
+              <option value="01">Enero</option>
+              <option value="02">Febrero</option>
+              <option value="03">Marzo</option>
+              <option value="04">Abril</option>
+              <option value="05">Mayo</option>
+              <option value="06">Junio</option>
+              <option value="07">Julio</option>
+              <option value="08">Agosto</option>
+              <option value="09">Septiembre</option>
+              <option value="10">Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+            <select id="dash-sel-anio" class="dash-select" title="Elegir año">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span id="dash-estado" style="font-size:12px;color:#5a7368;"></span>

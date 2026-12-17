@@ -4305,19 +4305,30 @@ def api_dashboard_resumen(periodo: str = "todo", producto: str = "", socio: str 
     prod_base = _normalizar_codigo_base(producto) if producto and producto.strip() else ""
     soc_cod = (socio or "").strip()
 
+    import calendar
+
     fecha_desde = ""
+    fecha_hasta = ""
     granularidad = "mes"
+    m_ym = re.match(r"^(\d{4})-(\d{2})$", p_low)
+    m_y = re.match(r"^(\d{4})$", p_low)
     if p_low == "30d":
         fecha_desde = (hoy - timedelta(days=29)).isoformat()
         granularidad = "dia"
     elif p_low == "90d":
         fecha_desde = (hoy - timedelta(days=89)).isoformat()
         granularidad = "semana"
-    elif p_low == "2026":
-        fecha_desde = "2026-01-01"
-        granularidad = "mes"
-    elif p_low == "2025":
-        fecha_desde = "2025-01-01"
+    elif m_ym:
+        yr, mo = int(m_ym.group(1)), int(m_ym.group(2))
+        if 1 <= mo <= 12:
+            last_d = calendar.monthrange(yr, mo)[1]
+            fecha_desde = f"{yr:04d}-{mo:02d}-01"
+            fecha_hasta = f"{yr:04d}-{mo:02d}-{last_d:02d}"
+            granularidad = "dia"
+    elif m_y:
+        yr = int(m_y.group(1))
+        fecha_desde = f"{yr:04d}-01-01"
+        fecha_hasta = f"{yr:04d}-12-31"
         granularidad = "mes"
 
     if not KARDEX_DB_PATH.is_file():
@@ -4345,9 +4356,9 @@ def api_dashboard_resumen(periodo: str = "todo", producto: str = "", socio: str 
         if fecha_desde:
             conds.append("fecha_iso >= ?")
             prms.append(fecha_desde)
-        if p_low == "2025":
+        if fecha_hasta:
             conds.append("fecha_iso <= ?")
-            prms.append("2025-12-31")
+            prms.append(fecha_hasta)
         if use_prod and prod_base:
             conds.append("codigo_base = ?")
             prms.append(prod_base)
@@ -4439,6 +4450,15 @@ def api_dashboard_resumen(periodo: str = "todo", producto: str = "", socio: str 
             tuple(p_both),
         ).fetchall()
 
+        # Años disponibles en el histórico (para el desplegable de años del Dashboard)
+        anios_rows = conn.execute(
+            "SELECT DISTINCT substr(fecha_iso, 1, 4) AS y FROM venta_items WHERE length(fecha_iso) >= 4 ORDER BY y DESC"
+        ).fetchall()
+        anios_disp = [int(r[0]) for r in anios_rows if r[0] and str(r[0]).isdigit()]
+        if hoy.year not in anios_disp:
+            anios_disp.insert(0, hoy.year)
+        anios_disp = sorted(set(anios_disp), reverse=True)
+
         # Nombres descriptivos del producto/socio filtrado
         prod_nombre = ""
         if prod_base:
@@ -4482,7 +4502,11 @@ def api_dashboard_resumen(periodo: str = "todo", producto: str = "", socio: str 
 
     if granularidad == "dia":
         d_cur = _parse_iso_date(fecha_desde) or (hoy - timedelta(days=29))
-        while d_cur <= hoy:
+        d_fin_cal = _parse_iso_date(fecha_hasta) if fecha_hasta else hoy
+        if d_fin_cal and d_fin_cal.year == hoy.year and d_fin_cal.month == hoy.month:
+            d_fin_cal = min(d_fin_cal, hoy)
+        d_limite = d_fin_cal or hoy
+        while d_cur <= d_limite:
             k = d_cur.isoformat()
             buckets[k] = {
                 "clave": k,
@@ -4577,6 +4601,8 @@ def api_dashboard_resumen(periodo: str = "todo", producto: str = "", socio: str 
             "periodo": p_low,
             "granularidad": granularidad,
             "fecha_desde": fecha_desde,
+            "fecha_hasta": fecha_hasta,
+            "anios_disponibles": anios_disp,
             "filtro_producto": prod_base,
             "filtro_producto_nombre": prod_nombre,
             "filtro_socio": soc_cod,
