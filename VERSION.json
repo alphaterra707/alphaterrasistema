@@ -1,5 +1,5 @@
 {
-  "version": "1.30.0",
+  "version": "1.31.0",
   "fecha": "2026-12-17",
   "cambios": [
     "v1.18.0 — Dashboard interactivo rediseñado estilo moderno: 30 días por día y 90 días por semana, gráfico SVG interactivo con tooltip flotante (Barras degradadas / Área suave + Unidades / Ventas) y cruce dinámico Producto ↔ Socio (clic en producto filtra gráfico y compradores; clic en socio filtra productos y gráfico; ambos juntos muestran evolución y compras exactas)",
@@ -41,6 +41,14 @@
   ],
   "updated_at": "2026-12-16",
   "historial": [
+    {
+      "version": "1.31.0",
+      "fecha": "2026-12-17",
+      "cambios": [
+        "Stock Físico Real ahora manda y se mueve automáticamente en vivo: parte de tu último conteo físico y resta/suma cada venta y cada llegada física posterior (Físico en vivo = Último conteo + Movimientos posteriores).",
+        "Alertas de Stock (Sin stock / Bajo mínimo), Dashboard, Kardex y Nueva compra ahora se rigen por el Físico real en vivo cuando el producto ya fue contado."
+      ]
+    },
     {
       "version": "1.30.0",
       "fecha": "2026-12-17",

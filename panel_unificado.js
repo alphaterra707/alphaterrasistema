@@ -1089,7 +1089,7 @@ async function limpiarDatosSyncSimulados() {
 // LECTURA SUPABASE-FIRST LAZY + CACHÉ EN MEMORIA (CUIDA FREE TIER SUPABASE)
 // ===========================================================================
 
-const COLS_STOCK = ['Código', 'Producto', 'Stock DXN', 'En camino', 'Stock teórico', 'Físico real', 'Dif. física', 'Precio', 'Estado'];
+const COLS_STOCK = ['Código', 'Producto', 'Stock DXN', 'En camino', 'Stock teórico', 'Físico real (manda)', 'Dif. vs DXN', 'Precio', 'Estado'];
 const COLS_VENTAS = ['Fecha', 'Nº Transacción', 'Código socio', 'Socio', 'Producto', 'Cant.', 'PV', 'SV', 'Importe'];
 
 let cacheStockDatos = [];
@@ -1131,15 +1131,21 @@ async function cargarStockDesdeSupabase(forzar = false) {
 
     let prods = [];
     const pendMap = new Map();
+    const ultConteoMap = new Map();
     esquemaFisicoListo = true;
 
-    const [resProds, resPend] = await Promise.all([
+    const [resProds, resPend, resConteos] = await Promise.all([
       sb
         .from('productos')
         .select('codigo, nombre, categoria, stock_actual, stock_minimo, pv_unitario, sv_unitario, precio_unitario, stock_fisico, fecha_conteo_fisico, contado_por_nombre, observacion_conteo')
         .eq('activo', true)
         .order('nombre'),
       sb.from('v_stock_pendiente_recibir').select('codigo_producto, total_pendiente, ordenes_pendientes'),
+      sb
+        .from('stock_conteos_fisicos')
+        .select('producto_codigo, stock_fisico, stock_esperado_local, stock_dxn, diferencia, creado_en, registrado_por_nombre')
+        .order('creado_en', { ascending: false })
+        .limit(500),
     ]);
 
     if (resProds.error) {
@@ -1162,6 +1168,14 @@ async function cargarStockDesdeSupabase(forzar = false) {
           pendMap.set(b, (pendMap.get(b) || 0) + Number(r.total_pendiente || 0));
         }
       }
+      if (!resConteos.error) {
+        for (const c of resConteos.data || []) {
+          const codC = String(c.producto_codigo || '').trim().toUpperCase();
+          if (codC && !ultConteoMap.has(codC)) {
+            ultConteoMap.set(codC, c);
+          }
+        }
+      }
     }
 
     cacheStockDatos = prods.map((p) => {
@@ -1171,8 +1185,15 @@ async function cargarStockDesdeSupabase(forzar = false) {
       const enCamino = Number(pendMap.get(base) || 0);
       const esperadoLocal = Math.round((stockDxn - enCamino) * 100) / 100;
       const tieneFisico = p.stock_fisico !== null && p.stock_fisico !== undefined && p.stock_fisico !== '';
-      const stockFisico = tieneFisico ? Number(p.stock_fisico) : null;
-      const difFisica = tieneFisico ? Math.round((stockFisico - esperadoLocal) * 100) / 100 : null;
+      const ultC = ultConteoMap.get(cod) || null;
+      const conteoBase = tieneFisico ? Number(p.stock_fisico) : null;
+      // Movimientos netos (ventas − / compras llegadas +) ocurridos DESPUÉS del último conteo físico
+      const teoricoAlContar = ultC != null ? Number(ultC.stock_esperado_local ?? esperadoLocal) : esperadoLocal;
+      const movPostConteo = tieneFisico ? Math.round((esperadoLocal - teoricoAlContar) * 100) / 100 : 0;
+      // Físico real EN VIVO: parte del conteo contado y suma/resta todos los movimientos posteriores
+      const stockFisicoVivo = tieneFisico ? Math.round((conteoBase + movPostConteo) * 100) / 100 : null;
+      const stockEfectivo = stockFisicoVivo != null ? stockFisicoVivo : esperadoLocal;
+      const difFisica = stockFisicoVivo != null ? Math.round((stockFisicoVivo - esperadoLocal) * 100) / 100 : null;
       return {
         codigo: cod,
         codigo_base: base,
@@ -1182,7 +1203,10 @@ async function cargarStockDesdeSupabase(forzar = false) {
         stock_minimo: Number(p.stock_minimo || 0),
         en_camino: enCamino,
         esperado_local: esperadoLocal,
-        stock_fisico: stockFisico,
+        stock_fisico_contado: conteoBase,
+        mov_post_conteo: movPostConteo,
+        stock_fisico: stockFisicoVivo,
+        stock_efectivo: stockEfectivo,
         dif_fisica: difFisica,
         fecha_conteo_fisico: p.fecha_conteo_fisico || null,
         contado_por_nombre: p.contado_por_nombre || '',
@@ -1192,15 +1216,24 @@ async function cargarStockDesdeSupabase(forzar = false) {
     });
 
     const filas = cacheStockDatos.map((p) => {
-      const txtFis = p.stock_fisico != null ? fmtCant(p.stock_fisico) : 'Sin contar';
+      let txtFis = 'Sin contar';
+      if (p.stock_fisico != null) {
+        const movTxt = Math.abs(p.mov_post_conteo) >= 0.01
+          ? ` (mov ${p.mov_post_conteo > 0 ? '+' : ''}${fmtCant(p.mov_post_conteo)})`
+          : '';
+        txtFis = `${fmtCant(p.stock_fisico)}${movTxt}`;
+      }
       let txtDif = '—';
       if (p.dif_fisica != null) {
-        txtDif = Math.abs(p.dif_fisica) < 0.01 ? '✅ 0' : `${p.dif_fisica > 0 ? '+' : ''}${fmtCant(p.dif_fisica)}`;
+        txtDif = Math.abs(p.dif_fisica) < 0.01 ? '0' : `${p.dif_fisica > 0 ? '+' : ''}${fmtCant(p.dif_fisica)}`;
       }
+      // Una vez contado, manda el stock físico real en vivo (stock_efectivo)
+      const stockManda = p.stock_efectivo;
       const minRef = Math.max(Number(p.stock_minimo || 0), 5);
-      let estado = p.esperado_local <= 0 ? 'Sin stock' : (p.esperado_local <= minRef ? 'Bajo mínimo' : 'OK');
-      if (p.en_camino > 0) estado = p.esperado_local <= 0 ? `Sin stock · En camino (${fmtCant(p.en_camino)})` : `En camino (${fmtCant(p.en_camino)})`;
-      if (p.dif_fisica != null && Math.abs(p.dif_fisica) >= 0.01) estado = `Dif. física (${txtDif})`;
+      let estado = stockManda <= 0 ? 'Sin stock' : (stockManda <= minRef ? 'Bajo mínimo' : 'OK');
+      if (p.en_camino > 0) {
+        estado = stockManda <= 0 ? `Sin stock · En camino (${fmtCant(p.en_camino)})` : `En camino (${fmtCant(p.en_camino)})`;
+      }
       return [
         p.codigo,
         p.nombre,
@@ -2804,14 +2837,17 @@ function renderizarKardexModal(data, pedidoDestacado = null) {
   if (prodLocal) {
     if (prodLocal.stock_fisico != null) {
       const df = Math.round((prodLocal.stock_fisico - stockTeoricoLocal) * 100) / 100;
-      itemsKpi.push(['Físico real (Local)', `${fmtCant(prodLocal.stock_fisico)} u.`, '#123c2a']);
+      const movTxt = Math.abs(prodLocal.mov_post_conteo || 0) >= 0.01
+        ? ` (mov ${prodLocal.mov_post_conteo > 0 ? '+' : ''}${fmtCant(prodLocal.mov_post_conteo)})`
+        : '';
+      itemsKpi.push(['Físico real (manda)', `${fmtCant(prodLocal.stock_fisico)} u.${movTxt}`, '#d94e1f']);
       itemsKpi.push([
-        'Dif. física local',
-        Math.abs(df) < 0.01 ? '✅ Exacto (0)' : `⚠️ ${df > 0 ? '+' : ''}${fmtCant(df)} u.`,
-        Math.abs(df) < 0.01 ? '#15803d' : '#b91c1c',
+        'Dif. vs DXN',
+        Math.abs(df) < 0.01 ? 'Exacto (0)' : `${df > 0 ? '+' : ''}${fmtCant(df)} u.`,
+        Math.abs(df) < 0.01 ? '#15803d' : '#0369a1',
       ]);
     } else {
-      itemsKpi.push(['Físico real (Local)', 'Sin contar', '#5a7368']);
+      itemsKpi.push(['Físico real (manda)', 'Sin contar', '#5a7368']);
     }
   }
   for (const [etq, val, col] of itemsKpi) {
@@ -3566,9 +3602,14 @@ function renderizarTablaConteoFisico() {
     const tdUlt = tr.insertCell();
     tdUlt.style.fontSize = '11.5px';
     tdUlt.style.color = '#5a7368';
-    tdUlt.textContent = p.fecha_conteo_fisico
-      ? `${fmtFechaArg(p.fecha_conteo_fisico)}${p.contado_por_nombre ? ` · ${p.contado_por_nombre}` : ''}`
-      : 'Sin conteo aún';
+    if (p.fecha_conteo_fisico) {
+      const movNote = Math.abs(p.mov_post_conteo || 0) >= 0.01
+        ? ` · Contado ${fmtCant(p.stock_fisico_contado)}, mov ${p.mov_post_conteo > 0 ? '+' : ''}${fmtCant(p.mov_post_conteo)}`
+        : '';
+      tdUlt.textContent = `${fmtFechaArg(p.fecha_conteo_fisico)}${p.contado_por_nombre ? ` · ${p.contado_por_nombre}` : ''}${movNote}`;
+    } else {
+      tdUlt.textContent = 'Sin conteo aún';
+    }
   }
 }
 
@@ -4577,7 +4618,7 @@ function renderizarAlertasStockDashboard() {
   }
   const enCamino = cacheStockDatos.filter((p) => p.en_camino > 0);
   const difFisica = cacheStockDatos.filter((p) => p.dif_fisica != null && Math.abs(p.dif_fisica) >= 0.01);
-  const bajoMin = cacheStockDatos.filter((p) => p.esperado_local <= Math.max(p.stock_minimo, 5));
+  const bajoMin = cacheStockDatos.filter((p) => (p.stock_efectivo ?? p.esperado_local) <= Math.max(p.stock_minimo, 5));
 
   const partes = [];
   if (enCamino.length) {
@@ -4587,7 +4628,7 @@ function renderizarAlertasStockDashboard() {
     partes.push(`<div class="dash-task-pill dash-task-sky"><strong>⚠️ Diferencia física (${difFisica.length})</strong><div style="margin-top:4px;">${difFisica.slice(0, 8).map((p) => `<button type="button" class="link-inline" data-kardex="${escaparHtml(p.codigo)}">${escaparHtml(p.codigo)} (${p.dif_fisica > 0 ? '+' : ''}${fmtCant(p.dif_fisica)})</button>`).join(' · ')}</div></div>`);
   }
   if (bajoMin.length) {
-    partes.push(`<div class="dash-task-pill dash-task-mint"><strong>📉 Stock bajo ≤ 5 u. (${bajoMin.length})</strong><div style="margin-top:4px;">${bajoMin.slice(0, 10).map((p) => `<button type="button" class="link-inline" data-kardex="${escaparHtml(p.codigo)}">${escaparHtml(p.codigo)} — ${escaparHtml(p.nombre)} (${fmtCant(p.esperado_local)} u.)</button>`).join(' · ')}</div></div>`);
+    partes.push(`<div class="dash-task-pill dash-task-mint"><strong>📉 Stock bajo ≤ 5 u. (${bajoMin.length})</strong><div style="margin-top:4px;">${bajoMin.slice(0, 10).map((p) => `<button type="button" class="link-inline" data-kardex="${escaparHtml(p.codigo)}">${escaparHtml(p.codigo)} — ${escaparHtml(p.nombre)} (${fmtCant(p.stock_efectivo ?? p.esperado_local)} u.)</button>`).join(' · ')}</div></div>`);
   }
 
   if (!partes.length) {
@@ -7184,7 +7225,7 @@ function obtenerCatalogoConStockCompra() {
     const st = mapStock.get(cod);
     const stockDxn = st ? Number(st.stock_dxn ?? p.stock_actual ?? 0) : Number(p.stock_actual || 0);
     const enCamino = st ? Number(st.en_camino || 0) : 0;
-    const stockTeo = st ? Number(st.esperado_local ?? Math.max(0, stockDxn - enCamino)) : stockDxn;
+    const stockTeo = st ? Number(st.stock_efectivo ?? st.esperado_local ?? Math.max(0, stockDxn - enCamino)) : stockDxn;
     lista.push({
       codigo: cod,
       nombre: p.nombre || st?.nombre || cod,

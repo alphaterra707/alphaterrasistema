@@ -1070,7 +1070,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.30.0</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.31.0</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -2235,7 +2235,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         <div>
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#1e704d;">Inventario físico en el local</div>
           <h2 id="mcf-titulo" style="margin-top:2px;">📝 Cargar conteo físico real</h2>
-          <small style="display:block;color:#5a7368;">Stock teórico = Stock DXN − En camino (compras pendientes). Cargá solo los productos que contaste.</small>
+          <small style="display:block;color:#5a7368;">Una vez contado, el <strong>Físico real</strong> pasa a ser el stock que manda y se actualiza automáticamente con cada venta y cada compra que llega al local.</small>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <button id="mcf-btn-guardar" class="btn-primario" type="button">💾 Guardar conteo</button>
@@ -2932,19 +2932,24 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         const cols = informe.columnas || [];
         const idxStockDxn = cols.findIndex((c) => /stock dxn|cierre/i.test(String(c || '')));
         const idxStockTeo = cols.findIndex((c) => /stock teórico/i.test(String(c || '')));
+        const idxStockFis = cols.findIndex((c) => /físico real/i.test(String(c || '')));
         const idxEstado = cols.findIndex((c) => /^estado$/i.test(String(c || '').trim()));
         const parseCantStock = (v) => {
-          const s = String(v ?? '').trim().replace(/\./g, '').replace(',', '.');
+          const raw = String(v ?? '').trim();
+          const mNum = raw.match(/^-?[\d.,]+/);
+          if (!mNum) return null;
+          const s = mNum[0].replace(/\./g, '').replace(',', '.');
           const n = Number(s);
           return Number.isFinite(n) ? n : null;
         };
         let esSinStock = false;
         let esStockBajo = false;
         if (moduloActual === 'Stock') {
+          const nFis = idxStockFis >= 0 ? parseCantStock(valores[idxStockFis]) : null;
           const nTeo = idxStockTeo >= 0 ? parseCantStock(valores[idxStockTeo]) : null;
           const nDxn = idxStockDxn >= 0 ? parseCantStock(valores[idxStockDxn]) : null;
           const estStr = idxEstado >= 0 ? String(valores[idxEstado] || '') : '';
-          const nRef = nTeo != null ? nTeo : nDxn;
+          const nRef = nFis != null ? nFis : (nTeo != null ? nTeo : nDxn);
           if ((nRef != null && nRef <= 0) || /sin stock/i.test(estStr)) esSinStock = true;
           else if (/bajo mínimo/i.test(estStr) || (nRef != null && nRef > 0 && nRef <= 5)) esStockBajo = true;
         }
@@ -2970,7 +2975,10 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             td.append(sp);
           } else {
             td.textContent = idxFechaCols.has(idx) ? fmtFechaArg(valor) : valor;
-            if (moduloActual === 'Stock' && esSinStock && (idx === idxStockDxn || idx === idxStockTeo)) {
+            if (moduloActual === 'Stock' && idx === idxStockFis && parseCantStock(valor) != null) {
+              td.style.fontWeight = '750';
+            }
+            if (moduloActual === 'Stock' && esSinStock && (idx === idxStockFis || idx === idxStockDxn || idx === idxStockTeo)) {
               td.classList.add('celda-cero');
             }
           }
