@@ -1070,7 +1070,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.28.1</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.29.0</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -1980,6 +1980,108 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         </div>
       </div>
       <iframe id="mrp-frame" title="Recibo oficial DXN" style="flex:1;width:100%;border:1px solid #d4e2da;border-radius:10px;background:#fff;"></iframe>
+    </div>
+  </div>
+
+  <!-- MODAL DEDICADO: NUEVA COMPRA DE PRODUCTOS A DXN (SIN MEZCLAR CON CASH BILL / VENTAS) -->
+  <div id="modal-nueva-compra" class="modal-fondo" style="z-index:76;" hidden>
+    <div class="modal-caja" style="width:min(1080px,100%);" role="dialog" aria-modal="true" aria-labelledby="mnc-titulo">
+      <div class="modal-cab">
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#d94e1f;">Orden de compra a proveedor</div>
+          <h2 id="mnc-titulo" style="margin-top:2px;">Nueva compra a DXN</h2>
+          <small style="display:block;color:#64748b;">Proveedor: <strong>DXN ARGENTINA SRL (00000047)</strong> · Centro 610034508 — Elegí las cantidades mirando tu stock real y lo que viene en camino.</small>
+        </div>
+        <button id="mnc-cerrar" type="button">✕ Cerrar</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eceef2;">
+        <button id="mnc-modo-armar" class="btn-primario" type="button">Armar orden de compra</button>
+        <button id="mnc-modo-guardadas" type="button">Órdenes guardadas</button>
+      </div>
+
+      <!-- SECCIÓN 1: ARMAR COMPRA -->
+      <div id="mnc-sec-armar">
+        <div class="controles" style="gap:8px;margin-bottom:10px;">
+          <input id="mnc-buscar" type="search" placeholder="Buscar producto por código o nombre…" style="flex:1 1 220px;">
+          <button id="mnc-fil-todos" type="button" class="dash-mini-btn" data-activo="true">Todos</button>
+          <button id="mnc-fil-cero" type="button" class="dash-mini-btn">Sin stock (0)</button>
+          <button id="mnc-fil-bajo" type="button" class="dash-mini-btn">Stock bajo (≤ 5)</button>
+          <button id="mnc-fil-sel" type="button" class="dash-mini-btn">En mi pedido (0)</button>
+        </div>
+
+        <div style="overflow-x:auto;max-height:46vh;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
+          <table class="factura-tabla" aria-label="Productos disponibles para comprar a DXN">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Producto</th>
+                <th class="num">Stock DXN</th>
+                <th class="num">En camino</th>
+                <th class="num">Stock teórico</th>
+                <th class="num">Precio ref.</th>
+                <th class="num" style="width:148px;">Cant. a comprar</th>
+                <th class="num">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="mnc-prods-body">
+              <tr><td colspan="8" style="color:#64748b;">Cargando catálogo y stock…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="controles" style="gap:10px;margin-top:12px;">
+          <label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;">Medio de pago:
+            <select id="mnc-pago" style="padding:6px 10px;font-size:12.5px;">
+              <option value="Transferencia" selected>Transferencia</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </label>
+          <input id="mnc-obs" type="text" placeholder="Nota opcional (ej: Reposición semanal, urgente café…)" style="flex:1 1 240px;">
+        </div>
+
+        <div class="arca-sel-bar" style="margin-top:10px;">
+          <div>
+            <strong id="mnc-totales-resumen" style="font-size:14px;">0 productos · 0 unidades · Total est.: $ 0,00</strong>
+            <div id="mnc-totales-sub" style="font-size:12px;color:#5b6b66;margin-top:2px;">Elegí cantidades arriba para armar tu orden de compra a DXN.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="mnc-btn-limpiar" type="button">Limpiar</button>
+            <button id="mnc-btn-copiar" type="button" disabled>Copiar lista</button>
+            <button id="mnc-btn-guardar" class="btn-primario" type="button" disabled>Guardar orden de compra</button>
+          </div>
+        </div>
+        <div id="mnc-msg" class="msg-box" hidden></div>
+      </div>
+
+      <!-- SECCIÓN 2: ÓRDENES DE COMPRA GUARDADAS (SOLO COMPRAS, SIN CASH BILLS) -->
+      <div id="mnc-sec-guardadas" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <small style="color:#64748b;">Órdenes de compra armadas desde el sistema (solo compras del centro a DXN).</small>
+          <button id="mnc-btn-ref-guardadas" type="button" style="font-size:12px;padding:5px 10px;">↻ Actualizar</button>
+        </div>
+        <div style="overflow-x:auto;max-height:50vh;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
+          <table class="factura-tabla" aria-label="Órdenes de compra guardadas">
+            <thead>
+              <tr>
+                <th>Referencia</th>
+                <th>Fecha</th>
+                <th>Cargó</th>
+                <th>Productos</th>
+                <th class="num">PV / Total est.</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="mnc-guardadas-body">
+              <tr><td colspan="7" style="color:#64748b;">Cargando órdenes de compra guardadas…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="mnc-guard-msg" class="msg-box" hidden></div>
+      </div>
     </div>
   </div>
 

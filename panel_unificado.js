@@ -7163,6 +7163,358 @@ function prellenarArcaDesdeVentaModal() {
   }, 90);
 }
 
+// =========================================================================
+// MÓDULO DEDICADO: NUEVA COMPRA A DXN (SIN MEZCLAR CON CASH BILL / VENTAS)
+// =========================================================================
+const mncCantidades = new Map();
+let mncFiltro = 'todos';
+
+function obtenerCatalogoConStockCompra() {
+  const mapStock = new Map();
+  for (const s of cacheStockDatos || []) {
+    if (s.codigo) mapStock.set(String(s.codigo).toUpperCase(), s);
+  }
+  const vistos = new Set();
+  const lista = [];
+  for (const p of catalogoProductos || []) {
+    const cod = String(p.codigo || '').toUpperCase();
+    if (!cod || vistos.has(cod)) continue;
+    vistos.add(cod);
+    const st = mapStock.get(cod);
+    const stockDxn = st ? Number(st.stock_dxn ?? p.stock_actual ?? 0) : Number(p.stock_actual || 0);
+    const enCamino = st ? Number(st.en_camino || 0) : 0;
+    const stockTeo = st ? Number(st.esperado_local ?? Math.max(0, stockDxn - enCamino)) : stockDxn;
+    lista.push({
+      codigo: cod,
+      nombre: p.nombre || st?.nombre || cod,
+      stock_dxn: stockDxn,
+      en_camino: enCamino,
+      stock_teorico: stockTeo,
+      precio_unitario: Number(p.precio_unitario || 0),
+      pv_unitario: Number(p.pv_unitario || 0),
+      sv_unitario: Number(p.sv_unitario || 0),
+    });
+  }
+  return lista.sort((a, b) => a.stock_teorico - b.stock_teorico || a.nombre.localeCompare(b.nombre, 'es'));
+}
+
+function seleccionarModoModalCompra(modo) {
+  const esArmar = modo !== 'guardadas';
+  if (el('mnc-sec-armar')) el('mnc-sec-armar').hidden = !esArmar;
+  if (el('mnc-sec-guardadas')) el('mnc-sec-guardadas').hidden = esArmar;
+  if (el('mnc-modo-armar')) el('mnc-modo-armar').classList.toggle('btn-primario', esArmar);
+  if (el('mnc-modo-guardadas')) el('mnc-modo-guardadas').classList.toggle('btn-primario', !esArmar);
+  if (!esArmar) cargarOrdenesCompraGuardadas();
+}
+
+function actualizarTotalesNuevaCompra(listaCatalogo) {
+  const items = [];
+  for (const p of listaCatalogo) {
+    const c = Number(mncCantidades.get(p.codigo) || 0);
+    if (c > 0) items.push({ ...p, cantidad: c });
+  }
+  const cantProds = items.length;
+  const cantUnid = items.reduce((a, i) => a + i.cantidad, 0);
+  const sub = items.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0);
+  const pv = items.reduce((a, i) => a + i.cantidad * i.pv_unitario, 0);
+  const sv = items.reduce((a, i) => a + i.cantidad * i.sv_unitario, 0);
+
+  const bSel = el('mnc-fil-sel');
+  if (bSel) bSel.textContent = `En mi pedido (${cantProds})`;
+  const res = el('mnc-totales-resumen');
+  const subEl = el('mnc-totales-sub');
+  if (res) res.textContent = `${cantProds} producto(s) · ${fmtCant(cantUnid)} u. · Total estimado: ${fmtArs(sub)}`;
+  if (subEl) {
+    subEl.textContent = cantProds
+      ? `PV: ${fmtNum(pv)} · SV: ${fmtNum(sv)} · Los precios definitivos los confirma DXN ARGENTINA SRL al emitir la orden.`
+      : 'Escribí las cantidades que querés pedir a DXN ARGENTINA SRL.';
+  }
+  if (el('mnc-btn-copiar')) el('mnc-btn-copiar').disabled = cantProds === 0;
+  if (el('mnc-btn-guardar')) el('mnc-btn-guardar').disabled = cantProds === 0;
+  return items;
+}
+
+function renderizarTablaNuevaCompra() {
+  const tbody = el('mnc-prods-body');
+  if (!tbody) return;
+  const todos = obtenerCatalogoConStockCompra();
+  for (const f of ['todos', 'cero', 'bajo', 'sel']) {
+    const b = el(`mnc-fil-${f}`);
+    if (b) {
+      b.style.background = mncFiltro === f ? '#fff3ec' : '';
+      b.style.borderColor = mncFiltro === f ? '#ff7c2e' : '';
+      b.style.color = mncFiltro === f ? '#c24515' : '';
+    }
+  }
+  const q = (el('mnc-buscar')?.value || '').trim().toLocaleLowerCase('es');
+  const visibles = todos.filter((p) => {
+    if (mncFiltro === 'cero' && p.stock_teorico > 0) return false;
+    if (mncFiltro === 'bajo' && p.stock_teorico > 5) return false;
+    if (mncFiltro === 'sel' && !(Number(mncCantidades.get(p.codigo) || 0) > 0)) return false;
+    if (q && !`${p.codigo} ${p.nombre}`.toLocaleLowerCase('es').includes(q)) return false;
+    return true;
+  });
+
+  tbody.replaceChildren();
+  if (!visibles.length) {
+    const tr = tbody.insertRow();
+    const td = tr.insertCell();
+    td.colSpan = 8;
+    td.style.color = '#64748b';
+    td.textContent = 'No hay productos que coincidan con este filtro.';
+    actualizarTotalesNuevaCompra(todos);
+    return;
+  }
+
+  for (const p of visibles) {
+    const cant = Number(mncCantidades.get(p.codigo) || 0);
+    const tr = tbody.insertRow();
+    if (cant > 0) tr.style.background = '#fff7f2';
+    else if (p.stock_teorico <= 0) tr.classList.add('fila-sin-stock');
+
+    tr.insertCell().innerHTML = `<strong>${escaparHtml(p.codigo)}</strong>`;
+    tr.insertCell().textContent = p.nombre;
+
+    const tdDxn = tr.insertCell();
+    tdDxn.className = 'num';
+    tdDxn.textContent = fmtCant(p.stock_dxn);
+
+    const tdCam = tr.insertCell();
+    tdCam.className = 'num';
+    tdCam.textContent = p.en_camino > 0 ? fmtCant(p.en_camino) : '—';
+    if (p.en_camino > 0) tdCam.style.color = '#b45309';
+
+    const tdTeo = tr.insertCell();
+    tdTeo.className = 'num';
+    if (p.stock_teorico <= 0) {
+      tdTeo.innerHTML = '<span class="st-pill st-pill-cero">0 · Sin stock</span>';
+    } else if (p.stock_teorico <= 5) {
+      tdTeo.innerHTML = `<span class="st-pill st-pill-bajo">${fmtCant(p.stock_teorico)}</span>`;
+    } else {
+      tdTeo.textContent = fmtCant(p.stock_teorico);
+    }
+
+    const tdPr = tr.insertCell();
+    tdPr.className = 'num';
+    tdPr.textContent = p.precio_unitario > 0 ? fmtArs(p.precio_unitario) : '—';
+
+    const tdQty = tr.insertCell();
+    tdQty.className = 'num';
+    const wrapQ = document.createElement('div');
+    wrapQ.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
+    const bMenos = document.createElement('button');
+    bMenos.type = 'button';
+    bMenos.className = 'dash-mini-btn';
+    bMenos.textContent = '−';
+    bMenos.style.padding = '3px 8px';
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.step = '1';
+    inp.value = String(cant);
+    inp.style.cssText = 'width:58px;text-align:center;padding:4px 6px;font-weight:700;';
+    const bMas = document.createElement('button');
+    bMas.type = 'button';
+    bMas.className = 'dash-mini-btn';
+    bMas.textContent = '+';
+    bMas.style.padding = '3px 8px';
+
+    const tdSub = tr.insertCell();
+    tdSub.className = 'num';
+    tdSub.style.fontWeight = '700';
+    tdSub.textContent = cant > 0 ? fmtArs(cant * p.precio_unitario) : '—';
+
+    const setVal = (v) => {
+      const n = Math.max(0, Math.floor(Number(v) || 0));
+      if (n > 0) mncCantidades.set(p.codigo, n);
+      else mncCantidades.delete(p.codigo);
+      inp.value = String(n);
+      tdSub.textContent = n > 0 ? fmtArs(n * p.precio_unitario) : '—';
+      tr.style.background = n > 0 ? '#fff7f2' : '';
+      actualizarTotalesNuevaCompra(todos);
+    };
+    bMenos.addEventListener('click', () => setVal((Number(mncCantidades.get(p.codigo) || 0)) - 1));
+    bMas.addEventListener('click', () => setVal((Number(mncCantidades.get(p.codigo) || 0)) + 1));
+    inp.addEventListener('input', () => setVal(inp.value));
+    wrapQ.append(bMenos, inp, bMas);
+    tdQty.append(wrapQ);
+  }
+  actualizarTotalesNuevaCompra(todos);
+}
+
+async function abrirModalNuevaCompra() {
+  const modal = el('modal-nueva-compra');
+  if (!modal) return;
+  modal.hidden = false;
+  mostrarMsg('mnc-msg', '');
+  seleccionarModoModalCompra('armar');
+  if (!catalogoProductos.length) await cargarCatalogosParaPedidos();
+  if (!cacheStockDatos.length && usuarioActual) await cargarStockDesdeSupabase(false);
+  renderizarTablaNuevaCompra();
+}
+
+async function copiarListaNuevaCompra() {
+  const todos = obtenerCatalogoConStockCompra();
+  const items = todos
+    .map((p) => ({ ...p, cantidad: Number(mncCantidades.get(p.codigo) || 0) }))
+    .filter((i) => i.cantidad > 0);
+  if (!items.length) return;
+  const tot = items.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0);
+  const unid = items.reduce((a, i) => a + i.cantidad, 0);
+  const obs = (el('mnc-obs')?.value || '').trim();
+  const lineas = [
+    `ORDEN DE COMPRA DXN — Centro 610034508 (${fmtFechaArg(hoyIsoLocal())})`,
+    ...items.map((i) => `• ${i.cantidad}x ${i.codigo} — ${i.nombre}`),
+    `Total unidades: ${fmtCant(unid)} · Total estimado: ${fmtArs(tot)}`,
+    ...(obs ? [`Nota: ${obs}`] : []),
+  ];
+  try {
+    await navigator.clipboard.writeText(lineas.join('\n'));
+    mostrarMsg('mnc-msg', '¡Lista copiada al portapapeles! Ya la podés pegar donde quieras (WhatsApp o DXN).', 'ok');
+  } catch {
+    mostrarMsg('mnc-msg', 'No se pudo copiar automáticamente al portapapeles.', 'error');
+  }
+}
+
+async function guardarOrdenCompraDirecta() {
+  const todos = obtenerCatalogoConStockCompra();
+  const items = todos
+    .map((p) => ({ ...p, cantidad: Number(mncCantidades.get(p.codigo) || 0) }))
+    .filter((i) => i.cantidad > 0);
+  if (!items.length) {
+    mostrarMsg('mnc-msg', 'Elegí al menos un producto con cantidad mayor a 0.', 'error');
+    return;
+  }
+  if (!usuarioActual) {
+    mostrarMsg('mnc-msg', 'Iniciá sesión de equipo (arriba a la derecha) para guardar la orden de compra en Supabase.', 'error');
+    return;
+  }
+  const btn = el('mnc-btn-guardar');
+  if (btn) btn.disabled = true;
+  mostrarMsg('mnc-msg', 'Guardando orden de compra en Supabase…', 'info');
+  try {
+    const sb = await obtenerSupabase();
+    const refLocal = generarReferencia('orden_compra');
+    const tPv = items.reduce((a, i) => a + i.cantidad * i.pv_unitario, 0);
+    const tSv = items.reduce((a, i) => a + i.cantidad * i.sv_unitario, 0);
+    const tImp = items.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0);
+    const { data: opRow, error: opErr } = await sb
+      .from('cola_operaciones')
+      .insert({
+        referencia_local: refLocal,
+        tipo: 'orden_compra',
+        estado: 'pendiente',
+        creado_por: usuarioActual.user.id,
+        creado_por_nombre: usuarioActual.nombre || usuarioActual.email,
+        socio_codigo: null,
+        socio_nombre: 'DXN ARGENTINA SRL',
+        medio_pago: el('mnc-pago')?.value || 'Transferencia',
+        observaciones: (el('mnc-obs')?.value || '').trim() || null,
+        total_pv: Math.round(tPv * 100) / 100,
+        total_sv: Math.round(tSv * 100) / 100,
+        total_importe: Math.round(tImp * 100) / 100,
+      })
+      .select('id')
+      .single();
+    if (opErr) throw opErr;
+
+    const filas = items.map((i) => ({
+      operacion_id: opRow.id,
+      producto_codigo: i.codigo,
+      producto_nombre: i.nombre,
+      cantidad: i.cantidad,
+      pv_unitario: i.pv_unitario,
+      sv_unitario: i.sv_unitario,
+      precio_unitario: i.precio_unitario,
+    }));
+    const { error: itErr } = await sb.from('cola_operaciones_items').insert(filas);
+    if (itErr) throw itErr;
+
+    mncCantidades.clear();
+    if (el('mnc-obs')) el('mnc-obs').value = '';
+    renderizarTablaNuevaCompra();
+    mostrarMsg('mnc-msg', `¡Orden de compra ${refLocal} guardada! La podés ver o copiar en la pestaña "Órdenes guardadas".`, 'ok');
+  } catch (err) {
+    mostrarMsg('mnc-msg', 'No se pudo guardar la orden de compra: ' + (err?.message || err), 'error');
+  } finally {
+    actualizarTotalesNuevaCompra(todos);
+  }
+}
+
+async function cargarOrdenesCompraGuardadas() {
+  const tbody = el('mnc-guardadas-body');
+  if (!tbody) return;
+  tbody.replaceChildren();
+  if (!usuarioActual) {
+    const tr = tbody.insertRow();
+    const td = tr.insertCell(); td.colSpan = 7; td.style.color = '#64748b';
+    td.textContent = 'Iniciá sesión de equipo para ver las órdenes de compra guardadas.';
+    return;
+  }
+  try {
+    const sb = await obtenerSupabase();
+    const { data, error } = await sb
+      .from('cola_operaciones')
+      .select('*, cola_operaciones_items(*)')
+      .eq('tipo', 'orden_compra')
+      .order('creado_en', { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    if (!data?.length) {
+      const tr = tbody.insertRow();
+      const td = tr.insertCell(); td.colSpan = 7; td.style.color = '#64748b';
+      td.textContent = 'Todavía no hay órdenes de compra guardadas desde el sistema.';
+      return;
+    }
+    for (const op of data) {
+      const tr = tbody.insertRow();
+      tr.insertCell().innerHTML = `<strong>${escaparHtml(op.referencia_local)}</strong>`;
+      tr.insertCell().textContent = fmtFecha(op.creado_en);
+      tr.insertCell().textContent = op.creado_por_nombre || '—';
+      const its = op.cola_operaciones_items || [];
+      tr.insertCell().textContent = its.map((i) => `${i.cantidad}× ${i.producto_codigo}`).join(', ') || '—';
+      const tdTot = tr.insertCell();
+      tdTot.className = 'num';
+      tdTot.textContent = `${fmtNum(op.total_pv)} PV · ${fmtArs(op.total_importe)}`;
+      const tdEst = tr.insertCell();
+      tdEst.innerHTML = `<span class="pill-est" data-estado="${op.estado === 'confirmado_dxn' ? 'ok' : op.estado === 'cancelado' ? 'error' : 'esperando'}">${escaparHtml(op.estado)}</span>`;
+      const tdAcc = tr.insertCell();
+      tdAcc.style.whiteSpace = 'nowrap';
+      const bCop = document.createElement('button');
+      bCop.type = 'button';
+      bCop.className = 'dash-mini-btn';
+      bCop.textContent = 'Copiar';
+      bCop.addEventListener('click', async () => {
+        const txt = [
+          `ORDEN DE COMPRA ${op.referencia_local} (${fmtFecha(op.creado_en)})`,
+          ...its.map((i) => `• ${i.cantidad}x ${i.producto_codigo} — ${i.producto_nombre}`),
+          `Total est.: ${fmtArs(op.total_importe)}`,
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(txt);
+          mostrarMsg('mnc-guard-msg', `Lista de ${op.referencia_local} copiada al portapapeles.`, 'ok');
+        } catch {}
+      });
+      tdAcc.append(bCop);
+      if (op.estado === 'pendiente' || op.estado === 'borrador') {
+        const bCan = document.createElement('button');
+        bCan.type = 'button';
+        bCan.className = 'dash-mini-btn';
+        bCan.style.marginLeft = '5px';
+        bCan.textContent = 'Cancelar';
+        bCan.addEventListener('click', async () => {
+          const { error: e2 } = await sb.from('cola_operaciones').update({ estado: 'cancelado' }).eq('id', op.id);
+          if (e2) mostrarMsg('mnc-guard-msg', e2.message, 'error');
+          else cargarOrdenesCompraGuardadas();
+        });
+        tdAcc.append(bCan);
+      }
+    }
+  } catch (err) {
+    mostrarMsg('mnc-guard-msg', 'Error cargando órdenes guardadas: ' + (err?.message || err), 'error');
+  }
+}
+
 export function inicializarPanelUnificado() {
   const formLogin = el('form-equipo-login');
   const btnSalir = el('btn-equipo-salir');
@@ -7556,9 +7908,23 @@ export function inicializarPanelUnificado() {
   const btnNuevaCompra = el('btn-nueva-compra');
   const btnNuevaVenta = el('btn-nueva-venta');
   const btnNuevoIoc = el('btn-nuevo-ioc');
-  if (btnNuevaCompra) btnNuevaCompra.addEventListener('click', () => abrirNuevoPedidoConTipo('orden_compra'));
+  if (btnNuevaCompra) btnNuevaCompra.addEventListener('click', abrirModalNuevaCompra);
   if (btnNuevaVenta) btnNuevaVenta.addEventListener('click', () => abrirNuevoPedidoConTipo('cash_bill'));
   if (btnNuevoIoc) btnNuevoIoc.addEventListener('click', () => abrirNuevoPedidoConTipo('paquete_ioc'));
+  const mnc = el('modal-nueva-compra');
+  if (el('mnc-cerrar') && mnc) el('mnc-cerrar').addEventListener('click', () => { mnc.hidden = true; });
+  if (mnc) mnc.addEventListener('click', (e) => { if (e.target === mnc) mnc.hidden = true; });
+  if (el('mnc-modo-armar')) el('mnc-modo-armar').addEventListener('click', () => seleccionarModoModalCompra('armar'));
+  if (el('mnc-modo-guardadas')) el('mnc-modo-guardadas').addEventListener('click', () => seleccionarModoModalCompra('guardadas'));
+  if (el('mnc-buscar')) el('mnc-buscar').addEventListener('input', renderizarTablaNuevaCompra);
+  for (const f of ['todos', 'cero', 'bajo', 'sel']) {
+    const bf = el(`mnc-fil-${f}`);
+    if (bf) bf.addEventListener('click', () => { mncFiltro = f; renderizarTablaNuevaCompra(); });
+  }
+  if (el('mnc-btn-limpiar')) el('mnc-btn-limpiar').addEventListener('click', () => { mncCantidades.clear(); mostrarMsg('mnc-msg', ''); renderizarTablaNuevaCompra(); });
+  if (el('mnc-btn-copiar')) el('mnc-btn-copiar').addEventListener('click', copiarListaNuevaCompra);
+  if (el('mnc-btn-guardar')) el('mnc-btn-guardar').addEventListener('click', guardarOrdenCompraDirecta);
+  if (el('mnc-btn-ref-guardadas')) el('mnc-btn-ref-guardadas').addEventListener('click', cargarOrdenesCompraGuardadas);
 
   document.addEventListener('dxn-sesion-conectada', () => {
     if (usuarioActual?.esAdmin) {
