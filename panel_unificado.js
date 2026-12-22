@@ -34,6 +34,44 @@ const fechaClaveIso = (val) => {
 };
 
 let usuarioActual = null;
+let ultimoTokenSupabase = '';
+let subAuthTokenIniciado = false;
+
+// Adjuntar automáticamente el JWT del usuario Supabase en llamadas same-origin /api/ (para Vercel + RLS)
+const _fetchOriginalDxn = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  try {
+    const urlStr = typeof input === 'string' ? input : (input?.url || '');
+    if (urlStr.startsWith('/api/') && ultimoTokenSupabase) {
+      const opts = init ? { ...init } : {};
+      const hdrs = new Headers(opts.headers || (typeof input !== 'string' ? input?.headers : undefined) || {});
+      if (!hdrs.has('X-Supabase-Token')) hdrs.set('X-Supabase-Token', ultimoTokenSupabase);
+      opts.headers = hdrs;
+      return _fetchOriginalDxn(input, opts);
+    }
+  } catch {}
+  return _fetchOriginalDxn(input, init);
+};
+
+async function sincronizarTokenSupabaseLocal() {
+  try {
+    const sb = await obtenerSupabase();
+    const { data } = await sb.auth.getSession();
+    ultimoTokenSupabase = data?.session?.access_token || '';
+    if (!subAuthTokenIniciado) {
+      subAuthTokenIniciado = true;
+      sb.auth.onAuthStateChange((_ev, s) => {
+        ultimoTokenSupabase = s?.access_token || '';
+      });
+    }
+  } catch {}
+}
+
+function urlPdfFacturaArca(id) {
+  const base = `/api/arca/facturas/${encodeURIComponent(id)}/pdf`;
+  return ultimoTokenSupabase ? `${base}?sb_token=${encodeURIComponent(ultimoTokenSupabase)}` : base;
+}
+
 let catalogoProductos = [];
 let sociosGuardados = [];
 let itemsBorrador = [];
@@ -168,6 +206,7 @@ async function refrescarEstadoEquipoUI(intentarAuto = true) {
       if (okAuto) est = await verificarUsuarioEquipo();
     }
     if (est.autorizado) {
+      await sincronizarTokenSupabaseLocal();
       usuarioActual = est;
       actualizarTopbarCuenta(est);
       actualizarChipSyncTopbar('Supabase listo', 'ok');
@@ -6728,7 +6767,7 @@ function renderizarTablaCashBillsArca() {
 
     const tdEst = tr.insertCell();
     if (fac) {
-      tdEst.innerHTML = `<a href="/api/arca/facturas/${fac.id}/pdf" class="st-pill st-pill-ok" style="text-decoration:none;" title="Descargar PDF oficial (CAE ${escaparHtml(fac.cae)})">Facturado · ${escaparHtml(fac.numero_formateado)}</a>`;
+      tdEst.innerHTML = `<a href="${urlPdfFacturaArca(fac.id)}" target="_blank" rel="noopener" class="st-pill st-pill-ok" style="text-decoration:none;" title="Descargar / Imprimir PDF oficial (CAE ${escaparHtml(fac.cae)})">Facturado · ${escaparHtml(fac.numero_formateado)}</a>`;
     } else {
       tdEst.innerHTML = '<span class="st-pill st-pill-bajo">Sin facturar</span>';
     }
@@ -7123,7 +7162,9 @@ function renderizarTablaHistorialArca() {
     const tdAcc = tr.insertCell();
     tdAcc.style.whiteSpace = 'nowrap';
     const aPdf = document.createElement('a');
-    aPdf.href = `/api/arca/facturas/${f.id}/pdf`;
+    aPdf.href = urlPdfFacturaArca(f.id);
+    aPdf.target = '_blank';
+    aPdf.rel = 'noopener';
     aPdf.className = 'dash-mini-btn';
     aPdf.style.textDecoration = 'none';
     aPdf.textContent = 'PDF';
@@ -8152,7 +8193,7 @@ export function inicializarPanelUnificado() {
               <div style="font-size:12.5px;margin-top:3px;">CAE: <strong>${escaparHtml(d.cae)}</strong> · Vencimiento CAE: <strong>${escaparHtml(fmtFechaArg(d.cae_vto))}</strong> · Total: <strong>${fmtArs(d.imp_total)}</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a href="/api/arca/facturas/${d.id}/pdf" class="btn-primario" style="text-decoration:none;padding:9px 14px;">Descargar PDF oficial (QR)</a>
+              <a href="${urlPdfFacturaArca(d.id)}" target="_blank" rel="noopener" class="btn-primario" style="text-decoration:none;padding:9px 14px;">Descargar / Imprimir PDF oficial (QR)</a>
               <a href="${waHref}" target="_blank" rel="noopener" class="btn-wa" style="text-decoration:none;">Enviar por WhatsApp</a>
             </div>
           `;

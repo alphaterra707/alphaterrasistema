@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import html as html_lib
 import http.client
 import http.cookiejar
@@ -30,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 
 ROOT = Path(__file__).resolve().parent
 OBS_ORIGIN = "https://obs6.dxn2u.com"
@@ -112,19 +113,131 @@ class ObsSession:
         return op
 
 
-# Sesión única compartida de DXN OBS6 en el servidor:
-# Evita que dos PCs/navegadores abran 2 sesiones paralelas en OBS6 y se cierren entre sí.
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+DXN_OBS_COOKIE = "dxn_obs_enc"
+DXN_CAP_COOKIE = "dxn_cap_enc"
+
+# Sesión única compartida de DXN OBS6 en servidor local (en Vercel se hidrata por cookie Fernet cifrada).
 SHARED_OBS_SESSION = ObsSession(sid="central")
 SESSIONS_LOCK = threading.Lock()
 
 
+def _fernet_sesion():
+    from cryptography.fernet import Fernet
+
+    raw_secret = (
+        os.environ.get("SESSION_SECRET")
+        or os.environ.get("VITE_SUPABASE_PUBLISHABLE_KEY")
+        or "dxn-local-session-secret-v1"
+    )
+    key = base64.urlsafe_b64encode(hashlib.sha256(raw_secret.encode("utf-8")).digest())
+    return Fernet(key)
+
+
+def _serializar_sesion_cookie(sess: ObsSession) -> str:
+    cookies_list = [
+        {
+            "name": c.name,
+            "value": c.value,
+            "domain": c.domain or "obs6.dxn2u.com",
+            "path": c.path or "/",
+            "secure": bool(c.secure),
+        }
+        for c in sess.cj
+    ]
+    payload = {
+        "cookies": cookies_list,
+        "cid": sess.cid or "",
+        "authenticated": bool(sess.authenticated),
+        "last_url": sess.last_url or OBS_INDEX_URL,
+    }
+    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    return _fernet_sesion().encrypt(raw).decode("ascii")
+
+
+def _deserializar_sesion_cookie(token: str) -> ObsSession | None:
+    if not token:
+        return None
+    try:
+        raw = _fernet_sesion().decrypt(token.encode("ascii"), ttl=43200)
+        data = json.loads(raw.decode("utf-8"))
+        sess = ObsSession(sid="vercel")
+        sess.cid = str(data.get("cid") or "")
+        sess.authenticated = bool(data.get("authenticated"))
+        sess.last_url = str(data.get("last_url") or OBS_INDEX_URL)
+        for c in data.get("cookies") or []:
+            ck = http.cookiejar.Cookie(
+                version=0,
+                name=str(c["name"]),
+                value=str(c["value"]),
+                port=None,
+                port_specified=False,
+                domain=str(c.get("domain") or "obs6.dxn2u.com"),
+                domain_specified=True,
+                domain_initial_dot=str(c.get("domain") or "").startswith("."),
+                path=str(c.get("path") or "/"),
+                path_specified=True,
+                secure=bool(c.get("secure")),
+                expires=None,
+                discard=True,
+                comment=None,
+                comment_url=None,
+                rest={},
+            )
+            sess.cj.set_cookie(ck)
+        return sess
+    except Exception:
+        return None
+
+
+def _adjuntar_cookie_sesion(resp: Response, name: str, sess: ObsSession, max_age: int = 43200) -> None:
+    try:
+        tok = _serializar_sesion_cookie(sess)
+        resp.set_cookie(
+            key=name,
+            value=tok,
+            max_age=max_age,
+            httponly=True,
+            samesite="lax",
+            secure=IS_VERCEL,
+            path="/",
+        )
+    except Exception:
+        pass
+
+
+def _sb_ctx_desde_request(request: Request | None) -> dict[str, str] | None:
+    if request is None:
+        return None
+    url, apikey = obtener_config_supabase()
+    token = (request.headers.get("x-supabase-token") or request.query_params.get("sb_token") or "").strip()
+    if not url or not apikey or not token:
+        return None
+    return {"url": url, "apikey": apikey, "token": token}
+
+
 def obtener_o_crear_sesion(request: Request, response: Response) -> ObsSession:
+    if IS_VERCEL:
+        s_obs = _deserializar_sesion_cookie(request.cookies.get(DXN_OBS_COOKIE, ""))
+        if s_obs and s_obs.authenticated:
+            return s_obs
+        s_cap = _deserializar_sesion_cookie(request.cookies.get(DXN_CAP_COOKIE, ""))
+        if s_cap:
+            return s_cap
+        return ObsSession(sid="vercel")
     with SESSIONS_LOCK:
         SHARED_OBS_SESSION.last_seen = time.monotonic()
         return SHARED_OBS_SESSION
 
 
-def obtener_sesion_existente(request: Request) -> ObsSession | None:
+def obtener_sesion_existente(request: Request, incluir_prelogin: bool = False) -> ObsSession | None:
+    if IS_VERCEL:
+        s_obs = _deserializar_sesion_cookie(request.cookies.get(DXN_OBS_COOKIE, ""))
+        if s_obs and s_obs.authenticated:
+            return s_obs
+        if incluir_prelogin:
+            return _deserializar_sesion_cookie(request.cookies.get(DXN_CAP_COOKIE, ""))
+        return None
     with SESSIONS_LOCK:
         SHARED_OBS_SESSION.last_seen = time.monotonic()
         return SHARED_OBS_SESSION
@@ -807,6 +920,7 @@ def auth_captcha(request: Request):
         },
         headers=resp_headers,
     )
+    _adjuntar_cookie_sesion(res, DXN_CAP_COOKIE, sess, max_age=900)
     for k, v in tmp_resp.raw_headers:
         if k.lower() == b"set-cookie":
             res.raw_headers.append((k, v))
@@ -836,6 +950,7 @@ def auth_captcha_refresh(request: Request):
         cap = descargar_captcha(sess, f"captcha/CaptchaImage.php?uid=54;{uid}")
 
     res = JSONResponse({"ok": True, **cap}, headers={"Cache-Control": "no-store"})
+    _adjuntar_cookie_sesion(res, DXN_CAP_COOKIE, sess, max_age=900)
     for k, v in tmp_resp.raw_headers:
         if k.lower() == b"set-cookie":
             res.raw_headers.append((k, v))
@@ -844,7 +959,7 @@ def auth_captcha_refresh(request: Request):
 
 @app.post("/api/auth/login")
 async def auth_login(request: Request):
-    sess = obtener_sesion_existente(request)
+    sess = obtener_sesion_existente(request, incluir_prelogin=True)
     if sess is None:
         raise HTTPException(
             400,
@@ -909,11 +1024,13 @@ async def auth_login(request: Request):
                 except Exception:
                     nuevo_cap = {}
 
-            return JSONResponse(
+            r_err = JSONResponse(
                 {"ok": False, "error": error_dxn, **nuevo_cap},
                 status_code=401,
                 headers={"Cache-Control": "no-store"},
             )
+            _adjuntar_cookie_sesion(r_err, DXN_CAP_COOKIE, sess, max_age=900)
+            return r_err
 
         print(
             f"[DXN] login POST -> status={status} final_url={final_url} "
@@ -946,15 +1063,19 @@ async def auth_login(request: Request):
 
         sess.authenticated = True
 
-    try:
-        _iniciar_indexador_recibos_async(sess)
-    except Exception:
-        pass
+    if not IS_VERCEL:
+        try:
+            _iniciar_indexador_recibos_async(sess)
+        except Exception:
+            pass
 
-    return JSONResponse(
+    res_ok = JSONResponse(
         {"ok": True, "redirect": "/panel"},
         headers={"Cache-Control": "no-store"},
     )
+    _adjuntar_cookie_sesion(res_ok, DXN_OBS_COOKIE, sess, max_age=43200)
+    res_ok.delete_cookie(DXN_CAP_COOKIE, path="/")
+    return res_ok
 
 
 @app.get("/api/auth/session")
@@ -989,6 +1110,8 @@ def auth_logout(request: Request):
             sess.menu_links = {}
     resp = JSONResponse({"ok": True}, headers={"Cache-Control": "no-store"})
     resp.delete_cookie(SESSION_COOKIE, path="/")
+    resp.delete_cookie(DXN_OBS_COOKIE, path="/")
+    resp.delete_cookie(DXN_CAP_COOKIE, path="/")
     return resp
 
 
@@ -4293,7 +4416,7 @@ def _obtener_estado_indexador() -> dict[str, Any]:
 
 
 @app.get("/api/dashboard/resumen")
-def api_dashboard_resumen(periodo: str = "todo", producto: str = "", socio: str = ""):
+def api_dashboard_resumen(request: Request, periodo: str = "todo", producto: str = "", socio: str = ""):
     """Dashboard interactivo con cruce Producto <-> Socio y granularidad adaptativa:
     - 30d: por día (DD/MM)
     - 90d: por semana (lunes DD/MM)
@@ -4332,12 +4455,116 @@ def api_dashboard_resumen(periodo: str = "todo", producto: str = "", socio: str 
         granularidad = "mes"
 
     if not KARDEX_DB_PATH.is_file():
+        sb_ctx = _sb_ctx_desde_request(request)
+        rpc_data = _arca._sb_rest_arca(
+            sb_ctx,
+            "POST",
+            "rpc/rpc_dashboard_resumen",
+            {
+                "p_fecha_desde": fecha_desde,
+                "p_fecha_hasta": fecha_hasta,
+                "p_producto": prod_base,
+                "p_socio": soc_cod,
+            },
+        )
+        if isinstance(rpc_data, dict):
+            meses_es = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+            buckets: dict[str, dict[str, Any]] = {}
+            if granularidad == "dia":
+                d_cur = _parse_iso_date(fecha_desde) or (hoy - timedelta(days=29))
+                d_fin_cal = _parse_iso_date(fecha_hasta) if fecha_hasta else hoy
+                if d_fin_cal and d_fin_cal.year == hoy.year and d_fin_cal.month == hoy.month:
+                    d_fin_cal = min(d_fin_cal, hoy)
+                d_lim = d_fin_cal or hoy
+                while d_cur <= d_lim:
+                    k = d_cur.isoformat()
+                    buckets[k] = {
+                        "clave": k,
+                        "etiqueta": f"{d_cur.day:02d}/{d_cur.month:02d}",
+                        "tooltip": f"{d_cur.day:02d}/{d_cur.month:02d}/{d_cur.year}",
+                        "ventas": 0, "ventas_cb": 0, "ventas_ioc": 0,
+                        "unidades": 0.0, "unidades_cb": 0.0, "unidades_ioc": 0.0,
+                    }
+                    d_cur += timedelta(days=1)
+            elif granularidad == "semana":
+                d_start = _parse_iso_date(fecha_desde) or (hoy - timedelta(days=89))
+                lun = d_start - timedelta(days=d_start.weekday())
+                while lun <= hoy:
+                    dom = min(hoy, lun + timedelta(days=6))
+                    k = lun.isoformat()
+                    buckets[k] = {
+                        "clave": k,
+                        "etiqueta": f"{lun.day:02d}/{lun.month:02d}",
+                        "tooltip": f"Semana {lun.day:02d}/{lun.month:02d} al {dom.day:02d}/{dom.month:02d}/{dom.year}",
+                        "ventas": 0, "ventas_cb": 0, "ventas_ioc": 0,
+                        "unidades": 0.0, "unidades_cb": 0.0, "unidades_ioc": 0.0,
+                    }
+                    lun += timedelta(days=7)
+            for row_d in rpc_data.get("raw_days") or []:
+                d_obj = _parse_iso_date(row_d.get("fecha_iso") or "")
+                if not d_obj:
+                    continue
+                if granularidad == "dia":
+                    k = d_obj.isoformat()
+                    etq = f"{d_obj.day:02d}/{d_obj.month:02d}"
+                    tip = f"{d_obj.day:02d}/{d_obj.month:02d}/{d_obj.year}"
+                elif granularidad == "semana":
+                    lun = d_obj - timedelta(days=d_obj.weekday())
+                    dom = min(hoy, lun + timedelta(days=6))
+                    k = lun.isoformat()
+                    etq = f"{lun.day:02d}/{lun.month:02d}"
+                    tip = f"Semana {lun.day:02d}/{lun.month:02d} al {dom.day:02d}/{dom.month:02d}/{dom.year}"
+                else:
+                    k = f"{d_obj.year:04d}-{d_obj.month:02d}"
+                    etq = f"{meses_es[d_obj.month - 1]} {str(d_obj.year)[2:]}"
+                    tip = f"{meses_es[d_obj.month - 1]} {d_obj.year}"
+                b = buckets.setdefault(
+                    k,
+                    {
+                        "clave": k, "etiqueta": etq, "tooltip": tip,
+                        "ventas": 0, "ventas_cb": 0, "ventas_ioc": 0,
+                        "unidades": 0.0, "unidades_cb": 0.0, "unidades_ioc": 0.0,
+                    },
+                )
+                b["ventas"] += int(row_d.get("ventas") or 0)
+                b["ventas_cb"] += int(row_d.get("ventas_cb") or 0)
+                b["ventas_ioc"] += int(row_d.get("ventas_ioc") or 0)
+                b["unidades"] = round(b["unidades"] + float(row_d.get("unid") or 0), 2)
+                b["unidades_cb"] = round(b["unidades_cb"] + float(row_d.get("unid_cb") or 0), 2)
+                b["unidades_ioc"] = round(b["unidades_ioc"] + float(row_d.get("unid_ioc") or 0), 2)
+            anios_cloud = rpc_data.get("anios_disponibles") or [hoy.year]
+            if hoy.year not in anios_cloud:
+                anios_cloud = sorted(set([hoy.year, *anios_cloud]), reverse=True)
+            return JSONResponse(
+                {
+                    "ok": True,
+                    "periodo": p_low,
+                    "granularidad": granularidad,
+                    "fecha_desde": fecha_desde,
+                    "fecha_hasta": fecha_hasta,
+                    "anios_disponibles": anios_cloud,
+                    "filtro_producto": prod_base,
+                    "filtro_producto_nombre": rpc_data.get("filtro_producto_nombre") or "",
+                    "filtro_socio": soc_cod,
+                    "filtro_socio_nombre": rpc_data.get("filtro_socio_nombre") or "",
+                    "top_productos": rpc_data.get("top_productos") or [],
+                    "top_compradores_unid": rpc_data.get("top_compradores_unid") or [],
+                    "serie": [buckets[k] for k in sorted(buckets.keys())],
+                    "detalle_cruce": rpc_data.get("detalle_cruce") or [],
+                    "totales": rpc_data.get("totales") or {"ventas_total": 0, "ventas_cb": 0, "ventas_ioc": 0, "unidades_total": 0, "unidades_cb": 0, "unidades_ioc": 0, "socios_unicos": 0, "productos_distintos": 0},
+                    "ms": int((time.monotonic() - t0) * 1000),
+                    "origen": "supabase",
+                },
+                headers={"Cache-Control": "no-store"},
+            )
         return JSONResponse(
             {
                 "ok": True,
                 "periodo": p_low,
                 "granularidad": granularidad,
                 "fecha_desde": fecha_desde,
+                "fecha_hasta": fecha_hasta,
+                "anios_disponibles": [hoy.year],
                 "filtro_producto": prod_base,
                 "filtro_socio": soc_cod,
                 "top_productos": [],
@@ -4977,6 +5204,7 @@ def arca_estado():
     return JSONResponse(
         {
             "ok": True,
+            "entorno_servidor": "vercel" if IS_VERCEL else "local",
             "config": cfg,
             "certificado_activo": c_act,
             "certificado_prod": c_prod,
@@ -5073,7 +5301,7 @@ async def arca_emitir_comprobante(request: Request):
     except Exception as e:
         raise HTTPException(400, "JSON inválido.") from e
     try:
-        fac = _arca.emitir_comprobante_arca(body if isinstance(body, dict) else {})
+        fac = _arca.emitir_comprobante_arca(body if isinstance(body, dict) else {}, sb_ctx=_sb_ctx_desde_request(request))
         return JSONResponse(fac, headers={"Cache-Control": "no-store"})
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
@@ -5091,13 +5319,13 @@ def arca_proximo_numero(cbte_tipo: int = 6, pto_vta: int | None = None, entorno:
 
 
 @app.get("/api/arca/facturados-map")
-def arca_facturados_map():
-    return JSONResponse({"ok": True, "facturados": _arca.mapa_ventas_facturadas()}, headers={"Cache-Control": "no-store"})
+def arca_facturados_map(request: Request):
+    return JSONResponse({"ok": True, "facturados": _arca.mapa_ventas_facturadas(sb_ctx=_sb_ctx_desde_request(request))}, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/arca/facturas")
-def arca_listar_facturas(limit: int = 150):
-    return JSONResponse({"ok": True, "facturas": _arca.listar_facturas_arca(limit=limit)}, headers={"Cache-Control": "no-store"})
+def arca_listar_facturas(request: Request, limit: int = 150):
+    return JSONResponse({"ok": True, "facturas": _arca.listar_facturas_arca(limit=limit, sb_ctx=_sb_ctx_desde_request(request))}, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/arca/preview-html")
@@ -5166,9 +5394,9 @@ async def arca_productos_cashbills(request: Request):
         return JSONResponse({"ok": True, "items": [], "total_objetivo": 0.0, "total_agrupado": 0.0}, headers={"Cache-Control": "no-store"})
 
     numeros = [str(c.get("numero") or "").strip() for c in cbs if str(c.get("numero") or "").strip()]
-    # Consultar SQLite kardex_recibos_index.sqlite en 1 sola query ultra rápida
+    # Consultar SQLite local (PC) o Supabase kardex_venta_items_nube (Vercel) en 1 sola query
     por_cb: dict[str, list[dict[str, Any]]] = {}
-    if numeros:
+    if numeros and KARDEX_DB_PATH.is_file():
         conn = _kardex_db_conn()
         try:
             placeholders = ",".join("?" for _ in numeros)
@@ -5187,6 +5415,23 @@ async def arca_productos_cashbills(request: Request):
                 )
         finally:
             conn.close()
+    elif numeros:
+        sb_ctx = _sb_ctx_desde_request(request)
+        in_list = ",".join(urllib.parse.quote(n, safe="-") for n in numeros[:200])
+        sb_rows = _arca._sb_rest_arca(
+            sb_ctx,
+            "GET",
+            f"kardex_venta_items_nube?select=numero_transaccion,codigo_base,nombre_producto,cantidad&numero_transaccion=in.({in_list})&limit=5000",
+        )
+        for r in sb_rows or []:
+            num_t = str(r.get("numero_transaccion") or "")
+            por_cb.setdefault(num_t, []).append(
+                {
+                    "codigo": str(r.get("codigo_base") or "").strip().upper(),
+                    "nombre": str(r.get("nombre_producto") or "").strip(),
+                    "cantidad": float(r.get("cantidad") or 0),
+                }
+            )
 
     # Si falta alguno muy nuevo de hoy y hay sesión DXN activa, leerlo rápido desde recibo oficial
     sess = obtener_sesion_existente(request)
@@ -5309,16 +5554,17 @@ async def arca_productos_cashbills(request: Request):
 
 
 @app.get("/api/arca/facturas/{fac_id}/pdf")
-def arca_factura_pdf(fac_id: int, formato: str = "pdf"):
-    fac = _arca.obtener_factura_por_id(fac_id)
+def arca_factura_pdf(request: Request, fac_id: int, formato: str = "pdf"):
+    fac = _arca.obtener_factura_por_id(fac_id, sb_ctx=_sb_ctx_desde_request(request))
     if not fac:
         raise HTTPException(404, "Factura no encontrada.")
-    html_doc = _arca.construir_html_factura_legal(fac)
     if formato == "html":
-        return HTMLResponse(html_doc, headers={"Cache-Control": "no-store"})
+        return HTMLResponse(_arca.construir_html_factura_legal(fac, auto_print_bar=True), headers={"Cache-Control": "no-store"})
+    html_doc = _arca.construir_html_factura_legal(fac)
     pdf_bytes = _html_a_pdf_bytes(html_doc)
     if not pdf_bytes:
-        raise HTTPException(503, "No se pudo generar el PDF localmente.")
+        # En nube (Vercel, sin Chrome local): abrir factura legal A4 con botón Imprimir / Guardar PDF
+        return HTMLResponse(_arca.construir_html_factura_legal(fac, auto_print_bar=True), headers={"Cache-Control": "no-store"})
     fname = f"Factura_{fac['letra']}_{fac['numero_formateado']}.pdf"
     return Response(
         content=pdf_bytes,

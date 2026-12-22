@@ -1,0 +1,15 @@
+.env
+.env.local
+.env.*.local
+arca_certs/
+*.key
+*.crt
+*.csr
+*.pem
+*.sqlite
+*.sqlite3
+dist/
+obs_sandbox/
+__pycache__/
+.git/
+Conector_OBS6/

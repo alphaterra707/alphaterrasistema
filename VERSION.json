@@ -1,6 +1,6 @@
 {
-  "version": "1.31.0",
-  "fecha": "2026-12-17",
+  "version": "1.32.0",
+  "fecha": "2026-12-21",
   "cambios": [
     "v1.18.0 — Dashboard interactivo rediseñado estilo moderno: 30 días por día y 90 días por semana, gráfico SVG interactivo con tooltip flotante (Barras degradadas / Área suave + Unidades / Ventas) y cruce dinámico Producto ↔ Socio (clic en producto filtra gráfico y compradores; clic en socio filtra productos y gráfico; ambos juntos muestran evolución y compras exactas)",
     "v1.17.0 — Nuevo Dashboard ejecutivo (Top productos más vendidos Cash Bill + IOC, Ranking de compradores por $/PV/compras/unidades, evolución mensual y alertas de stock) + pestaña IOC ahora muestra los 540 Paquetes IOC reales desde Supabase con comprobante cliqueable + botones '+ Nueva venta' y '+ Nuevo Paquete IOC' con soporte de Paquete IOC en Pedidos (Cola)",
@@ -41,6 +41,15 @@
   ],
   "updated_at": "2026-12-16",
   "historial": [
+    {
+      "version": "1.32.0",
+      "fecha": "2026-12-21",
+      "cambios": [
+        "Despliegue 100% en la nube listo para Vercel Hobby ($0/mes) + Supabase: entrypoint api/index.py, vercel.json (300s), .vercelignore y migración 008_arca_y_kardex_nube.sql.",
+        "Sesión DXN sin estado (cookies HttpOnly cifradas con Fernet), certificados ARCA hidratables desde variables privadas de Vercel, historial ARCA y Dashboard/Kardex respaldados en Supabase (RLS con JWT del usuario).",
+        "Fallback automático a comprobante legal A4 imprimible/guardable como PDF cuando corre en nube sin Chrome local, manteniendo 100% compatibilidad con la PC local."
+      ]
+    },
     {
       "version": "1.31.0",
       "fecha": "2026-12-17",
