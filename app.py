@@ -2495,19 +2495,21 @@ def admin_panel():
 
 @app.get("/supabase_client.js", include_in_schema=False)
 def supabase_client_js():
+    cc = "public, max-age=300, stale-while-revalidate=600" if IS_VERCEL else "no-store"
     return FileResponse(
         ROOT / "supabase_client.js",
         media_type="application/javascript; charset=utf-8",
-        headers={"Cache-Control": "no-store"},
+        headers={"Cache-Control": cc},
     )
 
 
 @app.get("/panel_unificado.js", include_in_schema=False)
 def panel_unificado_js():
+    cc = "public, max-age=300, stale-while-revalidate=600" if IS_VERCEL else "no-store"
     return FileResponse(
         ROOT / "panel_unificado.js",
         media_type="application/javascript; charset=utf-8",
-        headers={"Cache-Control": "no-store"},
+        headers={"Cache-Control": cc},
     )
 
 

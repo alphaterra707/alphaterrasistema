@@ -80,8 +80,8 @@ let modoSandbox = false;
 try { localStorage.removeItem('dxn_modo_sandbox'); } catch {}
 
 // Caché en memoria (TTL 5 min) para cuidar la cuenta gratis de Supabase y evitar re-consultas al cambiar de pestaña
-const CACHE_TTL_MS = 5 * 60 * 1000;
-const AUTO_SYNC_INTERVAL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const AUTO_SYNC_INTERVAL_MS = 20 * 60 * 1000;
 const PAGE_SIZE_LAZY = 100;
 
 let cacheStock = { ts: 0, filas: null };
@@ -4748,6 +4748,22 @@ async function cargarDashboard(periodo = dashboardPeriodoActual || '30d', forzar
   const est = el('dash-estado');
   const kpis = el('dash-kpis');
   const topProdBody = el('dash-top-productos');
+
+  // Ahorro de cuota Vercel + Supabase: si ya tenemos el mismo período/filtro en caché (<10 min), reutilizar con 0 requests
+  if (
+    !forzar &&
+    dashboardCache.local &&
+    dashboardCache.periodo === periodo &&
+    dashboardCache.prod === dashboardFiltroProd &&
+    dashboardCache.soc === dashboardFiltroSoc &&
+    Date.now() - dashboardCache.ts < CACHE_TTL_MS
+  ) {
+    renderizarGraficoModernoSVG();
+    renderizarDonutDashboard(dashboardCache.local?.totales || {});
+    if (est) est.textContent = 'En caché (0 consultas extra)';
+    return;
+  }
+
   if (est) est.textContent = 'Actualizando…';
 
   try {

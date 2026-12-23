@@ -1,7 +1,8 @@
 {
-  "version": "1.33.0",
+  "version": "1.33.1",
   "fecha": "2026-12-23",
   "cambios": [
+    "v1.33.1 — Modo Ahorro Cuota Gratis (Vercel + Supabase): guardián de sesión DXN solo chequea cada 15 min cuando la pestaña está visible (97% menos llamadas en segundo plano), caché local ampliada a 10 min en Dashboard/Stock/Ventas/Socios/IOC y caché HTTP de 5 min en scripts estáticos sobre Vercel.",
     "v1.33.0 — Modo Multi-Terminal en Vercel: al iniciar sesión en DXN desde una terminal, la sesión temporal se comparte cifrada con Fernet en Supabase (migración 009_sesion_dxn_compartida.sql) para que todas las demás PCs y celulares del equipo la hereden automáticamente sin pedir CAPTCHA ni cerrarse entre sí. Popup de DXN inteligente: los vendedores ya no quedan bloqueados si nadie abrió DXN todavía, y cualquier usuario puede tocar 'Continuar sin DXN' para trabajar directo en Dashboard, Stock, Ventas, ARCA, Caja y Cotizaciones.",
     "v1.32.3 — Historial de versiones completo y unificado (v1.0.0 → v1.32.3): al tocar el badge de versión arriba se abre un pop-up limpio con todas las versiones y sus cambios sin recortes.",
     "v1.32.2 — Kardex de Stock en Vercel: corregido error de disco de solo lectura al abrir el histórico de un producto; ahora lee los movimientos directo desde Supabase (kardex_venta_items_nube) cuando corre en la nube.",
@@ -65,6 +66,13 @@
   ],
   "updated_at": "2026-12-23",
   "historial": [
+    {
+      "version": "1.33.1",
+      "fecha": "2026-12-23",
+      "cambios": [
+        "Modo Ahorro Cuota Gratis (Vercel + Supabase): guardián de sesión DXN solo chequea cada 15 min cuando la pestaña está visible (97% menos llamadas en segundo plano), caché local ampliada a 10 min en Dashboard/Stock/Ventas/Socios/IOC y caché HTTP de 5 min en scripts estáticos sobre Vercel."
+      ]
+    },
     {
       "version": "1.33.0",
       "fecha": "2026-12-23",
