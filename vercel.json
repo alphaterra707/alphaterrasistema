@@ -1,12 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/index.py": {
+    "app.py": {
       "maxDuration": 300,
       "includeFiles": "{stock.html,tienda.html,admin.html,login.html,login.js,catalogo_interno.html,catalogo_interno_43.json,panel_unificado.js,supabase_client.js,VERSION.json}"
     }
-  },
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.py" }
-  ]
+  }
 }

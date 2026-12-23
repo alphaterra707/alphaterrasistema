@@ -1,6 +1,6 @@
 {
-  "version": "1.32.0",
-  "fecha": "2026-12-21",
+  "version": "1.32.1",
+  "fecha": "2026-12-22",
   "cambios": [
     "v1.18.0 — Dashboard interactivo rediseñado estilo moderno: 30 días por día y 90 días por semana, gráfico SVG interactivo con tooltip flotante (Barras degradadas / Área suave + Unidades / Ventas) y cruce dinámico Producto ↔ Socio (clic en producto filtra gráfico y compradores; clic en socio filtra productos y gráfico; ambos juntos muestran evolución y compras exactas)",
     "v1.17.0 — Nuevo Dashboard ejecutivo (Top productos más vendidos Cash Bill + IOC, Ranking de compradores por $/PV/compras/unidades, evolución mensual y alertas de stock) + pestaña IOC ahora muestra los 540 Paquetes IOC reales desde Supabase con comprobante cliqueable + botones '+ Nueva venta' y '+ Nuevo Paquete IOC' con soporte de Paquete IOC en Pedidos (Cola)",
@@ -41,6 +41,13 @@
   ],
   "updated_at": "2026-12-16",
   "historial": [
+    {
+      "version": "1.32.1",
+      "fecha": "2026-12-22",
+      "cambios": [
+        "Vercel FastAPI preset: corregido vercel.json para apuntar directo a app.py sin rewrite a /api/index.py (soluciona 404 Not Found) y abrir el panel directo en /."
+      ]
+    },
     {
       "version": "1.32.0",
       "fecha": "2026-12-21",

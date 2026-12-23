@@ -844,6 +844,8 @@ def servir(nombre: str) -> FileResponse:
 
 @app.get("/", include_in_schema=False)
 def inicio():
+    if IS_VERCEL:
+        return servir("stock.html")
     return servir("login.html")
 
 
