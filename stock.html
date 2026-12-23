@@ -1070,7 +1070,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.32.3</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.33.0</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -2678,6 +2678,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
           <input name="captcha" inputmode="numeric" autocomplete="off" placeholder="Escribí los dígitos de la imagen" required>
         </label>
         <button id="gate-btn-ingresar" type="submit" class="btn-primario dxn-gate-submit" disabled>Ingresar al sistema DXN</button>
+        <button id="gate-btn-sin-dxn" type="button" style="width:100%;margin-top:6px;background:#fff;border:1px solid #d5e0db;color:#475569;font-size:12px;padding:9px 12px;border-radius:10px;">Continuar sin DXN (Stock, Ventas, ARCA, Caja y Cotizaciones)</button>
       </form>
 
       <div id="gate-msg" class="msg-box" style="margin-top:12px;" hidden></div>
@@ -3011,8 +3012,10 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         const dxnTxt = document.querySelector('#top-dxn-txt');
         if (sesionActiva) {
           if (dxnChip) dxnChip.dataset.estado = 'ok';
-          if (dxnTxt) dxnTxt.textContent = 'DXN conectado';
-          conexion.textContent = 'Sesión activa confirmada en DXN OBS6 (conexión directa, sin extensión).';
+          if (dxnTxt) dxnTxt.textContent = s.compartida ? 'DXN conectado (equipo)' : 'DXN conectado';
+          conexion.textContent = s.compartida
+            ? 'Sesión compartida de DXN OBS6 activa para todas las terminales del equipo.'
+            : 'Sesión activa confirmada en DXN OBS6 (conexión directa, sin extensión).';
           btnLeer.disabled = false;
           const btnSocDxn = document.querySelector('#btn-cargar-socios-dxn');
           if (btnSocDxn) btnSocDxn.disabled = false;
@@ -3027,7 +3030,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         const btnSocDxn = document.querySelector('#btn-cargar-socios-dxn');
         if (btnSocDxn) btnSocDxn.disabled = true;
         btnBuscarPadron.disabled = true;
-        if (!new URLSearchParams(location.search).get('view')) {
+        if (!new URLSearchParams(location.search).get('view') && !window.__dxnOmitirGate && !window.__dxnEsVendedorSinDxn) {
           window.__dxnAbrirGateLogin?.();
         }
         return false;
@@ -3038,6 +3041,8 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         btnVerificar.disabled = false;
       }
     }
+
+    window.__dxnVerificarSesion = verificarSesion;
 
     async function cargarFiltrosInforme() {
       const id = selector.value;
@@ -3840,7 +3845,15 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       if (btnSideLogin) {
         btnSideLogin.addEventListener('click', (e) => {
           e.preventDefault();
+          window.__dxnOmitirGate = false;
           abrirGate();
+        });
+      }
+      const btnSinDxn = document.getElementById('gate-btn-sin-dxn');
+      if (btnSinDxn) {
+        btnSinDxn.addEventListener('click', () => {
+          window.__dxnOmitirGate = true;
+          cerrarGate();
         });
       }
 

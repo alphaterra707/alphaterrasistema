@@ -216,11 +216,72 @@ def _sb_ctx_desde_request(request: Request | None) -> dict[str, str] | None:
     return {"url": url, "apikey": apikey, "token": token}
 
 
+_CLOUD_DXN_CACHE: dict[str, Any] = {"ts": 0.0, "token": ""}
+
+
+def _guardar_sesion_compartida_sb(sb_ctx: dict[str, str] | None, sess: ObsSession) -> None:
+    if not sb_ctx:
+        return
+    try:
+        tok = _serializar_sesion_cookie(sess)
+        _CLOUD_DXN_CACHE["ts"] = time.monotonic()
+        _CLOUD_DXN_CACHE["token"] = tok
+        _arca._sb_rest_arca(
+            sb_ctx,
+            "POST",
+            "dxn_sesion_compartida?on_conflict=id",
+            {"id": "central", "token_cifrado": tok, "actualizado_en": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+            prefer="resolution=merge-duplicates,return=minimal",
+        )
+    except Exception:
+        pass
+
+
+def _limpiar_sesion_compartida_sb(sb_ctx: dict[str, str] | None) -> None:
+    _CLOUD_DXN_CACHE["ts"] = time.monotonic()
+    _CLOUD_DXN_CACHE["token"] = ""
+    if not sb_ctx:
+        return
+    try:
+        _arca._sb_rest_arca(
+            sb_ctx,
+            "POST",
+            "dxn_sesion_compartida?on_conflict=id",
+            {"id": "central", "token_cifrado": "", "actualizado_en": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+            prefer="resolution=merge-duplicates,return=minimal",
+        )
+    except Exception:
+        pass
+
+
+def _cargar_sesion_compartida_sb(sb_ctx: dict[str, str] | None) -> ObsSession | None:
+    ahora = time.monotonic()
+    tok = ""
+    if ahora - float(_CLOUD_DXN_CACHE.get("ts") or 0) < 15.0:
+        tok = str(_CLOUD_DXN_CACHE.get("token") or "")
+    elif sb_ctx:
+        rows = _arca._sb_rest_arca(sb_ctx, "GET", "dxn_sesion_compartida?select=token_cifrado&id=eq.central&limit=1")
+        if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+            tok = str(rows[0].get("token_cifrado") or "")
+            _CLOUD_DXN_CACHE["ts"] = ahora
+            _CLOUD_DXN_CACHE["token"] = tok
+    if not tok:
+        return None
+    s = _deserializar_sesion_cookie(tok)
+    if s and s.authenticated:
+        s.sid = "compartida"
+        return s
+    return None
+
+
 def obtener_o_crear_sesion(request: Request, response: Response) -> ObsSession:
     if IS_VERCEL:
         s_obs = _deserializar_sesion_cookie(request.cookies.get(DXN_OBS_COOKIE, ""))
         if s_obs and s_obs.authenticated:
             return s_obs
+        s_shared = _cargar_sesion_compartida_sb(_sb_ctx_desde_request(request))
+        if s_shared and s_shared.authenticated:
+            return s_shared
         s_cap = _deserializar_sesion_cookie(request.cookies.get(DXN_CAP_COOKIE, ""))
         if s_cap:
             return s_cap
@@ -236,7 +297,12 @@ def obtener_sesion_existente(request: Request, incluir_prelogin: bool = False) -
         if s_obs and s_obs.authenticated:
             return s_obs
         if incluir_prelogin:
-            return _deserializar_sesion_cookie(request.cookies.get(DXN_CAP_COOKIE, ""))
+            s_cap = _deserializar_sesion_cookie(request.cookies.get(DXN_CAP_COOKIE, ""))
+            if s_cap:
+                return s_cap
+        s_shared = _cargar_sesion_compartida_sb(_sb_ctx_desde_request(request))
+        if s_shared and s_shared.authenticated:
+            return s_shared
         return None
     with SESSIONS_LOCK:
         SHARED_OBS_SESSION.last_seen = time.monotonic()
@@ -1071,8 +1137,9 @@ async def auth_login(request: Request):
         except Exception:
             pass
 
+    _guardar_sesion_compartida_sb(_sb_ctx_desde_request(request), sess)
     res_ok = JSONResponse(
-        {"ok": True, "redirect": "/panel"},
+        {"ok": True, "redirect": "/panel", "compartida": True},
         headers={"Cache-Control": "no-store"},
     )
     _adjuntar_cookie_sesion(res_ok, DXN_OBS_COOKIE, sess, max_age=43200)
@@ -1084,16 +1151,24 @@ async def auth_login(request: Request):
 def auth_session(request: Request, verificar: int = 0):
     sess = obtener_sesion_existente(request)
     if not sess or not sess.authenticated:
-        return {"ok": True, "ingresado": False}
+        return JSONResponse({"ok": True, "ingresado": False}, headers={"Cache-Control": "no-store"})
 
     if verificar:
         with sess.lock:
             ok_menu, _, _ = cargar_menu_y_verificar(sess)
             if not ok_menu:
                 sess.authenticated = False
-                return {"ok": True, "ingresado": False}
+                _limpiar_sesion_compartida_sb(_sb_ctx_desde_request(request))
+                r_exp = JSONResponse({"ok": True, "ingresado": False}, headers={"Cache-Control": "no-store"})
+                r_exp.delete_cookie(DXN_OBS_COOKIE, path="/")
+                return r_exp
 
-    return {"ok": True, "ingresado": True}
+    es_comp = sess.sid == "compartida"
+    res = JSONResponse({"ok": True, "ingresado": True, "compartida": es_comp}, headers={"Cache-Control": "no-store"})
+    if IS_VERCEL and es_comp:
+        # Guardar también en cookie local de esta terminal para evitar releer Supabase en cada click
+        _adjuntar_cookie_sesion(res, DXN_OBS_COOKIE, sess, max_age=43200)
+    return res
 
 
 @app.post("/api/auth/logout")
@@ -1110,6 +1185,7 @@ def auth_logout(request: Request):
             sess.cj = http.cookiejar.CookieJar()
             sess.cid = ""
             sess.menu_links = {}
+    _limpiar_sesion_compartida_sb(_sb_ctx_desde_request(request))
     resp = JSONResponse({"ok": True}, headers={"Cache-Control": "no-store"})
     resp.delete_cookie(SESSION_COOKIE, path="/")
     resp.delete_cookie(DXN_OBS_COOKIE, path="/")

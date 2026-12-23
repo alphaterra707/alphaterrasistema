@@ -208,6 +208,9 @@ async function refrescarEstadoEquipoUI(intentarAuto = true) {
     if (est.autorizado) {
       await sincronizarTokenSupabaseLocal();
       usuarioActual = est;
+      window.__dxnEsVendedorSinDxn = !est.esAdmin;
+      // Al conectar Supabase, re-chequear sesión DXN compartida (si otra terminal ya ingresó, hereda la sesión sin CAPTCHA!)
+      window.__dxnVerificarSesion?.(false);
       actualizarTopbarCuenta(est);
       actualizarChipSyncTopbar('Supabase listo', 'ok');
       pill.textContent = `${est.esAdmin ? 'Admin' : 'Vendedor'} · ${est.email}`;
