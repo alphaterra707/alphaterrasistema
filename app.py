@@ -3740,7 +3740,8 @@ _TLS_HTTP = threading.local()
 
 
 def _kardex_db_conn() -> sqlite3.Connection:
-    conn = sqlite3.connect(str(KARDEX_DB_PATH), timeout=30, check_same_thread=False)
+    db_target = KARDEX_DB_PATH if (not IS_VERCEL or KARDEX_DB_PATH.is_file()) else Path("/tmp/dxn_kardex_index.sqlite")
+    conn = sqlite3.connect(str(db_target), timeout=30, check_same_thread=False)
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute(
@@ -3883,21 +3884,49 @@ def _kardex_guardar_lote_db(
         conn.close()
 
 
-def _kardex_leer_ventas_producto_db(codigo_base: str) -> list[dict[str, Any]]:
-    conn = _kardex_db_conn()
-    try:
-        cur = conn.execute(
-            """
-            SELECT numero_transaccion, fecha_iso, codigo_socio, nombre_socio, codigo_lote, nombre_producto, cantidad, tipo
-            FROM venta_items
-            WHERE codigo_base = ?
-            ORDER BY fecha_iso ASC, numero_transaccion ASC
-            """,
-            (codigo_base,),
-        )
-        rows = cur.fetchall()
-    finally:
-        conn.close()
+def _kardex_leer_ventas_producto_db(codigo_base: str, sb_ctx: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    rows: list[tuple[Any, ...]] = []
+    if KARDEX_DB_PATH.is_file():
+        conn = _kardex_db_conn()
+        try:
+            cur = conn.execute(
+                """
+                SELECT numero_transaccion, fecha_iso, codigo_socio, nombre_socio, codigo_lote, nombre_producto, cantidad, tipo
+                FROM venta_items
+                WHERE codigo_base = ?
+                ORDER BY fecha_iso ASC, numero_transaccion ASC
+                """,
+                (codigo_base,),
+            )
+            rows = cur.fetchall()
+        finally:
+            conn.close()
+    elif sb_ctx:
+        # En Vercel: leer los movimientos del producto desde Supabase (kardex_venta_items_nube) paginado
+        cod_q = urllib.parse.quote(str(codigo_base or "").upper(), safe="")
+        off = 0
+        while off < 10000:
+            sb_rows = _arca._sb_rest_arca(
+                sb_ctx,
+                "GET",
+                f"kardex_venta_items_nube?select=numero_transaccion,fecha_iso,codigo_socio,nombre_socio,codigo_lote,nombre_producto,cantidad,tipo&codigo_base=eq.{cod_q}&order=fecha_iso.asc,numero_transaccion.asc&limit=1000&offset={off}",
+            )
+            if not isinstance(sb_rows, list) or not sb_rows:
+                break
+            for r in sb_rows:
+                rows.append((
+                    str(r.get("numero_transaccion") or ""),
+                    str(r.get("fecha_iso") or ""),
+                    str(r.get("codigo_socio") or ""),
+                    str(r.get("nombre_socio") or ""),
+                    str(r.get("codigo_lote") or ""),
+                    str(r.get("nombre_producto") or ""),
+                    float(r.get("cantidad") or 0),
+                    str(r.get("tipo") or "venta"),
+                ))
+            if len(sb_rows) < 1000:
+                break
+            off += 1000
 
     # Agrupar si una misma transacción tuvo el código base y un lote 251* en líneas separadas
     agrup: dict[tuple[str, str], dict[str, Any]] = {}
@@ -3923,6 +3952,8 @@ def _kardex_leer_ventas_producto_db(codigo_base: str) -> list[dict[str, Any]]:
 
 
 def _kardex_contar_indexados_db() -> tuple[int, str, str, int]:
+    if not KARDEX_DB_PATH.is_file():
+        return 0, "", "", 0
     conn = _kardex_db_conn()
     try:
         row = conn.execute(
@@ -4378,6 +4409,8 @@ _ULTIMA_VERIF_INDEX = 0.0
 
 def _iniciar_indexador_recibos_async(sess: ObsSession, orden: str = "asc", forzar: bool = False) -> dict[str, Any]:
     global _ULTIMA_VERIF_INDEX
+    if IS_VERCEL:
+        return {"corriendo": False, "indexados": 0, "total": 0, "pendientes": 0, "porcentaje": 100.0, "modo_nube": True}
     ahora = time.monotonic()
     idx_db, _, _, ioc_db = _kardex_contar_indexados_db()
     with _INDEX_LOCK:
@@ -4972,9 +5005,15 @@ def stock_kardex_producto(codigo: str, request: Request, forzar: bool = False):
             "valor_inventario": 0.0,
         }
 
-    # 2. Leer ventas REALES (fecha real, Nº Venta AR014-SC..., socio real) desde el índice de recibos oficiales
-    ventas_reales = _kardex_leer_ventas_producto_db(base)
+    # 2. Leer ventas REALES (fecha real, Nº Venta AR014-SC..., socio real) desde SQLite local o Supabase (Vercel)
+    sb_ctx = _sb_ctx_desde_request(request)
+    ventas_reales = _kardex_leer_ventas_producto_db(base, sb_ctx=sb_ctx)
     idx_estado = _obtener_estado_indexador()
+    if IS_VERCEL and ventas_reales:
+        idx_estado["indexados"] = len(ventas_reales)
+        idx_estado["total"] = len(ventas_reales)
+        idx_estado["pendientes"] = 0
+        idx_estado["porcentaje"] = 100.0
 
     # 3. Asignación FIFO ESTRICTA POR FECHA:
     #    Un pedido de compra de fecha P SOLO puede abastecer ventas con fecha V >= P.
