@@ -87,7 +87,8 @@ CREATE OR REPLACE FUNCTION public.rpc_dashboard_resumen(
 )
 RETURNS jsonb
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = public
 AS $$
 DECLARE
   v_prod text := upper(trim(coalesce(p_producto, '')));
@@ -103,6 +104,10 @@ DECLARE
   v_prod_nom text := '';
   v_soc_nom text := '';
 BEGIN
+  -- Verificación de seguridad 1 sola vez (evita evaluar RLS 31.000x por fila)
+  IF NOT public.es_usuario_equipo() THEN
+    RAISE EXCEPTION 'Acceso denegado';
+  END IF;
   -- 1. Top 35 productos (filtrado por socio si aplica)
   WITH base_soc AS (
     SELECT codigo_base, nombre_producto, cantidad, tipo, numero_transaccion
@@ -316,8 +321,8 @@ CREATE POLICY arca_facturas_admin_delete ON public.arca_facturas
 
 DROP POLICY IF EXISTS kardex_recibos_equipo_all ON public.kardex_recibos_nube;
 CREATE POLICY kardex_recibos_equipo_all ON public.kardex_recibos_nube
-  FOR ALL TO authenticated USING (public.es_usuario_equipo()) WITH CHECK (public.es_usuario_equipo());
+  FOR ALL TO authenticated USING ((SELECT public.es_usuario_equipo())) WITH CHECK ((SELECT public.es_usuario_equipo()));
 
 DROP POLICY IF EXISTS kardex_items_equipo_all ON public.kardex_venta_items_nube;
 CREATE POLICY kardex_items_equipo_all ON public.kardex_venta_items_nube
-  FOR ALL TO authenticated USING (public.es_usuario_equipo()) WITH CHECK (public.es_usuario_equipo());
+  FOR ALL TO authenticated USING ((SELECT public.es_usuario_equipo())) WITH CHECK ((SELECT public.es_usuario_equipo()));
