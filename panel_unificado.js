@@ -3213,6 +3213,66 @@ async function recargarVistaActualDesdeSupabase(forzar = false) {
   }
 }
 
+function abrirModalHistorialVersiones(v) {
+  let modal = el('modal-historial-versiones');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'modal-historial-versiones';
+    modal.className = 'modal-fondo';
+    modal.style.zIndex = '90';
+    modal.innerHTML = `
+      <div class="modal-caja" style="width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column;" role="dialog" aria-modal="true" aria-labelledby="mhv-titulo">
+        <div class="modal-cab" style="margin-bottom:10px;padding-bottom:10px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#d94e1f;">Registro de actualizaciones</div>
+            <h2 id="mhv-titulo" style="margin-top:2px;">Historial de versiones</h2>
+            <small id="mhv-sub" style="display:block;color:#64748b;"></small>
+          </div>
+          <button id="mhv-cerrar" type="button">✕ Cerrar</button>
+        </div>
+        <div id="mhv-lista" style="overflow-y:auto;display:grid;gap:10px;padding-right:4px;"></div>
+      </div>`;
+    document.body.append(modal);
+    modal.querySelector('#mhv-cerrar')?.addEventListener('click', () => { modal.hidden = true; });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+  }
+  const sub = modal.querySelector('#mhv-sub');
+  const cont = modal.querySelector('#mhv-lista');
+  if (sub) sub.textContent = `Versión actual: v${v.version} · Actualizada el ${fmtFechaArg(v.fecha)}`;
+  if (cont) {
+    cont.replaceChildren();
+    const vistas = new Set();
+    for (const item of v.historial || []) {
+      const verKey = String(item.version || '').trim();
+      if (verKey) vistas.add(verKey);
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid #eceef2;border-radius:12px;padding:12px 14px;background:#fff;';
+      const bullets = (item.cambios || []).map((c) => `<li style="margin:3px 0;">${escaparHtml(c)}</li>`).join('');
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <span class="st-pill st-pill-info" style="font-weight:750;">v${escaparHtml(verKey)}</span>
+          <small style="color:#64748b;">${escaparHtml(fmtFechaArg(item.fecha || ''))}</small>
+        </div>
+        <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:#334155;">${bullets}</ul>`;
+      cont.append(card);
+    }
+    for (const lin of v.cambios || []) {
+      const m = String(lin || '').match(/^v([\d.]+)\s*[—-]\s*(.+)$/);
+      const verKey = m ? m[1] : '';
+      if (verKey && vistas.has(verKey)) continue;
+      if (verKey) vistas.add(verKey);
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid #eceef2;border-radius:12px;padding:10px 14px;background:#fafafa;';
+      card.innerHTML = m
+        ? `<strong style="color:#c24515;font-size:12.5px;">v${escaparHtml(m[1])}</strong> <span style="font-size:12.5px;color:#334155;">— ${escaparHtml(m[2])}</span>`
+        : `<span style="font-size:12.5px;color:#334155;">${escaparHtml(lin)}</span>`;
+      cont.append(card);
+    }
+  }
+  modal.hidden = false;
+  window.__dxnTraerAlFrente?.(modal);
+}
+
 async function cargarBadgeVersion() {
   const badge = el('app-version-badge');
   if (!badge) return;
@@ -3222,11 +3282,8 @@ async function cargarBadgeVersion() {
     const v = await r.json();
     if (v?.version) {
       badge.textContent = 'v' + v.version;
-      const lista = (v.cambios || []).join('\n');
-      badge.title = `Versión ${v.version} (${fmtFechaArg(v.fecha)})\n\n${lista}`;
-      badge.addEventListener('click', () => {
-        alert(`Sistema DXN v${v.version} (${fmtFechaArg(v.fecha)})\n\nHistorial de cambios:\n- ${(v.cambios || []).join('\n- ')}`);
-      });
+      badge.title = `Sistema DXN v${v.version} (${fmtFechaArg(v.fecha)}) — Clic para ver todo el historial de versiones`;
+      badge.addEventListener('click', () => abrirModalHistorialVersiones(v));
     }
   } catch {}
 }
