@@ -7389,7 +7389,9 @@ function actualizarTotalesNuevaCompra(listaCatalogo) {
       : 'Escribí las cantidades que querés pedir a DXN ARGENTINA SRL.';
   }
   if (el('mnc-btn-copiar')) el('mnc-btn-copiar').disabled = cantProds === 0;
+  if (el('mnc-btn-pdf')) el('mnc-btn-pdf').disabled = cantProds === 0;
   if (el('mnc-btn-guardar')) el('mnc-btn-guardar').disabled = cantProds === 0;
+  if (el('mnc-btn-enviar-mail')) el('mnc-btn-enviar-mail').disabled = cantProds === 0;
   return items;
 }
 
@@ -7510,6 +7512,19 @@ async function abrirModalNuevaCompra() {
   if (!catalogoProductos.length) await cargarCatalogosParaPedidos();
   if (!cacheStockDatos.length && usuarioActual) await cargarStockDesdeSupabase(false);
   renderizarTablaNuevaCompra();
+  const cfgM = await cargarConfigMailCache(false);
+  if (el('mnc-mail-para') && !el('mnc-mail-para').value && cfgM?.email_compras) el('mnc-mail-para').value = cfgM.email_compras;
+  if (el('mnc-mail-cc') && !el('mnc-mail-cc').value && cfgM?.email_cc) el('mnc-mail-cc').value = cfgM.email_cc;
+  if (el('mnc-mail-asunto') && !el('mnc-mail-asunto').value) {
+    el('mnc-mail-asunto').value = `Orden de Compra — Centro DXN 610034508 (${fmtFechaArg(hoyIsoLocal())})`;
+  }
+  const estM = el('mnc-mail-estado');
+  if (estM) {
+    estM.innerHTML = cfgM?.configurado
+      ? `<span class="st-pill st-pill-ok">Gmail conectado: ${escaparHtml(cfgM.smtp_user)}</span>`
+      : '<button type="button" class="link-inline" id="mnc-link-cfg-mail">Falta conectar tu Gmail (clic acá)</button>';
+    el('mnc-link-cfg-mail')?.addEventListener('click', abrirModalConfigMail);
+  }
 }
 
 async function copiarListaNuevaCompra() {
@@ -7671,6 +7686,447 @@ async function cargarOrdenesCompraGuardadas() {
     }
   } catch (err) {
     mostrarMsg('mnc-guard-msg', 'Error cargando órdenes guardadas: ' + (err?.message || err), 'error');
+  }
+}
+
+// =========================================================================
+// MÓDULO CORREO GMAIL + COMPRAS POR MAIL + DEVOLUCIONES + PDF AUTOMÁTICO
+// =========================================================================
+let mailConfigCache = null;
+let devItemsLista = [];
+
+async function cargarConfigMailCache(forzar = false) {
+  if (!forzar && mailConfigCache) return mailConfigCache;
+  try {
+    const r = await fetch('/api/mail/config', { cache: 'no-store' });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok && d.config) {
+      mailConfigCache = d.config;
+      return mailConfigCache;
+    }
+  } catch {}
+  return mailConfigCache || {};
+}
+
+async function leerAdjuntosInputBase64(inputEl) {
+  const files = Array.from(inputEl?.files || []);
+  const out = [];
+  for (const f of files) {
+    const b64 = await archivoABase64(f);
+    out.push({ nombre: f.name, mime: f.type || '', b64 });
+  }
+  return out;
+}
+
+async function previsualizarPdfMail(payload) {
+  const r = await fetch('/api/mail/preview-pdf', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(d.detail || 'No se pudo generar el PDF.');
+  }
+  const blob = await r.blob();
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank', 'noopener');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function previsualizarPdfNuevaCompra() {
+  const todos = obtenerCatalogoConStockCompra();
+  const items = todos
+    .map((p) => ({ ...p, cantidad: Number(mncCantidades.get(p.codigo) || 0) }))
+    .filter((i) => i.cantidad > 0);
+  if (!items.length) return;
+  try {
+    mostrarMsg('mnc-msg', 'Generando PDF automático de la Orden de Compra…', 'info');
+    await previsualizarPdfMail({
+      tipo: 'compra',
+      referencia: generarReferencia('orden_compra'),
+      medio_pago: el('mnc-pago')?.value || 'Transferencia',
+      observaciones: (el('mnc-obs')?.value || '').trim(),
+      adjuntos_nombres: Array.from(el('mnc-mail-files')?.files || []).map((f) => f.name),
+      items,
+    });
+    mostrarMsg('mnc-msg', '');
+  } catch (err) {
+    mostrarMsg('mnc-msg', err?.message || String(err), 'error');
+  }
+}
+
+async function enviarCompraPorMail() {
+  const todos = obtenerCatalogoConStockCompra();
+  const items = todos
+    .map((p) => ({ ...p, cantidad: Number(mncCantidades.get(p.codigo) || 0) }))
+    .filter((i) => i.cantidad > 0);
+  if (!items.length) {
+    mostrarMsg('mnc-msg', 'Elegí al menos un producto con cantidad mayor a 0.', 'error');
+    return;
+  }
+  const para = (el('mnc-mail-para')?.value || '').trim();
+  const cc = (el('mnc-mail-cc')?.value || '').trim();
+  const asunto = (el('mnc-mail-asunto')?.value || '').trim();
+  if (!para || !para.includes('@')) {
+    mostrarMsg('mnc-msg', 'Completá el correo destino de compras DXN en el campo "Para".', 'error');
+    return;
+  }
+  const tot = items.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0);
+  const unid = items.reduce((a, i) => a + i.cantidad, 0);
+  const ok = confirm(
+    `¿Confirmás enviar esta Orden de Compra por Mail?\n\n` +
+    `Para: ${para}${cc ? `\nCC: ${cc}` : ''}\n` +
+    `Productos: ${items.length} (${fmtCant(unid)} u.) · Ref.: ${fmtArs(tot)}\n` +
+    `PDF automático: ${el('mnc-chk-pdf')?.checked ? 'Sí, adjunto' : 'No'}`
+  );
+  if (!ok) return;
+
+  const btn = el('mnc-btn-enviar-mail');
+  if (btn) btn.disabled = true;
+  mostrarMsg('mnc-msg', 'Generando PDF y enviando correo desde tu Gmail…', 'info');
+  try {
+    const refLocal = generarReferencia('orden_compra');
+    const adjuntos = await leerAdjuntosInputBase64(el('mnc-mail-files'));
+    const r = await fetch('/api/mail/enviar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tipo: 'compra',
+        referencia: refLocal,
+        para,
+        cc,
+        asunto,
+        medio_pago: el('mnc-pago')?.value || 'Transferencia',
+        observaciones: (el('mnc-obs')?.value || '').trim(),
+        adjuntar_pdf: Boolean(el('mnc-chk-pdf')?.checked),
+        enviado_por_nombre: usuarioActual?.nombre || usuarioActual?.email || '',
+        items,
+        adjuntos,
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.detail || 'No se pudo enviar el correo.');
+
+    // Guardar también en cola_operaciones (Órdenes guardadas) como constancia
+    if (usuarioActual) {
+      try {
+        const sb = await obtenerSupabase();
+        const tPv = items.reduce((a, i) => a + i.cantidad * i.pv_unitario, 0);
+        const tSv = items.reduce((a, i) => a + i.cantidad * i.sv_unitario, 0);
+        const { data: opRow } = await sb
+          .from('cola_operaciones')
+          .insert({
+            referencia_local: refLocal,
+            tipo: 'orden_compra',
+            estado: 'pendiente',
+            creado_por: usuarioActual.user.id,
+            creado_por_nombre: usuarioActual.nombre || usuarioActual.email,
+            socio_codigo: null,
+            socio_nombre: `DXN ARGENTINA SRL (Mail -> ${para})`,
+            medio_pago: el('mnc-pago')?.value || 'Transferencia',
+            observaciones: `[MAIL ENVIADO ${fmtFechaArg(hoyIsoLocal())}] ${(el('mnc-obs')?.value || '').trim()}`.trim(),
+            total_pv: Math.round(tPv * 100) / 100,
+            total_sv: Math.round(tSv * 100) / 100,
+            total_importe: Math.round(tot * 100) / 100,
+          })
+          .select('id')
+          .single();
+        if (opRow?.id) {
+          await sb.from('cola_operaciones_items').insert(
+            items.map((i) => ({
+              operacion_id: opRow.id,
+              producto_codigo: i.codigo,
+              producto_nombre: i.nombre,
+              cantidad: i.cantidad,
+              pv_unitario: i.pv_unitario,
+              sv_unitario: i.sv_unitario,
+              precio_unitario: i.precio_unitario,
+            }))
+          );
+        }
+      } catch {}
+    }
+
+    mncCantidades.clear();
+    if (el('mnc-obs')) el('mnc-obs').value = '';
+    if (el('mnc-mail-files')) el('mnc-mail-files').value = '';
+    renderizarTablaNuevaCompra();
+    mostrarMsg(
+      'mnc-msg',
+      `¡Compra ${d.referencia} enviada por Gmail a ${d.para}! Adjuntos: ${(d.adjuntos || []).join(', ') || 'ninguno'}. Quedó copia en tu carpeta Enviados de Gmail.`,
+      'ok'
+    );
+  } catch (err) {
+    mostrarMsg('mnc-msg', err?.message || String(err), 'error');
+  } finally {
+    actualizarTotalesNuevaCompra(todos);
+  }
+}
+
+// --- Modal Configurar Gmail ---
+async function abrirModalConfigMail() {
+  const modal = el('modal-mail-config');
+  if (!modal) return;
+  mostrarMsg('mmc-msg', '');
+  const cfg = await cargarConfigMailCache(true);
+  if (el('mmc-prov')) el('mmc-prov').value = cfg.proveedor || 'gmail';
+  if (el('mmc-user')) el('mmc-user').value = cfg.smtp_user || '';
+  if (el('mmc-pass')) el('mmc-pass').value = '';
+  if (el('mmc-remitente')) el('mmc-remitente').value = cfg.remitente_nombre || 'Centro de Servicio DXN 610034508';
+  if (el('mmc-host')) el('mmc-host').value = cfg.smtp_host || 'smtp.gmail.com';
+  if (el('mmc-port')) el('mmc-port').value = String(cfg.smtp_port || 587);
+  if (el('mmc-dest-compras')) el('mmc-dest-compras').value = cfg.email_compras || '';
+  if (el('mmc-dest-dev')) el('mmc-dest-dev').value = cfg.email_devoluciones || '';
+  if (el('mmc-cc')) el('mmc-cc').value = cfg.email_cc || '';
+  if (el('mmc-firma')) el('mmc-firma').value = cfg.firma_texto || 'Daniel Roberto Ruiz\nCentro de Servicio DXN 610034508\nSalta 707 - San Salvador de Jujuy';
+  const esCustom = (cfg.proveedor || 'gmail') === 'custom';
+  if (el('mmc-wrap-host')) el('mmc-wrap-host').hidden = !esCustom;
+  if (el('mmc-wrap-port')) el('mmc-wrap-port').hidden = !esCustom;
+  if (el('mmc-clave-est')) {
+    el('mmc-clave-est').textContent = cfg.tiene_clave
+      ? '✅ Contraseña de aplicación ya guardada y cifrada.'
+      : 'Pendiente: pegá aquí los 16 caracteres de Google App Passwords.';
+  }
+  modal.hidden = false;
+  window.__dxnTraerAlFrente?.(modal);
+}
+
+async function guardarConfigMailSubmit(ev) {
+  ev.preventDefault();
+  const btn = el('mmc-btn-guardar');
+  if (btn) btn.disabled = true;
+  mostrarMsg('mmc-msg', 'Guardando configuración de correo…', 'info');
+  try {
+    const r = await fetch('/api/mail/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        proveedor: el('mmc-prov')?.value || 'gmail',
+        smtp_user: (el('mmc-user')?.value || '').trim(),
+        smtp_pass: (el('mmc-pass')?.value || '').trim(),
+        remitente_nombre: (el('mmc-remitente')?.value || '').trim(),
+        smtp_host: (el('mmc-host')?.value || '').trim(),
+        smtp_port: Number(el('mmc-port')?.value || 587),
+        email_compras: (el('mmc-dest-compras')?.value || '').trim(),
+        email_devoluciones: (el('mmc-dest-dev')?.value || '').trim(),
+        email_cc: (el('mmc-cc')?.value || '').trim(),
+        firma_texto: el('mmc-firma')?.value || '',
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.detail || 'Error guardando configuración.');
+    mailConfigCache = d.config;
+    if (el('mmc-pass')) el('mmc-pass').value = '';
+    if (el('mmc-clave-est')) {
+      el('mmc-clave-est').textContent = d.config?.tiene_clave
+        ? '✅ Contraseña de aplicación guardada y cifrada.'
+        : 'Falta ingresar la Contraseña de aplicación.';
+    }
+    mostrarMsg('mmc-msg', 'Configuración guardada. Tocá "Enviar mail de prueba" para confirmar que Gmail envía perfecto.', 'ok');
+  } catch (err) {
+    mostrarMsg('mmc-msg', err?.message || String(err), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function probarMailConfig() {
+  const btn = el('mmc-btn-probar');
+  if (btn) btn.disabled = true;
+  mostrarMsg('mmc-msg', 'Conectando a Gmail SMTP y enviando mail de prueba…', 'info');
+  try {
+    const r = await fetch('/api/mail/probar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ destino: (el('mmc-user')?.value || '').trim() }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.detail || 'Error enviando correo de prueba.');
+    mostrarMsg('mmc-msg', d.mensaje || '¡Mail de prueba enviado con éxito!', 'ok');
+  } catch (err) {
+    mostrarMsg('mmc-msg', err?.message || String(err), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// --- Modal Devoluciones + Historial de Mails ---
+function seleccionarTabDevolucion(tab) {
+  const esNueva = tab !== 'hist';
+  if (el('mdev-sec-nueva')) el('mdev-sec-nueva').hidden = !esNueva;
+  if (el('mdev-sec-hist')) el('mdev-sec-hist').hidden = esNueva;
+  if (el('mdev-tab-nueva')) el('mdev-tab-nueva').classList.toggle('btn-primario', esNueva);
+  if (el('mdev-tab-hist')) el('mdev-tab-hist').classList.toggle('btn-primario', !esNueva);
+  if (!esNueva) cargarHistorialMailsEnviados();
+}
+
+function renderizarItemsDevolucion() {
+  const tbody = el('mdev-items-body');
+  if (!tbody) return;
+  tbody.replaceChildren();
+  if (!devItemsLista.length) {
+    const tr = tbody.insertRow();
+    const td = tr.insertCell(); td.colSpan = 6; td.style.color = '#64748b';
+    td.textContent = 'Agregá arriba los productos a devolver o reclamar.';
+  } else {
+    devItemsLista.forEach((it, idx) => {
+      const tr = tbody.insertRow();
+      tr.insertCell().innerHTML = `<strong>${escaparHtml(it.codigo)}</strong>`;
+      tr.insertCell().textContent = it.nombre;
+      const tdC = tr.insertCell(); tdC.className = 'num'; tdC.style.fontWeight = '700'; tdC.textContent = fmtCant(it.cantidad);
+      tr.insertCell().textContent = it.lote || '—';
+      tr.insertCell().textContent = it.detalle || '—';
+      const tdX = tr.insertCell();
+      const bx = document.createElement('button');
+      bx.type = 'button';
+      bx.className = 'dash-mini-btn';
+      bx.textContent = '✕';
+      bx.addEventListener('click', () => { devItemsLista.splice(idx, 1); renderizarItemsDevolucion(); });
+      tdX.append(bx);
+    });
+  }
+  const unid = devItemsLista.reduce((a, i) => a + Number(i.cantidad || 0), 0);
+  if (el('mdev-resumen')) el('mdev-resumen').textContent = `${devItemsLista.length} producto(s) · ${fmtCant(unid)} unidades`;
+  if (el('mdev-btn-pdf')) el('mdev-btn-pdf').disabled = devItemsLista.length === 0;
+  if (el('mdev-btn-enviar')) el('mdev-btn-enviar').disabled = devItemsLista.length === 0;
+}
+
+async function abrirModalDevolucion() {
+  const modal = el('modal-devolucion');
+  if (!modal) return;
+  mostrarMsg('mdev-msg', '');
+  seleccionarTabDevolucion('nueva');
+  if (!catalogoProductos.length) await cargarCatalogosParaPedidos();
+  const selP = el('mdev-sel-prod');
+  if (selP && catalogoProductos.length) {
+    selP.replaceChildren(new Option('— Elegí producto DXN —', ''));
+    for (const p of catalogoProductos) {
+      selP.append(new Option(`${p.codigo} — ${p.nombre}`, p.codigo));
+    }
+  }
+  const cfgM = await cargarConfigMailCache(false);
+  if (el('mdev-mail-para') && !el('mdev-mail-para').value) {
+    el('mdev-mail-para').value = cfgM?.email_devoluciones || cfgM?.email_compras || '';
+  }
+  if (el('mdev-mail-cc') && !el('mdev-mail-cc').value && cfgM?.email_cc) el('mdev-mail-cc').value = cfgM.email_cc;
+  if (el('mdev-mail-asunto') && !el('mdev-mail-asunto').value) {
+    el('mdev-mail-asunto').value = `Solicitud de Devolución — Centro DXN 610034508 (${fmtFechaArg(hoyIsoLocal())})`;
+  }
+  renderizarItemsDevolucion();
+  modal.hidden = false;
+  window.__dxnTraerAlFrente?.(modal);
+}
+
+async function previsualizarPdfDevolucion() {
+  if (!devItemsLista.length) return;
+  try {
+    mostrarMsg('mdev-msg', 'Generando PDF automático de Solicitud de Devolución…', 'info');
+    await previsualizarPdfMail({
+      tipo: 'devolucion',
+      referencia: `DEV-${hoyIsoLocal().replace(/-/g, '')}`,
+      orden_relacionada: (el('mdev-orden')?.value || '').trim(),
+      motivo: el('mdev-motivo')?.value || '',
+      observaciones: (el('mdev-obs')?.value || '').trim(),
+      adjuntos_nombres: Array.from(el('mdev-files')?.files || []).map((f) => f.name),
+      items: devItemsLista,
+    });
+    mostrarMsg('mdev-msg', '');
+  } catch (err) {
+    mostrarMsg('mdev-msg', err?.message || String(err), 'error');
+  }
+}
+
+async function enviarDevolucionPorMail() {
+  if (!devItemsLista.length) {
+    mostrarMsg('mdev-msg', 'Agregá al menos un producto a devolver.', 'error');
+    return;
+  }
+  const para = (el('mdev-mail-para')?.value || '').trim();
+  const cc = (el('mdev-mail-cc')?.value || '').trim();
+  const asunto = (el('mdev-mail-asunto')?.value || '').trim();
+  if (!para || !para.includes('@')) {
+    mostrarMsg('mdev-msg', 'Completá el correo destino de devoluciones DXN en "Para".', 'error');
+    return;
+  }
+  const ok = confirm(`¿Confirmás enviar esta Solicitud de Devolución por Mail a ${para}?`);
+  if (!ok) return;
+
+  const btn = el('mdev-btn-enviar');
+  if (btn) btn.disabled = true;
+  mostrarMsg('mdev-msg', 'Generando PDF y enviando devolución desde tu Gmail…', 'info');
+  try {
+    const adjuntos = await leerAdjuntosInputBase64(el('mdev-files'));
+    const r = await fetch('/api/mail/enviar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tipo: 'devolucion',
+        para,
+        cc,
+        asunto,
+        orden_relacionada: (el('mdev-orden')?.value || '').trim(),
+        motivo: el('mdev-motivo')?.value || '',
+        observaciones: (el('mdev-obs')?.value || '').trim(),
+        adjuntar_pdf: Boolean(el('mdev-chk-pdf')?.checked),
+        enviado_por_nombre: usuarioActual?.nombre || usuarioActual?.email || '',
+        items: devItemsLista,
+        adjuntos,
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.detail || 'No se pudo enviar la devolución.');
+
+    devItemsLista = [];
+    if (el('mdev-orden')) el('mdev-orden').value = '';
+    if (el('mdev-obs')) el('mdev-obs').value = '';
+    if (el('mdev-files')) el('mdev-files').value = '';
+    renderizarItemsDevolucion();
+    mostrarMsg(
+      'mdev-msg',
+      `¡Devolución ${d.referencia} enviada por Gmail a ${d.para}! Adjuntos: ${(d.adjuntos || []).join(', ') || 'ninguno'}.`,
+      'ok'
+    );
+  } catch (err) {
+    mostrarMsg('mdev-msg', err?.message || String(err), 'error');
+  } finally {
+    if (btn) btn.disabled = devItemsLista.length === 0;
+  }
+}
+
+async function cargarHistorialMailsEnviados() {
+  const tbody = el('mdev-hist-body');
+  if (!tbody) return;
+  tbody.replaceChildren();
+  try {
+    const r = await fetch('/api/mail/historial', { cache: 'no-store' });
+    const d = await r.json().catch(() => ({}));
+    const lista = d.envios || [];
+    if (!lista.length) {
+      const tr = tbody.insertRow();
+      const td = tr.insertCell(); td.colSpan = 7; td.style.color = '#64748b';
+      td.textContent = 'Todavía no se enviaron correos de Compras ni Devoluciones.';
+      return;
+    }
+    for (const m of lista) {
+      const tr = tbody.insertRow();
+      tr.insertCell().textContent = fmtFecha(m.creado_en);
+      tr.insertCell().innerHTML = m.tipo === 'devolucion'
+        ? '<span class="st-pill st-pill-cero">Devolución</span>'
+        : '<span class="st-pill st-pill-info">Compra</span>';
+      tr.insertCell().innerHTML = `<strong>${escaparHtml(m.referencia || '—')}</strong>`;
+      tr.insertCell().textContent = m.para || '—';
+      tr.insertCell().innerHTML = `<strong>${escaparHtml(m.asunto || '')}</strong>${m.motivo ? `<div style="font-size:11px;color:#64748b;">${escaparHtml(m.motivo)}</div>` : ''}`;
+      const adjs = Array.isArray(m.adjuntos_nombres) ? m.adjuntos_nombres : [];
+      tr.insertCell().textContent = adjs.length ? adjs.join(', ') : '—';
+      tr.insertCell().innerHTML = m.estado === 'enviado'
+        ? '<span class="st-pill st-pill-ok">Enviado</span>'
+        : `<span class="st-pill st-pill-cero" title="${escaparHtml(m.error_detalle || '')}">Error</span>`;
+    }
+  } catch (err) {
+    const tr = tbody.insertRow();
+    const td = tr.insertCell(); td.colSpan = 7; td.style.color = '#b91c1c';
+    td.textContent = 'Error cargando historial de correos: ' + (err?.message || err);
   }
 }
 
@@ -8084,8 +8540,71 @@ export function inicializarPanelUnificado() {
   }
   if (el('mnc-btn-limpiar')) el('mnc-btn-limpiar').addEventListener('click', () => { mncCantidades.clear(); mostrarMsg('mnc-msg', ''); renderizarTablaNuevaCompra(); });
   if (el('mnc-btn-copiar')) el('mnc-btn-copiar').addEventListener('click', copiarListaNuevaCompra);
+  if (el('mnc-btn-pdf')) el('mnc-btn-pdf').addEventListener('click', previsualizarPdfNuevaCompra);
   if (el('mnc-btn-guardar')) el('mnc-btn-guardar').addEventListener('click', guardarOrdenCompraDirecta);
+  if (el('mnc-btn-enviar-mail')) el('mnc-btn-enviar-mail').addEventListener('click', enviarCompraPorMail);
   if (el('mnc-btn-ref-guardadas')) el('mnc-btn-ref-guardadas').addEventListener('click', cargarOrdenesCompraGuardadas);
+
+  // Eventos Configurar Gmail y Devoluciones por Mail
+  if (el('btn-config-mail')) el('btn-config-mail').addEventListener('click', abrirModalConfigMail);
+  if (el('btn-nueva-devolucion')) el('btn-nueva-devolucion').addEventListener('click', abrirModalDevolucion);
+  const mmc = el('modal-mail-config');
+  if (el('mmc-cerrar') && mmc) el('mmc-cerrar').addEventListener('click', () => { mmc.hidden = true; });
+  if (mmc) mmc.addEventListener('click', (e) => { if (e.target === mmc) mmc.hidden = true; });
+  if (el('mmc-prov')) {
+    el('mmc-prov').addEventListener('change', () => {
+      const p = el('mmc-prov').value;
+      const esC = p === 'custom';
+      if (el('mmc-wrap-host')) el('mmc-wrap-host').hidden = !esC;
+      if (el('mmc-wrap-port')) el('mmc-wrap-port').hidden = !esC;
+      if (p === 'gmail') { if (el('mmc-host')) el('mmc-host').value = 'smtp.gmail.com'; if (el('mmc-port')) el('mmc-port').value = '587'; }
+      else if (p === 'outlook') { if (el('mmc-host')) el('mmc-host').value = 'smtp-mail.outlook.com'; if (el('mmc-port')) el('mmc-port').value = '587'; }
+    });
+  }
+  if (el('mmc-form')) el('mmc-form').addEventListener('submit', guardarConfigMailSubmit);
+  if (el('mmc-btn-probar')) el('mmc-btn-probar').addEventListener('click', probarMailConfig);
+
+  const mdev = el('modal-devolucion');
+  if (el('mdev-cerrar') && mdev) el('mdev-cerrar').addEventListener('click', () => { mdev.hidden = true; });
+  if (mdev) mdev.addEventListener('click', (e) => { if (e.target === mdev) mdev.hidden = true; });
+  if (el('mdev-tab-nueva')) el('mdev-tab-nueva').addEventListener('click', () => seleccionarTabDevolucion('nueva'));
+  if (el('mdev-tab-hist')) el('mdev-tab-hist').addEventListener('click', () => seleccionarTabDevolucion('hist'));
+  if (el('mdev-btn-ref-hist')) el('mdev-btn-ref-hist').addEventListener('click', cargarHistorialMailsEnviados);
+  if (el('mdev-btn-add')) {
+    el('mdev-btn-add').addEventListener('click', () => {
+      const cod = el('mdev-sel-prod')?.value || '';
+      const cant = Number(el('mdev-cant')?.value || 0);
+      if (!cod || cant <= 0) {
+        mostrarMsg('mdev-msg', 'Elegí un producto y cantidad mayor a 0.', 'error');
+        return;
+      }
+      const p = catalogoProductos.find((x) => x.codigo === cod);
+      devItemsLista.push({
+        codigo: cod,
+        nombre: p?.nombre || cod,
+        cantidad: cant,
+        lote: (el('mdev-lote')?.value || '').trim(),
+        detalle: (el('mdev-detalle')?.value || '').trim(),
+      });
+      if (el('mdev-cant')) el('mdev-cant').value = '1';
+      if (el('mdev-lote')) el('mdev-lote').value = '';
+      if (el('mdev-detalle')) el('mdev-detalle').value = '';
+      mostrarMsg('mdev-msg', '');
+      renderizarItemsDevolucion();
+    });
+  }
+  if (el('mdev-btn-limpiar')) {
+    el('mdev-btn-limpiar').addEventListener('click', () => {
+      devItemsLista = [];
+      if (el('mdev-orden')) el('mdev-orden').value = '';
+      if (el('mdev-obs')) el('mdev-obs').value = '';
+      if (el('mdev-files')) el('mdev-files').value = '';
+      mostrarMsg('mdev-msg', '');
+      renderizarItemsDevolucion();
+    });
+  }
+  if (el('mdev-btn-pdf')) el('mdev-btn-pdf').addEventListener('click', previsualizarPdfDevolucion);
+  if (el('mdev-btn-enviar')) el('mdev-btn-enviar').addEventListener('click', enviarDevolucionPorMail);
 
   document.addEventListener('dxn-sesion-conectada', () => {
     if (usuarioActual?.esAdmin) {

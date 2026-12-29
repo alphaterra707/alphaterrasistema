@@ -1070,7 +1070,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.33.1</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.34.0</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -1299,8 +1299,10 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       <div class="controles">
         <button id="btn-leer-supabase" class="btn-primario" type="button">Actualizar desde Supabase</button>
         <button id="btn-conteo-fisico" type="button" title="Cargar conteo físico real de productos en el local">Cargar conteo físico</button>
-        <button id="btn-nueva-compra" class="btn-primario" type="button" hidden title="Cargar una nueva Orden de compra del centro">+ Nueva compra</button>
+        <button id="btn-nueva-compra" class="btn-primario" type="button" hidden title="Armar y enviar por mail una nueva Orden de compra a DXN">+ Nueva compra</button>
+        <button id="btn-nueva-devolucion" type="button" hidden title="Armar y enviar por mail una Solicitud de devolución / reclamo a DXN">+ Devolución</button>
         <button id="btn-pendientes-recibir" type="button" title="Ver compras que llegan por partes y están pendientes de recibir">Pendientes de recibir</button>
+        <button id="btn-config-mail" type="button" hidden title="Conectar tu cuenta Gmail para enviar compras y devoluciones por mail">Configurar Gmail</button>
         <button id="btn-nueva-venta" class="btn-primario" type="button" hidden title="Crear una nueva venta individual (Cash Bill) o Paquete IOC">+ Nueva venta</button>
         <button id="btn-ver-cola-ventas" type="button" hidden title="Ver y gestionar pedidos de venta en cola">Pedidos en cola</button>
         <button id="btn-nuevo-ioc" class="btn-primario" type="button" hidden style="background:#7e22ce;border-color:#7e22ce;" title="Cargar un nuevo Paquete IOC para un socio">+ Nuevo Paquete IOC</button>
@@ -2043,7 +2045,32 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
               <option value="Otro">Otro</option>
             </select>
           </label>
-          <input id="mnc-obs" type="text" placeholder="Nota opcional (ej: Reposición semanal, urgente café…)" style="flex:1 1 240px;">
+          <input id="mnc-obs" type="text" placeholder="Nota opcional (ej: Reposición semanal, adjunto transferencia…)" style="flex:1 1 240px;">
+        </div>
+
+        <div style="margin-top:10px;padding:11px 13px;border:1px solid #f0dfd6;border-radius:12px;background:#fffaf7;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:12.5px;color:#c24515;">Envío directo por Mail (Gmail) a DXN</strong>
+            <span id="mnc-mail-estado" style="font-size:11.5px;color:#64748b;">Verificando Gmail…</span>
+          </div>
+          <div class="cot-form-grid">
+            <label>Para (mail de compras DXN) *
+              <input id="mnc-mail-para" type="email" placeholder="Ej: pedidos@dxnargentina.com">
+            </label>
+            <label>CC (opcional)
+              <input id="mnc-mail-cc" type="text" placeholder="Copia opcional">
+            </label>
+            <label style="grid-column: span 2;">Asunto del correo
+              <input id="mnc-mail-asunto" type="text" placeholder="Orden de Compra — Centro DXN 610034508">
+            </label>
+            <label style="grid-column: span 2;">Adjuntar comprobante de transferencia / archivos (PDF o imagen, opcional)
+              <input id="mnc-mail-files" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.doc,.docx">
+            </label>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:7px;margin-top:7px;font-size:12px;color:#334155;cursor:pointer;">
+            <input id="mnc-chk-pdf" type="checkbox" checked style="width:auto;padding:0;">
+            <span>Generar y adjuntar automáticamente el PDF oficial de la Orden de Compra</span>
+          </label>
         </div>
 
         <div class="arca-sel-bar" style="margin-top:10px;">
@@ -2054,7 +2081,9 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="mnc-btn-limpiar" type="button">Limpiar</button>
             <button id="mnc-btn-copiar" type="button" disabled>Copiar lista</button>
-            <button id="mnc-btn-guardar" class="btn-primario" type="button" disabled>Guardar orden de compra</button>
+            <button id="mnc-btn-pdf" type="button" disabled title="Ver el PDF automático antes de enviar el mail">Ver PDF</button>
+            <button id="mnc-btn-guardar" type="button" disabled>Guardar borrador</button>
+            <button id="mnc-btn-enviar-mail" class="btn-primario" type="button" disabled>Enviar compra por Mail</button>
           </div>
         </div>
         <div id="mnc-msg" class="msg-box" hidden></div>
@@ -2086,6 +2115,185 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         </div>
         <div id="mnc-guard-msg" class="msg-box" hidden></div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL DEVOLUCIÓN / RECLAMO POR MAIL A DXN + HISTORIAL DE MAILS ENVIADOS -->
+  <div id="modal-devolucion" class="modal-fondo" style="z-index:77;" hidden>
+    <div class="modal-caja" style="width:min(1040px,100%);" role="dialog" aria-modal="true" aria-labelledby="mdev-titulo">
+      <div class="modal-cab">
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#b91c1c;">Reclamos y devoluciones por correo</div>
+          <h2 id="mdev-titulo" style="margin-top:2px;">Devoluciones a DXN</h2>
+          <small style="display:block;color:#64748b;">Armá la solicitud con los productos, fotos/remitos y PDF automático para enviar directo desde tu Gmail.</small>
+        </div>
+        <button id="mdev-cerrar" type="button">✕ Cerrar</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eceef2;">
+        <button id="mdev-tab-nueva" class="btn-primario" type="button">Nueva devolución</button>
+        <button id="mdev-tab-hist" type="button">Historial de mails enviados</button>
+      </div>
+
+      <!-- SECCIÓN 1: NUEVA DEVOLUCIÓN -->
+      <div id="mdev-sec-nueva">
+        <div class="cot-form-grid">
+          <label>Nº Orden de Compra / Factura / Remito
+            <input id="mdev-orden" type="text" placeholder="Ej: AR001-MI261214000950">
+          </label>
+          <label>Motivo de la devolución *
+            <select id="mdev-motivo">
+              <option value="Producto dañado en transporte">Producto dañado en transporte</option>
+              <option value="Faltante en caja recibida">Faltante en caja recibida</option>
+              <option value="Producto vencido o próximo a vencer">Producto vencido o próximo a vencer</option>
+              <option value="Error en producto enviado por DXN">Error en producto enviado por DXN</option>
+              <option value="Cambio / devolución de mercadería">Cambio / devolución de mercadería</option>
+              <option value="Otro motivo">Otro motivo</option>
+            </select>
+          </label>
+          <label>Para (mail de devoluciones DXN) *
+            <input id="mdev-mail-para" type="email" placeholder="Ej: devoluciones@dxnargentina.com">
+          </label>
+          <label>CC (opcional)
+            <input id="mdev-mail-cc" type="text" placeholder="Copia opcional">
+          </label>
+          <label style="grid-column: span 2;">Asunto del correo
+            <input id="mdev-mail-asunto" type="text" placeholder="Solicitud de Devolución — Centro DXN 610034508">
+          </label>
+        </div>
+
+        <hr style="border:0;border-top:1px solid #eceef2;margin:12px 0;">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Productos a devolver / reclamar</div>
+        <div class="controles" style="gap:8px;">
+          <select id="mdev-sel-prod" style="flex:2 1 220px;"></select>
+          <input id="mdev-cant" type="number" min="1" step="1" value="1" style="width:72px;" title="Cantidad">
+          <input id="mdev-lote" type="text" placeholder="Lote / Vto. (opcional)" style="width:140px;">
+          <input id="mdev-detalle" type="text" placeholder="Detalle (ej: caja rota, faltante…)" style="flex:1 1 170px;">
+          <button id="mdev-btn-add" type="button">+ Agregar</button>
+        </div>
+
+        <div style="overflow-x:auto;margin-top:10px;border:1px solid #e5e7eb;border-radius:11px;background:#fff;max-height:200px;">
+          <table class="factura-tabla" aria-label="Productos en devolución">
+            <thead>
+              <tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th>Lote / Vto.</th><th>Detalle</th><th></th></tr>
+            </thead>
+            <tbody id="mdev-items-body">
+              <tr><td colspan="6" style="color:#64748b;">Agregá arriba los productos a devolver o reclamar.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cot-form-grid" style="margin-top:10px;">
+          <label style="grid-column: span 2;">Observaciones / Explicación detallada
+            <input id="mdev-obs" type="text" placeholder="Ej: Al abrir la caja del remito N°… encontramos 2 unidades rotas (se adjuntan fotos).">
+          </label>
+          <label style="grid-column: span 2;">Adjuntar fotos de los productos / remito / comprobante (múltiples archivos)
+            <input id="mdev-files" type="file" multiple accept="image/*,.pdf,.xlsx,.xls,.doc,.docx">
+          </label>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:#334155;cursor:pointer;">
+          <input id="mdev-chk-pdf" type="checkbox" checked style="width:auto;padding:0;">
+          <span>Generar y adjuntar automáticamente el PDF de Solicitud de Devolución</span>
+        </label>
+
+        <div class="arca-sel-bar" style="margin-top:12px;">
+          <div id="mdev-resumen" style="font-size:13px;font-weight:700;">0 productos · 0 unidades</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="mdev-btn-limpiar" type="button">Limpiar</button>
+            <button id="mdev-btn-pdf" type="button" disabled>Ver PDF</button>
+            <button id="mdev-btn-enviar" class="btn-primario" type="button" disabled>Enviar devolución por Mail</button>
+          </div>
+        </div>
+        <div id="mdev-msg" class="msg-box" hidden></div>
+      </div>
+
+      <!-- SECCIÓN 2: HISTORIAL DE MAILS ENVIADOS (COMPRAS + DEVOLUCIONES) -->
+      <div id="mdev-sec-hist" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <small style="color:#64748b;">Registro de todas las Compras y Devoluciones enviadas por correo desde el sistema.</small>
+          <button id="mdev-btn-ref-hist" type="button" style="font-size:12px;padding:5px 10px;">↻ Actualizar</button>
+        </div>
+        <div style="overflow-x:auto;max-height:52vh;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
+          <table class="factura-tabla" aria-label="Historial de correos enviados">
+            <thead>
+              <tr><th>Fecha</th><th>Tipo</th><th>Ref.</th><th>Para</th><th>Asunto / Detalle</th><th>Adjuntos</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="mdev-hist-body">
+              <tr><td colspan="7" style="color:#64748b;">Cargando historial de correos…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACIÓN DE GMAIL / SMTP (AUTOGESTIONABLE) -->
+  <div id="modal-mail-config" class="modal-fondo" style="z-index:80;" hidden>
+    <div class="modal-caja" style="width:min(820px,100%);" role="dialog" aria-modal="true" aria-labelledby="mmc-titulo">
+      <div class="modal-cab">
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#d94e1f;">Conexión de correo propio</div>
+          <h2 id="mmc-titulo" style="margin-top:2px;">Configurar Gmail para Compras y Devoluciones</h2>
+          <small style="display:block;color:#64748b;">Todos los mails salen desde tu Gmail (quedan en tu carpeta Enviados) y las respuestas de DXN te llegan directo a tu bandeja.</small>
+        </div>
+        <button id="mmc-cerrar" type="button">✕ Cerrar</button>
+      </div>
+
+      <div style="background:#fff7f2;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.55;margin-bottom:14px;color:#7c2d12;">
+        <strong>¿Cómo obtener tu Contraseña de aplicación de Gmail en 30 segundos?</strong>
+        <ol style="margin:6px 0 0;padding-left:18px;">
+          <li>Asegurate de tener activada la <strong>Verificación en 2 pasos</strong> en tu cuenta de Google.</li>
+          <li>Abrí <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="color:#c24515;font-weight:700;">myaccount.google.com/apppasswords</a>.</li>
+          <li>Escribí el nombre <code>Sistema DXN</code> y tocá <strong>Crear</strong> → Google te muestra un código de 16 letras (ej. <code>abcd efgh ijkl mnop</code>).</li>
+          <li>Pegá ese código abajo en <strong>Contraseña de aplicación</strong> (se guarda cifrada, nunca en texto plano).</li>
+        </ol>
+      </div>
+
+      <form id="mmc-form" style="display:grid;gap:10px;">
+        <div class="cot-form-grid">
+          <label>Proveedor de correo
+            <select id="mmc-prov">
+              <option value="gmail">Gmail (@gmail.com / Google Workspace)</option>
+              <option value="outlook">Outlook / Hotmail</option>
+              <option value="custom">Otro servidor SMTP</option>
+            </select>
+          </label>
+          <label>Tu dirección de Gmail *
+            <input id="mmc-user" type="email" required placeholder="Ej: tucorreo@gmail.com">
+          </label>
+          <label>Contraseña de aplicación (16 letras)
+            <input id="mmc-pass" type="password" autocomplete="new-password" placeholder="Dejá vacío para conservar la guardada">
+            <small id="mmc-clave-est" style="font-size:11px;color:#64748b;"></small>
+          </label>
+          <label>Nombre remitente (cómo te ve DXN)
+            <input id="mmc-remitente" type="text" placeholder="Centro de Servicio DXN 610034508">
+          </label>
+          <label id="mmc-wrap-host" hidden>Servidor SMTP
+            <input id="mmc-host" type="text" placeholder="smtp.gmail.com">
+          </label>
+          <label id="mmc-wrap-port" hidden>Puerto SMTP
+            <input id="mmc-port" type="number" value="587">
+          </label>
+          <label>Email destino para Compras a DXN
+            <input id="mmc-dest-compras" type="email" placeholder="Correo donde enviás pedidos a DXN">
+          </label>
+          <label>Email destino para Devoluciones DXN
+            <input id="mmc-dest-dev" type="email" placeholder="Correo de devoluciones/reclamos DXN">
+          </label>
+          <label style="grid-column: span 2;">CC automático (opcional, ej. tu otro mail o administración)
+            <input id="mmc-cc" type="text" placeholder="Opcional: correo1@..., correo2@...">
+          </label>
+          <label style="grid-column: span 2;">Firma del correo y pie del PDF
+            <textarea id="mmc-firma" rows="3" style="width:100%;padding:8px 10px;border:1px solid #d5e0db;border-radius:10px;font:inherit;font-size:12.5px;"></textarea>
+          </label>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <button id="mmc-btn-probar" type="button">Enviar mail de prueba</button>
+          <button id="mmc-btn-guardar" type="submit" class="btn-primario">Guardar configuración</button>
+        </div>
+        <div id="mmc-msg" class="msg-box" hidden></div>
+      </form>
     </div>
   </div>
 
@@ -3557,12 +3765,16 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       const btnLeerSb = document.querySelector('#btn-leer-supabase');
       const btnCF = document.querySelector('#btn-conteo-fisico');
       const btnNC = document.querySelector('#btn-nueva-compra');
+      const btnND = document.querySelector('#btn-nueva-devolucion');
+      const btnCM = document.querySelector('#btn-config-mail');
       const btnPR = document.querySelector('#btn-pendientes-recibir');
       const btnNV = document.querySelector('#btn-nueva-venta');
       const btnColaV = document.querySelector('#btn-ver-cola-ventas');
       const btnNI = document.querySelector('#btn-nuevo-ioc');
       if (btnCF) btnCF.hidden = nombre !== 'Stock';
       if (btnNC) btnNC.hidden = nombre !== 'Compras';
+      if (btnND) btnND.hidden = nombre !== 'Compras';
+      if (btnCM) btnCM.hidden = nombre !== 'Compras';
       if (btnPR) btnPR.hidden = !(nombre === 'Stock' || nombre === 'Compras');
       if (btnNV) btnNV.hidden = nombre !== 'Ventas';
       if (btnColaV) btnColaV.hidden = nombre !== 'Ventas';

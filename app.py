@@ -5690,3 +5690,268 @@ def arca_factura_pdf(request: Request, fac_id: int, formato: str = "pdf"):
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-store"},
     )
+
+
+# ===========================================================================
+# CORREO GMAIL / SMTP: COMPRAS Y DEVOLUCIONES POR MAIL + PDF AUTOMÁTICO (fpdf2)
+# ===========================================================================
+import mail_client as _mail
+
+
+@app.get("/api/mail/config")
+def api_mail_config_get(request: Request):
+    sb_ctx = _sb_ctx_desde_request(request)
+    return JSONResponse({"ok": True, "config": _mail.config_mail_publica(sb_ctx)}, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/mail/config")
+async def api_mail_config_post(request: Request):
+    try:
+        body = await request.json()
+    except Exception as e:
+        raise HTTPException(400, "JSON inválido.") from e
+    try:
+        cfg = _mail.guardar_config_mail(body if isinstance(body, dict) else {}, sb_ctx=_sb_ctx_desde_request(request))
+        return JSONResponse({"ok": True, "config": cfg}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    except Exception as e:
+        raise HTTPException(500, f"No se pudo guardar la configuración de correo: {e}") from e
+
+
+@app.post("/api/mail/probar")
+async def api_mail_probar(request: Request):
+    sb_ctx = _sb_ctx_desde_request(request)
+    cfg = _mail.cargar_config_mail_interna(sb_ctx)
+    destino = str(cfg.get("smtp_user") or "").strip()
+    try:
+        body = await request.json()
+        if isinstance(body, dict) and body.get("destino"):
+            destino = str(body["destino"]).strip()
+    except Exception:
+        pass
+    if not destino or "@" not in destino:
+        raise HTTPException(400, "Guardá primero tu dirección de correo para enviar la prueba.")
+    ahora_dmy = date.today().strftime("%d/%m/%Y")
+    try:
+        _mail.enviar_correo_smtp(
+            cfg=cfg,
+            para=destino,
+            asunto=f"Prueba de conexión correo — Sistema DXN ({ahora_dmy})",
+            texto_plano=(
+                "¡Conexión exitosa!\n\n"
+                "Tu cuenta de correo ya está conectada al Sistema DXN para enviar Compras y Devoluciones con PDF automático y adjuntos.\n\n"
+                f"Remitente: {cfg.get('remitente_nombre') or 'Sistema DXN'}\n"
+                f"Servidor SMTP: {cfg.get('smtp_host')}:{cfg.get('smtp_port')}"
+            ),
+            html_cuerpo=(
+                "<div style='font-family:Segoe UI,Arial,sans-serif;padding:18px;border:1px solid #fed7aa;border-radius:12px;background:#fff7f2;max-width:520px;'>"
+                "<h2 style='margin:0 0 8px;color:#c24515;'>¡Correo conectado correctamente!</h2>"
+                "<p style='margin:0;color:#334155;font-size:13.5px;line-height:1.55;'>"
+                "Tu cuenta ya puede enviar <strong>Órdenes de Compra</strong> y <strong>Devoluciones</strong> con PDF automático y adjuntos directo desde el Sistema DXN.</p>"
+                "</div>"
+            ),
+        )
+        return JSONResponse({"ok": True, "destino": destino, "mensaje": f"Mail de prueba enviado a {destino}. Revisá tu bandeja de entrada y Enviados."}, headers={"Cache-Control": "no-store"})
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/mail/preview-pdf")
+async def api_mail_preview_pdf(request: Request):
+    try:
+        body = await request.json()
+    except Exception as e:
+        raise HTTPException(400, "JSON inválido.") from e
+    sb_ctx = _sb_ctx_desde_request(request)
+    cfg = _mail.cargar_config_mail_interna(sb_ctx)
+    tipo = "devolucion" if str(body.get("tipo") or "").lower() == "devolucion" else "compra"
+    ref = str(body.get("referencia") or (("DEV-" if tipo == "devolucion" else "OC-") + date.today().strftime("%Y%m%d"))).strip()
+    items = body.get("items") or []
+    if not items:
+        raise HTTPException(400, "Agregá al menos un producto para generar el PDF.")
+    pdf_bytes = _mail.generar_pdf_orden_o_devolucion(
+        tipo=tipo,
+        referencia=ref,
+        fecha_dmy=date.today().strftime("%d/%m/%Y"),
+        items=items,
+        remitente_nombre=str(cfg.get("remitente_nombre") or "Centro de Servicio DXN 610034508"),
+        firma_texto=str(cfg.get("firma_texto") or ""),
+        medio_pago=str(body.get("medio_pago") or ""),
+        orden_relacionada=str(body.get("orden_relacionada") or ""),
+        motivo=str(body.get("motivo") or ""),
+        observaciones=str(body.get("observaciones") or ""),
+        adjuntos_nombres=list(body.get("adjuntos_nombres") or []),
+    )
+    fname = f"{'Devolucion' if tipo == 'devolucion' else 'Orden_Compra'}_{re.sub(r'[^A-Za-z0-9._-]', '_', ref)}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{fname}"', "Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/mail/enviar")
+async def api_mail_enviar(request: Request):
+    try:
+        body = await request.json()
+    except Exception as e:
+        raise HTTPException(400, "JSON inválido.") from e
+    sb_ctx = _sb_ctx_desde_request(request)
+    cfg = _mail.cargar_config_mail_interna(sb_ctx)
+
+    tipo = "devolucion" if str(body.get("tipo") or "").lower() == "devolucion" else "compra"
+    para = str(body.get("para") or (cfg.get("email_devoluciones") if tipo == "devolucion" else cfg.get("email_compras")) or "").strip()
+    cc = str(body.get("cc") if body.get("cc") is not None else (cfg.get("email_cc") or "")).strip()
+    items = body.get("items") or []
+    if not items:
+        raise HTTPException(400, "Agregá al menos un producto antes de enviar el correo.")
+    if not para or "@" not in para:
+        raise HTTPException(400, "Ingresá el correo destino de DXN en 'Para' (o configuralo en Configurar Gmail).")
+
+    hoy_dmy = date.today().strftime("%d/%m/%Y")
+    ref = str(body.get("referencia") or f"{'DEV' if tipo == 'devolucion' else 'OC'}-{date.today().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}").strip()
+    asunto = str(body.get("asunto") or (
+        f"Solicitud de Devolución {ref} — Centro DXN 610034508 ({hoy_dmy})"
+        if tipo == "devolucion"
+        else f"Orden de Compra {ref} — Centro DXN 610034508 ({hoy_dmy})"
+    )).strip()
+    medio_pago = str(body.get("medio_pago") or "").strip()
+    orden_rel = str(body.get("orden_relacionada") or "").strip()
+    motivo = str(body.get("motivo") or "").strip()
+    obs = str(body.get("observaciones") or "").strip()
+    cuerpo_intro = str(body.get("cuerpo_intro") or "").strip()
+    adjuntar_pdf = bool(body.get("adjuntar_pdf", True))
+    enviado_por_nom = str(body.get("enviado_por_nombre") or "").strip()
+
+    adjuntos_smtp: list[tuple[str, bytes, str]] = []
+    adjuntos_nombres: list[str] = []
+
+    for adj in body.get("adjuntos") or []:
+        if not isinstance(adj, dict):
+            continue
+        b64_s = str(adj.get("b64") or "").strip()
+        nom = str(adj.get("nombre") or "adjunto").strip()
+        mime = str(adj.get("mime") or "").strip()
+        if not b64_s:
+            continue
+        try:
+            raw_b = base64.b64decode(b64_s)
+        except Exception as e:
+            raise HTTPException(400, f"No se pudo leer el archivo adjunto '{nom}'.") from e
+        adjuntos_smtp.append((nom, raw_b, mime))
+        adjuntos_nombres.append(nom)
+
+    if adjuntar_pdf:
+        pdf_bytes = _mail.generar_pdf_orden_o_devolucion(
+            tipo=tipo,
+            referencia=ref,
+            fecha_dmy=hoy_dmy,
+            items=items,
+            remitente_nombre=str(cfg.get("remitente_nombre") or "Centro de Servicio DXN 610034508"),
+            firma_texto=str(cfg.get("firma_texto") or ""),
+            medio_pago=medio_pago,
+            orden_relacionada=orden_rel,
+            motivo=motivo,
+            observaciones=obs,
+            adjuntos_nombres=adjuntos_nombres,
+        )
+        pdf_name = f"{'Devolucion' if tipo == 'devolucion' else 'Orden_Compra'}_{re.sub(r'[^A-Za-z0-9._-]', '_', ref)}.pdf"
+        adjuntos_smtp.insert(0, (pdf_name, pdf_bytes, "application/pdf"))
+        adjuntos_nombres.insert(0, pdf_name)
+
+    html_cuerpo, texto_plano = _mail.construir_email_html_y_texto(
+        tipo=tipo,
+        referencia=ref,
+        fecha_dmy=hoy_dmy,
+        items=items,
+        cuerpo_intro=cuerpo_intro,
+        medio_pago=medio_pago,
+        orden_relacionada=orden_rel,
+        motivo=motivo,
+        observaciones=obs,
+        firma_texto=str(cfg.get("firma_texto") or ""),
+    )
+
+    tot_u = round(sum(float(i.get("cantidad") or 0) for i in items), 2)
+    tot_pv = round(sum(float(i.get("cantidad") or 0) * float(i.get("pv_unitario") or 0) for i in items), 2)
+    tot_est = round(sum(float(i.get("cantidad") or 0) * float(i.get("precio_unitario") or 0) for i in items), 2)
+
+    try:
+        _mail.enviar_correo_smtp(
+            cfg=cfg,
+            para=para,
+            cc=cc,
+            asunto=asunto,
+            texto_plano=texto_plano,
+            html_cuerpo=html_cuerpo,
+            adjuntos=adjuntos_smtp,
+        )
+    except Exception as e:
+        _arca._sb_rest_arca(
+            sb_ctx,
+            "POST",
+            "mail_envios",
+            {
+                "tipo": tipo,
+                "referencia": ref,
+                "para": para,
+                "cc": cc,
+                "asunto": asunto,
+                "cuerpo_texto": texto_plano[:4000],
+                "orden_relacionada": orden_rel,
+                "motivo": motivo,
+                "items_json": items,
+                "adjuntos_nombres": adjuntos_nombres,
+                "total_unidades": tot_u,
+                "total_pv": tot_pv,
+                "total_estimado": tot_est,
+                "estado": "error",
+                "error_detalle": str(e)[:500],
+                "enviado_por_nombre": enviado_por_nom,
+            },
+            prefer="return=minimal",
+        )
+        raise HTTPException(400, str(e)) from e
+
+    _arca._sb_rest_arca(
+        sb_ctx,
+        "POST",
+        "mail_envios",
+        {
+            "tipo": tipo,
+            "referencia": ref,
+            "para": para,
+            "cc": cc,
+            "asunto": asunto,
+            "cuerpo_texto": texto_plano[:4000],
+            "orden_relacionada": orden_rel,
+            "motivo": motivo,
+            "items_json": items,
+            "adjuntos_nombres": adjuntos_nombres,
+            "total_unidades": tot_u,
+            "total_pv": tot_pv,
+            "total_estimado": tot_est,
+            "estado": "enviado",
+            "error_detalle": "",
+            "enviado_por_nombre": enviado_por_nom,
+        },
+        prefer="return=minimal",
+    )
+
+    return JSONResponse(
+        {
+            "ok": True,
+            "referencia": ref,
+            "para": para,
+            "asunto": asunto,
+            "adjuntos": adjuntos_nombres,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.get("/api/mail/historial")
+def api_mail_historial(request: Request, limit: int = 80):
+    rows = _mail.listar_historial_mails(sb_ctx=_sb_ctx_desde_request(request), limit=limit)
+    return JSONResponse({"ok": True, "envios": rows}, headers={"Cache-Control": "no-store"})
