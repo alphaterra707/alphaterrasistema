@@ -5934,6 +5934,7 @@ async def api_mail_preview_pdf(request: Request):
         motivo=str(body.get("motivo") or ""),
         observaciones=str(body.get("observaciones") or ""),
         adjuntos_nombres=list(body.get("adjuntos_nombres") or []),
+        datos_orden_dxn=body.get("datos_orden_dxn") if isinstance(body.get("datos_orden_dxn"), dict) else None,
     )
     fname = f"{'Devolucion' if tipo == 'devolucion' else 'Orden_Compra'}_{re.sub(r'[^A-Za-z0-9._-]', '_', ref)}.pdf"
     return Response(
@@ -5953,7 +5954,7 @@ async def api_mail_enviar(request: Request):
     cfg = _mail.cargar_config_mail_interna(sb_ctx)
 
     tipo = "devolucion" if str(body.get("tipo") or "").lower() == "devolucion" else "compra"
-    para = str(body.get("para") or (cfg.get("email_devoluciones") if tipo == "devolucion" else cfg.get("email_compras")) or "").strip()
+    para = str(body.get("para") or (cfg.get("email_devoluciones") if tipo == "devolucion" else (cfg.get("email_compras") or "sales.arg@dxn2u.com")) or "").strip()
     cc = str(body.get("cc") if body.get("cc") is not None else (cfg.get("email_cc") or "")).strip()
     items = body.get("items") or []
     if not items:
@@ -6007,6 +6008,7 @@ async def api_mail_enviar(request: Request):
             motivo=motivo,
             observaciones=obs,
             adjuntos_nombres=adjuntos_nombres,
+            datos_orden_dxn=body.get("datos_orden_dxn") if isinstance(body.get("datos_orden_dxn"), dict) else None,
         )
         pdf_name = f"{'Devolucion' if tipo == 'devolucion' else 'Orden_Compra'}_{re.sub(r'[^A-Za-z0-9._-]', '_', ref)}.pdf"
         adjuntos_smtp.insert(0, (pdf_name, pdf_bytes, "application/pdf"))

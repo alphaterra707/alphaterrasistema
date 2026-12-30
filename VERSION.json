@@ -1,7 +1,8 @@
 {
-  "version": "1.36.0",
+  "version": "1.37.0",
   "fecha": "2026-12-30",
   "cambios": [
+    "v1.37.0 — Modelo oficial 'Orden de Compra para Centros de Distribución (Argentina)' de DXN en Compras → '+ Nueva compra' y PDF A4 automático: lista completa de los 44 productos oficiales (descripción bilingüe Inglés/Español, IVA 21%, precios editables incl. IVA, SV, PV y columna Orden mínima con botón rápido +Mín), cruzada en vivo con tu Stock real y En camino. Incluye datos del Distribuidor Independiente (guardados automáticamente), Resumen de Pago oficial DXN (Total Ordenado A + Cargo por Envío B $7.200 + Redondeo exacto a decenas según regla DXN), datos bancarios Santander Río con botón Copiar CBU, destinatario oficial sales.arg@dxn2u.com y generación de PDF A4 réplica fiel en 1 sola página listo para adjuntar y enviar por mail.",
     "v1.36.0 — Buscador escribible de productos con código de colores de stock en Ventas (Nueva venta / Pedidos) y Cotizaciones: ahora podés escribir código o nombre (sin importar tildes) y navegar con flechas/Enter; cada producto se muestra coloreado según su stock en vivo (Verde = Con stock, Ámbar = Stock bajo ≤ 5 u., Rojo = SIN STOCK) tanto en la lista desplegable como en el campo seleccionado y en la tabla de ítems cargados.",
     "v1.35.1 — Corrección crítica de sintaxis en panel_unificado.js (salto de línea en firma de correo por defecto) que impedía arrancar la conexión automática a Supabase y mostrar el módulo Configuración; agregado cache-bust ?v=1.35.1 en la carga del script.",
     "v1.35.0 — Nuevo módulo 'Configuración' (reemplaza 'Equipo' en el menú lateral, solo Admin): 1) Creación directa de nuevos usuarios del sistema (Nombre, Email, Contraseña con generador rápido y Rol Vendedor/Administrador) vía POST /api/admin/usuarios (verificado por JWT de Admin, sin cerrar tu sesión), más cambio de rol y activación/desactivación en 1 clic desde la tabla. 2) Configuración completa del correo saliente (Gmail/Outlook/SMTP) directo en Configuración para que todo el sistema envíe mails desde tu cuenta, con guía de Contraseña de aplicación, botón 'Enviar mail de prueba' y acceso directo al historial de mails enviados.",
@@ -71,6 +72,13 @@
   ],
   "updated_at": "2026-12-29",
   "historial": [
+    {
+      "version": "1.37.0",
+      "fecha": "2026-12-30",
+      "cambios": [
+        "v1.37.0 — Modelo oficial 'Orden de Compra para Centros de Distribución (Argentina)' de DXN en Compras → '+ Nueva compra' y PDF A4 automático: lista completa de los 44 productos oficiales (descripción bilingüe Inglés/Español, IVA 21%, precios editables incl. IVA, SV, PV y columna Orden mínima con botón rápido +Mín), cruzada en vivo con tu Stock real y En camino. Incluye datos del Distribuidor Independiente (guardados automáticamente), Resumen de Pago oficial DXN (Total Ordenado A + Cargo por Envío B $7.200 + Redondeo exacto a decenas según regla DXN), datos bancarios Santander Río con botón Copiar CBU, destinatario oficial sales.arg@dxn2u.com y generación de PDF A4 réplica fiel en 1 sola página listo para adjuntar y enviar por mail."
+      ]
+    },
     {
       "version": "1.36.0",
       "fecha": "2026-12-30",

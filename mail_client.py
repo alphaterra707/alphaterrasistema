@@ -13,7 +13,9 @@ import base64
 import datetime as dt
 import hashlib
 import html as html_lib
+import calendar
 import json
+import math
 import mimetypes
 import os
 import re
@@ -48,7 +50,7 @@ DEFAULT_MAIL_CFG: dict[str, Any] = {
     "smtp_user": "",
     "smtp_pass_cifrada": "",
     "remitente_nombre": "Centro de Servicio DXN 610034508",
-    "email_compras": "",
+    "email_compras": "sales.arg@dxn2u.com",
     "email_devoluciones": "",
     "email_cc": "",
     "firma_texto": "Daniel Roberto Ruiz\nCentro de Servicio DXN 610034508\nSalta 707 - San Salvador de Jujuy",
@@ -221,6 +223,445 @@ def guardar_config_mail(data: dict[str, Any], sb_ctx: dict[str, str] | None = No
     return pub
 
 
+MESES_ES = [
+    "", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+]
+
+DXN_CATALOGO_COMPRA_OFICIAL: list[dict[str, Any]] = [
+    {"codigo": "FB093", "desc_en": "DXN Coffee 3 in 1", "desc_es": "Café 3 en 1 DXN", "iva": "21%", "precio": 47031.19, "sv": 12.60, "pv": 4.60, "min": 36},
+    {"codigo": "FB094", "desc_en": "DXN Black Coffee", "desc_es": "Café Negro DXN", "iva": "21%", "precio": 45714.31, "sv": 12.30, "pv": 4.60, "min": 80},
+    {"codigo": "FB215", "desc_en": "DXN Lion's Mane Coffee", "desc_es": "Café con Melena de León DXN", "iva": "21%", "precio": 48536.19, "sv": 11.60, "pv": 8.30, "min": 36},
+    {"codigo": "FB219", "desc_en": "DXN Aloe Vita", "desc_es": "Bebida de Aloe Vera DXN", "iva": "21%", "precio": 16743.10, "sv": 4.50, "pv": 3.00, "min": 18},
+    {"codigo": "FB223", "desc_en": "DXN Zhitea", "desc_es": "Té Zhitea DXN", "iva": "21%", "precio": 47031.19, "sv": 13.30, "pv": 5.50, "min": 24},
+    {"codigo": "FB250", "desc_en": "DXN Lion's Mane Oocha", "desc_es": "Té Oocha con Melena de León DXN", "iva": "21%", "precio": 56625.55, "sv": 13.50, "pv": 8.30, "min": 22},
+    {"codigo": "FB273", "desc_en": "DXN Cocoshii", "desc_es": "Bebida de Cacao Cocoshii DXN", "iva": "21%", "precio": 54556.18, "sv": 14.70, "pv": 6.00, "min": 20},
+    {"codigo": "FB274", "desc_en": "DXN Shiitake Coffee 3 in 1", "desc_es": "Café con Shiitake 3 en 1 DXN", "iva": "21%", "precio": 47031.19, "sv": 12.60, "pv": 4.60, "min": 36},
+    {"codigo": "FB276", "desc_en": "DXN Shiitake Coffee 3 in 1 Lite", "desc_es": "Café con Shiitake 3 en 1 Lite DXN", "iva": "21%", "precio": 45902.44, "sv": 12.40, "pv": 4.60, "min": 36},
+    {"codigo": "FB277", "desc_en": "DXN Shiitake Cream Coffee", "desc_es": "Café con Crema y Shiitake DXN", "iva": "21%", "precio": 47595.56, "sv": 12.80, "pv": 5.90, "min": 36},
+    {"codigo": "FB278", "desc_en": "DXN Lemonshii", "desc_es": "Té con Limón y Shiitake DXN", "iva": "21%", "precio": 34991.20, "sv": 9.50, "pv": 4.70, "min": 36},
+    {"codigo": "FB281", "desc_en": "DXN Shiitake Mocha", "desc_es": "Café Moca con Shiitake DXN", "iva": "21%", "precio": 55308.68, "sv": 14.90, "pv": 6.50, "min": 36},
+    {"codigo": "FB284", "desc_en": "DXN White Coffee Shino", "desc_es": "Café Blanco Shino DXN", "iva": "21%", "precio": 55496.80, "sv": 14.90, "pv": 7.00, "min": 22},
+    {"codigo": "FB344", "desc_en": "DXN Shii Latte", "desc_es": "Café Latte con Shiitake DXN", "iva": "21%", "precio": 55496.80, "sv": 14.90, "pv": 7.00, "min": 22},
+    {"codigo": "FB382", "desc_en": "DXN Lion's Mane Lemon Tea", "desc_es": "Té de Limón con Melena de León DXN", "iva": "21%", "precio": 41763.69, "sv": 9.90, "pv": 5.50, "min": 36},
+    {"codigo": "FB395", "desc_en": "DXN Lion's Mane Coffee Latte", "desc_es": "Café Latte con Melena de León DXN", "iva": "21%", "precio": 48536.19, "sv": 11.60, "pv": 8.30, "min": 36},
+    {"codigo": "FB396", "desc_en": "DXN Lion's Mane Oocha Latte", "desc_es": "Té Oocha Latte con Melena de León DXN", "iva": "21%", "precio": 57566.17, "sv": 13.70, "pv": 8.10, "min": 36},
+    {"codigo": "FB603", "desc_en": "DXN Honey with Lemon", "desc_es": "Miel con Limón DXN", "iva": "21%", "precio": 40446.82, "sv": 10.00, "pv": 10.60, "min": 24},
+    {"codigo": "HF263", "desc_en": "DXN Spirulina Powder 50g (doypack)", "desc_es": "Espirulina en Polvo 50g (doypack) DXN", "iva": "21%", "precio": 26713.71, "sv": 6.70, "pv": 5.60, "min": 10},
+    {"codigo": "HF264", "desc_en": "DXN Spirulina Powder 50g", "desc_es": "Espirulina en Polvo 50g DXN", "iva": "21%", "precio": 26713.71, "sv": 6.70, "pv": 5.60, "min": 10},
+    {"codigo": "HF265", "desc_en": "DXN Spirulina Capsule 30's", "desc_es": "Cápsulas de Espirulina x 30 DXN", "iva": "21%", "precio": 16178.73, "sv": 4.00, "pv": 3.40, "min": 10},
+    {"codigo": "HF266", "desc_en": "DXN Turmeric Powder 50g (doypack)", "desc_es": "Cúrcuma en Polvo 50g (doypack) DXN", "iva": "21%", "precio": 27089.96, "sv": 6.80, "pv": 5.70, "min": 10},
+    {"codigo": "HF267", "desc_en": "DXN Turmeric Powder 50g", "desc_es": "Cúrcuma en Polvo 50g DXN", "iva": "21%", "precio": 27089.96, "sv": 6.80, "pv": 5.70, "min": 10},
+    {"codigo": "HF268", "desc_en": "DXN Turmeric Capsule 30's", "desc_es": "Cápsulas de Cúrcuma x 30 DXN", "iva": "21%", "precio": 16178.73, "sv": 4.10, "pv": 3.40, "min": 10},
+    {"codigo": "HF269", "desc_en": "DXN Hibiscus Powder 50g (doypack)", "desc_es": "Hibisco en Polvo 50g (doypack) DXN", "iva": "21%", "precio": 30476.21, "sv": 7.60, "pv": 6.40, "min": 10},
+    {"codigo": "HF270", "desc_en": "DXN Hibiscus Powder 50g", "desc_es": "Hibisco en Polvo 50g DXN", "iva": "21%", "precio": 30476.21, "sv": 7.60, "pv": 6.40, "min": 10},
+    {"codigo": "HF271", "desc_en": "DXN Hibiscus Capsule 30's", "desc_es": "Cápsulas de Hibisco x 30 DXN", "iva": "21%", "precio": 18248.10, "sv": 4.60, "pv": 3.80, "min": 10},
+    {"codigo": "HF272", "desc_en": "DXN Spirulina Powder 100g", "desc_es": "Espirulina en Polvo 100g DXN", "iva": "21%", "precio": 48536.19, "sv": 12.20, "pv": 10.20, "min": 10},
+    {"codigo": "HF273", "desc_en": "DXN Pollen Tablet 30's", "desc_es": "Tabletas de Polen x 30 DXN", "iva": "21%", "precio": 15238.10, "sv": 3.80, "pv": 3.20, "min": 10},
+    {"codigo": "PC004", "desc_en": "DXN Ganozhi Shampoo", "desc_es": "Shampú Ganozhi DXN", "iva": "21%", "precio": 36119.95, "sv": 9.10, "pv": 5.00, "min": 20},
+    {"codigo": "PC005", "desc_en": "DXN Ganozhi Body Foam", "desc_es": "Gel de Baño Corporal Ganozhi DXN", "iva": "21%", "precio": 36119.95, "sv": 9.10, "pv": 5.00, "min": 20},
+    {"codigo": "PC006", "desc_en": "DXN Ganozhi Toothpaste", "desc_es": "Pasta Dental Ganozhi DXN", "iva": "21%", "precio": 22386.85, "sv": 5.60, "pv": 3.00, "min": 40},
+    {"codigo": "PC036", "desc_en": "DXN Ganozhi Soap", "desc_es": "Jabón Ganozhi DXN", "iva": "21%", "precio": 11475.61, "sv": 2.90, "pv": 1.50, "min": 150},
+    {"codigo": "PC041", "desc_en": "DXN Toothbrush (For Adults)", "desc_es": "Cepillo Dental para Adultos DXN", "iva": "21%", "precio": 11851.86, "sv": 2.80, "pv": 1.50, "min": 30},
+    {"codigo": "PC042", "desc_en": "DXN Toothbrush (For Children)", "desc_es": "Cepillo Dental para Niños DXN", "iva": "21%", "precio": 11851.86, "sv": 2.80, "pv": 1.50, "min": 30},
+    {"codigo": "PC133", "desc_en": "DXN Gano Body Oil", "desc_es": "Aceite Corporal Gano DXN", "iva": "21%", "precio": 28783.09, "sv": 7.20, "pv": 3.80, "min": 20},
+    {"codigo": "SC114", "desc_en": "DXN Organics Hydrating Cream", "desc_es": "Crema Hidratante Orgánica DXN", "iva": "21%", "precio": 31040.58, "sv": 7.80, "pv": 7.80, "min": 12},
+    {"codigo": "SC115", "desc_en": "DXN Organics Firming Cream", "desc_es": "Crema Reafirmante Orgánica DXN", "iva": "21%", "precio": 31040.58, "sv": 7.80, "pv": 7.80, "min": 12},
+    {"codigo": "SC116", "desc_en": "DXN Organics Moisturizing Cream", "desc_es": "Crema Humectante Orgánica DXN", "iva": "21%", "precio": 31040.58, "sv": 7.80, "pv": 7.80, "min": 12},
+    {"codigo": "SC117", "desc_en": "DXN Ultra Nutritive Cream", "desc_es": "Crema Ultra Nutritiva DXN", "iva": "21%", "precio": 17871.85, "sv": 4.50, "pv": 4.50, "min": 24},
+    {"codigo": "SC118", "desc_en": "DXN Deep Moisturizing Cream", "desc_es": "Crema Humectante Profunda DXN", "iva": "21%", "precio": 17871.85, "sv": 4.50, "pv": 4.50, "min": 24},
+    {"codigo": "SC119", "desc_en": "DXN Maximum Hydration Cream", "desc_es": "Crema de Máxima Hidratación DXN", "iva": "21%", "precio": 17871.85, "sv": 4.50, "pv": 4.50, "min": 24},
+    {"codigo": "SC120", "desc_en": "DXN Total Moisturizing Cream", "desc_es": "Crema Humectante Total DXN", "iva": "21%", "precio": 9594.36, "sv": 2.40, "pv": 2.40, "min": 24},
+    {"codigo": "SC121", "desc_en": "DXN Smoothness and Nourishment Cream", "desc_es": "Crema Suavizante y Nutritiva DXN", "iva": "21%", "precio": 9594.36, "sv": 2.40, "pv": 2.40, "min": 24},
+]
+
+
+def redondeo_decenas_dxn(valor: float) -> float:
+    """Regla oficial DXN Argentina: redondear en decenas (10,00).
+    A partir de $ 5,00 ARS se redondea a la decena siguiente; menor a $ 5,00 a la decena menor."""
+    v = round(float(valor or 0.0), 2)
+    if v <= 0:
+        return 0.0
+    return float(math.floor((v + 5.0) / 10.0) * 10)
+
+
+def generar_pdf_orden_compra_dxn_oficial(
+    fecha_dmy: str,
+    items: list[dict[str, Any]],
+    datos_orden: dict[str, Any] | None = None,
+    medio_pago: str = "Transferencia electrónica",
+) -> bytes:
+    """Replica fiel en 1 sola página A4 de la 'ORDEN DE COMPRA PARA CENTROS DE DISTRIBUCIÓN (ARGENTINA)' de DXN."""
+    d = dict(datos_orden or {})
+    hoy = dt.date.today()
+    try:
+        dd_s, mm_s, yy_s = (fecha_dmy or "").split("/")
+        dia_n, mes_n, anio_n = int(dd_s), int(mm_s), int(yy_s)
+    except Exception:
+        dia_n, mes_n, anio_n = hoy.day, hoy.month, hoy.year
+    ult_dia = calendar.monthrange(anio_n, mes_n)[1]
+    mes_nom = MESES_ES[mes_n] if 1 <= mes_n <= 12 else str(mes_n)
+    vigencia = str(d.get("vigencia") or f"Vigencia del 1 al {ult_dia} de {mes_nom} del {anio_n}").strip()
+
+    nombre_dist = str(d.get("nombre") or "DANIEL ROBERTO RUIZ").strip()
+    nro_dist = str(d.get("nro_distribuidor") or "610034508").strip()
+    telefono = str(d.get("telefono") or "").strip()
+    cuit_dni = str(d.get("cuit_dni") or "20-26988554-9").strip()
+    calle = str(d.get("calle") or "SALTA 707").strip()
+    localidad = str(d.get("localidad") or "SAN SALVADOR DE JUJUY").strip()
+    email_dist = str(d.get("email") or "").strip()
+    provincia = str(d.get("provincia") or "JUJUY").strip()
+    cp = str(d.get("codigo_postal") or "4600").strip()
+    cond_iva = str(d.get("condicion_iva") or "RI").strip().upper()
+    agotados_txt = str(d.get("productos_agotados") or "").strip()
+    cargo_envio = float(d.get("cargo_envio") if d.get("cargo_envio") is not None else 7200.0)
+    metodo_pago = str(d.get("metodo_pago") or medio_pago or "Transferencia electrónica").strip()
+
+    # Mapear cantidades y precios editados por el usuario
+    items_map: dict[str, dict[str, Any]] = {}
+    extras: list[dict[str, Any]] = []
+    cods_oficiales = {r["codigo"] for r in DXN_CATALOGO_COMPRA_OFICIAL}
+    alias_cod = {"FB343": "FB344", "PC007": "PC133"}
+    for it in items or []:
+        c_raw = str(it.get("codigo") or "").strip().upper()
+        c_norm = alias_cod.get(c_raw, c_raw)
+        cant = float(it.get("cantidad") or 0)
+        if cant <= 0:
+            continue
+        if c_norm in cods_oficiales:
+            prev = items_map.get(c_norm)
+            if prev:
+                prev["cantidad"] = float(prev["cantidad"]) + cant
+            else:
+                items_map[c_norm] = dict(it)
+                items_map[c_norm]["cantidad"] = cant
+        else:
+            extras.append(dict(it))
+
+    pdf = FPDF(orientation="P", unit="mm", format="A4")
+    pdf.set_margins(6, 5, 6)
+    pdf.set_auto_page_break(auto=False)
+    pdf.add_page()
+
+    W = 198.0
+    X0 = 6.0
+    NAVY = (26, 54, 93)
+    BORDER = (186, 198, 212)
+    PEACH = (252, 228, 214)
+    BLUE_SOFT = (221, 235, 247)
+    ROW_SEL = (232, 245, 233)
+
+    # 1. Banner superior azul marino + insignia DXN Argentina
+    y = 5.0
+    pdf.set_fill_color(*NAVY)
+    pdf.rect(X0, y, W - 32.0, 8.8, "F")
+    pdf.set_xy(X0, y + 1.4)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 11.2)
+    pdf.cell(W - 32.0, 6.0, _limpiar_latin1("ORDEN DE COMPRA PARA CENTROS DE DISTRIBUCIÓN (ARGENTINA)"), align="C")
+
+    # Insignia derecha DXN Argentina
+    bx = X0 + W - 30.0
+    pdf.set_draw_color(220, 226, 234)
+    pdf.set_fill_color(255, 255, 255)
+    pdf.rect(bx, y, 30.0, 8.8, "DF")
+    pdf.set_fill_color(205, 32, 39)
+    pdf.ellipse(bx + 11.0, y + 0.8, 8.0, 3.2, "F")
+    pdf.set_xy(bx, y + 3.6)
+    pdf.set_text_color(17, 65, 132)
+    pdf.set_font("Helvetica", "B", 7.8)
+    pdf.cell(30.0, 2.8, "DXN", align="C", ln=1)
+    pdf.set_x(bx)
+    pdf.set_font("Helvetica", "B", 5.3)
+    pdf.cell(30.0, 2.1, "Argentina", align="C")
+
+    # Vigencia
+    y += 9.2
+    pdf.set_xy(X0, y)
+    pdf.set_text_color(30, 58, 95)
+    pdf.set_font("Helvetica", "I", 7.2)
+    pdf.cell(W, 4.0, _limpiar_latin1(vigencia), align="C")
+
+    # 2. DATOS DEL DISTRIBUIDOR INDEPENDIENTE
+    y += 4.3
+    pdf.set_fill_color(*NAVY)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 6.8)
+    pdf.set_xy(X0, y)
+    pdf.cell(W, 4.2, "  DATOS DEL DISTRIBUIDOR INDEPENDIENTE", fill=True)
+    y += 4.2
+
+    pdf.set_draw_color(*BORDER)
+    pdf.set_text_color(20, 32, 48)
+    lw1, vw1, lw2, vw2 = 24.0, 82.0, 25.0, 67.0
+    rh_meta = 4.1
+    filas_dist = [
+        ("NOMBRE:", nombre_dist, "N° Distribuidor:", nro_dist),
+        ("Teléfono:", telefono, "CUIT / DNI:", cuit_dni),
+        ("Calle y Número:", calle, "Localidad:", localidad),
+        ("Email:", email_dist, "Provincia:", provincia),
+    ]
+    for l1, v1, l2, v2 in filas_dist:
+        pdf.set_xy(X0, y)
+        pdf.set_font("Helvetica", "B", 6.7)
+        pdf.cell(lw1, rh_meta, _limpiar_latin1(" " + l1), border=1)
+        pdf.set_font("Helvetica", "", 6.8)
+        pdf.cell(vw1, rh_meta, _limpiar_latin1(" " + v1[:52]), border=1)
+        pdf.set_font("Helvetica", "B", 6.7)
+        pdf.cell(lw2, rh_meta, _limpiar_latin1(" " + l2), border=1)
+        pdf.set_font("Helvetica", "", 6.8)
+        pdf.cell(vw2, rh_meta, _limpiar_latin1(" " + v2[:40]), border=1)
+        y += rh_meta
+
+    # Fila 5: Código Postal + Checkboxes Condición IVA
+    pdf.set_xy(X0, y)
+    pdf.set_font("Helvetica", "B", 6.7)
+    pdf.cell(lw1, rh_meta, _limpiar_latin1(" Código Postal:"), border=1)
+    pdf.set_font("Helvetica", "", 6.8)
+    pdf.cell(vw1, rh_meta, _limpiar_latin1(" " + cp[:20]), border=1)
+    m_cf = "[X]" if cond_iva in ("CF", "CONSUMIDOR FINAL") else "[ ]"
+    m_ri = "[X]" if cond_iva in ("RI", "RESPONSABLE INSCRIPTO") else "[ ]"
+    m_mo = "[X]" if cond_iva in ("MO", "MONOTRIBUTO", "MT") else "[ ]"
+    pdf.set_font("Helvetica", "B", 6.4)
+    pdf.cell(lw2 + vw2, rh_meta, _limpiar_latin1(f"  {m_cf} Consumidor final     {m_ri} Responsable Inscripto     {m_mo} Monotributo"), border=1)
+    y += rh_meta + 1.0
+
+    # 3. TABLA OFICIAL DE LOS 44 PRODUCTOS
+    # Total width = 198 mm
+    cols = [
+        ("CÓDIGO", 14.0, "C"),
+        ("DESCRIPCIÓN (Inglés / Español)", 89.0, "C"),
+        ("IVA", 9.0, "C"),
+        ("PRECIO\n(incl. IVA) ARS", 22.0, "C"),
+        ("SV\n(Unit.)", 12.0, "C"),
+        ("PV\n(Unit.)", 12.0, "C"),
+        ("Orden\nmínima", 11.0, "C"),
+        ("Unidades", 12.0, "C"),
+        ("TOTAL (ARS)", 17.0, "C"),
+    ]
+    h_th = 6.4
+    pdf.set_fill_color(*NAVY)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_draw_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 6.2)
+    cx = X0
+    for lbl, cw, al in cols:
+        pdf.rect(cx, y, cw, h_th, "DF")
+        lines = lbl.split("\n")
+        if len(lines) == 1:
+            pdf.set_xy(cx, y + 1.7)
+            pdf.cell(cw, 3.0, _limpiar_latin1(lines[0]), align=al)
+        else:
+            pdf.set_xy(cx, y + 0.6)
+            pdf.cell(cw, 2.6, _limpiar_latin1(lines[0]), align=al)
+            pdf.set_xy(cx, y + 3.2)
+            pdf.cell(cw, 2.6, _limpiar_latin1(lines[1]), align=al)
+        cx += cw
+    y += h_th
+
+    pdf.set_draw_color(*BORDER)
+    rh = 4.02
+    total_ordenado_a = 0.0
+    total_pv = 0.0
+    total_sv = 0.0
+
+    for idx, prod in enumerate(DXN_CATALOGO_COMPRA_OFICIAL):
+        cod = prod["codigo"]
+        ped = items_map.get(cod)
+        cant = float(ped.get("cantidad") or 0) if ped else 0.0
+        pu = float(ped.get("precio_unitario") or prod["precio"]) if (ped and float(ped.get("precio_unitario") or 0) > 0) else float(prod["precio"])
+        sv_u = float(ped.get("sv_unitario") or prod["sv"]) if (ped and float(ped.get("sv_unitario") or 0) > 0) else float(prod["sv"])
+        pv_u = float(ped.get("pv_unitario") or prod["pv"]) if (ped and float(ped.get("pv_unitario") or 0) > 0) else float(prod["pv"])
+        sub_i = round(cant * pu, 2) if cant > 0 else 0.0
+        if cant > 0:
+            total_ordenado_a = round(total_ordenado_a + sub_i, 2)
+            total_pv += cant * pv_u
+            total_sv += cant * sv_u
+
+        cx = X0
+        if cant > 0:
+            bg_row = ROW_SEL
+        elif idx % 2 == 1:
+            bg_row = (248, 250, 252)
+        else:
+            bg_row = (255, 255, 255)
+
+        pdf.set_text_color(18, 30, 46)
+        # Col 0: CÓDIGO
+        pdf.set_fill_color(*bg_row)
+        pdf.set_xy(cx, y)
+        pdf.set_font("Helvetica", "B", 6.5)
+        pdf.cell(14.0, rh, cod, border=1, align="C", fill=True)
+        cx += 14.0
+
+        # Col 1: DESCRIPCIÓN (Inglés en negrita / Español normal)
+        pdf.set_xy(cx, y)
+        pdf.cell(89.0, rh, "", border=1, fill=True)
+        en_txt = _limpiar_latin1(prod["desc_en"])
+        es_txt = _limpiar_latin1(" / " + prod["desc_es"])
+        pdf.set_xy(cx + 1.0, y + 0.15)
+        pdf.set_font("Helvetica", "B", 6.2)
+        w_en = min(pdf.get_string_width(en_txt) + 0.6, 48.0)
+        pdf.cell(w_en, rh - 0.3, en_txt, ln=0)
+        pdf.set_font("Helvetica", "", 6.0)
+        max_es_w = 87.2 - w_en
+        while len(es_txt) > 5 and pdf.get_string_width(es_txt) > max_es_w:
+            es_txt = es_txt[:-1]
+        pdf.cell(max_es_w, rh - 0.3, es_txt, ln=0)
+        cx += 89.0
+
+        # Col 2: IVA
+        pdf.set_xy(cx, y)
+        pdf.set_font("Helvetica", "", 6.2)
+        pdf.cell(9.0, rh, prod["iva"], border=1, align="C", fill=True)
+        cx += 9.0
+
+        # Col 3: PRECIO (incl. IVA) ARS
+        pdf.set_xy(cx, y)
+        pdf.cell(22.0, rh, _fmt_num(pu) + " ", border=1, align="R", fill=True)
+        cx += 22.0
+
+        # Col 4: SV
+        pdf.set_xy(cx, y)
+        pdf.cell(12.0, rh, _fmt_num(sv_u) + " ", border=1, align="R", fill=True)
+        cx += 12.0
+
+        # Col 5: PV
+        pdf.set_xy(cx, y)
+        pdf.cell(12.0, rh, _fmt_num(pv_u) + " ", border=1, align="R", fill=True)
+        cx += 12.0
+
+        # Col 6: Orden mínima (fondo durazno oficial)
+        pdf.set_fill_color(*PEACH)
+        pdf.set_xy(cx, y)
+        pdf.set_font("Helvetica", "B", 6.4)
+        pdf.cell(11.0, rh, str(prod["min"]), border=1, align="C", fill=True)
+        cx += 11.0
+
+        # Col 7: Unidades
+        pdf.set_fill_color(*(ROW_SEL if cant > 0 else (255, 255, 255)))
+        pdf.set_xy(cx, y)
+        pdf.set_font("Helvetica", "B" if cant > 0 else "", 6.7)
+        pdf.cell(12.0, rh, _fmt_cant(cant) if cant > 0 else "", border=1, align="C", fill=True)
+        cx += 12.0
+
+        # Col 8: TOTAL (ARS)
+        pdf.set_xy(cx, y)
+        pdf.set_font("Helvetica", "B" if cant > 0 else "", 6.4)
+        pdf.cell(17.0, rh, (_fmt_num(sub_i) + " ") if cant > 0 else "", border=1, align="R", fill=True)
+        y += rh
+
+    # Si vino algún producto extra fuera de los 44 oficiales, sumarlo al total ordenado
+    for ex in extras:
+        c_ex = float(ex.get("cantidad") or 0)
+        p_ex = float(ex.get("precio_unitario") or 0)
+        total_ordenado_a = round(total_ordenado_a + c_ex * p_ex, 2)
+
+    # 4. BLOQUE INFERIOR: MÉTODO DE PAGO (izq) + RESUMEN DE PAGO (der)
+    y += 1.2
+    total_ab = round(total_ordenado_a + cargo_envio, 2) if total_ordenado_a > 0 else 0.0
+    total_red = redondeo_decenas_dxn(total_ab) if total_ab > 0 else 0.0
+    es_deposito = "dep" in metodo_pago.lower()
+    monto_dep = total_red if (es_deposito and total_red > 0) else 0.0
+    monto_trf = total_red if (not es_deposito and total_red > 0) else 0.0
+
+    w_izq = 124.0
+    w_der = W - w_izq  # 74.0
+    w_der_lbl = 36.0
+    w_der_val = w_der - w_der_lbl  # 38.0
+    w_izq_lbl = 64.0
+    w_izq_val = w_izq - w_izq_lbl  # 60.0
+
+    # Encabezados de ambos bloques
+    pdf.set_fill_color(*NAVY)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_draw_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 6.5)
+    pdf.set_xy(X0, y)
+    pdf.cell(w_izq, 4.8, "  POR FAVOR ESCRIBA LA CANTIDAD EN EL MÉTODO DE PAGO", border=1, fill=True)
+    pdf.cell(w_der, 4.8, "RESUMEN DE PAGO (ARS)", border=1, align="C", fill=True)
+    y += 4.8
+
+    pdf.set_draw_color(*BORDER)
+    pdf.set_text_color(20, 32, 48)
+    rh_p = 4.6
+    filas_pago = [
+        ("DEPÓSITO BANCARIO (ARS):", _fmt_ars(monto_dep) if monto_dep > 0 else "", "TOTAL ORDENADO (A)", _fmt_ars(total_ordenado_a) if total_ordenado_a > 0 else "", False, False),
+        ("TRANSFERENCIA ELECTRÓNICA (ARS):", _fmt_ars(monto_trf) if monto_trf > 0 else "", "CARGO POR ENVÍO (B)", _fmt_ars(cargo_envio), False, True),
+        ("MONTO TOTAL ABONADO (ARS):", _fmt_ars(total_red) if total_red > 0 else "", "TOTAL A PAGAR (A + B)", _fmt_ars(total_ab) if total_ab > 0 else "", False, False),
+        ("Productos temporalmente agotados:", agotados_txt[:42], "REDONDEO (Decenas ARS)", _fmt_ars(total_red) if total_red > 0 else "", True, True),
+    ]
+    for l_i, v_i, l_d, v_d, es_gris_izq, es_azul_der in filas_pago:
+        pdf.set_xy(X0, y)
+        if es_gris_izq:
+            pdf.set_fill_color(205, 210, 215)
+        else:
+            pdf.set_fill_color(255, 255, 255)
+        pdf.set_font("Helvetica", "B", 6.3)
+        pdf.cell(w_izq_lbl, rh_p, _limpiar_latin1(" " + l_i), border=1, fill=True)
+        pdf.set_font("Helvetica", "B" if v_i and not es_gris_izq else "", 6.6)
+        pdf.cell(w_izq_val, rh_p, _limpiar_latin1((v_i + " ") if v_i else ""), border=1, align="L" if es_gris_izq else "R", fill=True)
+
+        pdf.set_fill_color(*(BLUE_SOFT if es_azul_der else (255, 255, 255)))
+        pdf.set_font("Helvetica", "B", 6.3)
+        pdf.cell(w_der_lbl, rh_p, _limpiar_latin1(" " + l_d), border=1, fill=False)
+        pdf.set_font("Helvetica", "B", 7.0 if l_d.startswith("REDONDEO") else 6.6)
+        pdf.cell(w_der_val, rh_p, _limpiar_latin1((v_d + " ") if v_d else ""), border=1, align="R", fill=es_azul_der)
+        y += rh_p
+
+    # 5. Notas oficiales DXN Argentina
+    y += 1.5
+    notas_dxn = [
+        "* Enviar la orden de compra, comprobante de pago y DNI a sales.arg@dxn2u.com",
+        "* Cada orden de compra deberá llevar UN SOLO PAGO y deberá ser EXACTO (NO DEJAR SALDOS).",
+        "* Solo se aceptan depósitos bancarios/transferencias con un máximo de 7 días de antigüedad a la fecha en que se vaya a realizar la compra.",
+        "* La cantidad final deberá ser redondeada en decenas (10,00). A partir de $ 5,00 ARS se redondea a la decena siguiente. Si es menor a $ 5,00 ARS se redondea a la decena menor.",
+    ]
+    pdf.set_font("Helvetica", "", 5.9)
+    pdf.set_text_color(40, 52, 68)
+    for n_txt in notas_dxn:
+        pdf.set_xy(X0, y)
+        pdf.cell(W, 3.1, _limpiar_latin1(n_txt))
+        y += 3.1
+
+    # 6. Firma y Fecha
+    y = max(y + 4.0, 274.5)
+    pdf.set_text_color(20, 32, 48)
+    pdf.set_font("Helvetica", "B", 7.0)
+    pdf.set_xy(X0 + 82.0, y)
+    pdf.cell(35.0, 4.2, "FIRMA DEL DISTRIBUIDOR:")
+    pdf.set_draw_color(60, 74, 92)
+    pdf.line(X0 + 117.0, y + 3.8, X0 + 158.0, y + 3.8)
+    pdf.set_xy(X0 + 161.0, y)
+    pdf.cell(37.0, 4.2, _limpiar_latin1(f"FECHA:  {dia_n:02d}  /  {mes_n:02d}  /  {anio_n}"), align="R")
+
+    # 7. Pie oficial DXN Argentina SRL + Cuenta Bancaria Santander Río
+    y_foot = 281.0
+    pdf.set_fill_color(*BLUE_SOFT)
+    pdf.rect(X0, y_foot, W, 10.5, "F")
+    pdf.set_text_color(22, 46, 80)
+    pdf.set_xy(X0 + 1.5, y_foot + 0.9)
+    pdf.set_font("Helvetica", "B", 6.1)
+    pdf.cell(112.0, 3.0, _limpiar_latin1("Oficina Central: DXN ARGENTINA SRL | CUIT: 33-71206219-9"))
+    pdf.cell(83.0, 3.0, _limpiar_latin1("Cuenta Bancaria: SANTANDER Río S.A. | Cta: 784-010579/8"), align="R")
+
+    pdf.set_xy(X0 + 1.5, y_foot + 4.0)
+    pdf.set_font("Helvetica", "", 5.9)
+    pdf.cell(112.0, 3.0, _limpiar_latin1("Av. Leandro N. Alem 651, C1001AAP Cdad. Autónoma de Buenos Aires, Argentina"))
+    pdf.set_font("Helvetica", "B", 6.1)
+    pdf.cell(83.0, 3.0, "CBU: 0720784820000001057986", align="R")
+
+    pdf.set_xy(X0 + 1.5, y_foot + 7.0)
+    pdf.set_font("Helvetica", "", 5.9)
+    pdf.cell(112.0, 3.0, "Email: sales.arg@dxn2u.com | Website: www.dxn2ulatam.com")
+    if total_pv > 0 or total_sv > 0:
+        pdf.set_font("Helvetica", "", 5.8)
+        pdf.cell(83.0, 3.0, _limpiar_latin1(f"Total PV: {_fmt_num(total_pv)} | Total SV: {_fmt_num(total_sv)}"), align="R")
+
+    raw_out = pdf.output()
+    return bytes(raw_out) if isinstance(raw_out, (bytes, bytearray)) else raw_out.encode("latin-1")
+
+
 def generar_pdf_orden_o_devolucion(
     tipo: str,
     referencia: str,
@@ -233,9 +674,18 @@ def generar_pdf_orden_o_devolucion(
     motivo: str = "",
     observaciones: str = "",
     adjuntos_nombres: list[str] | None = None,
+    datos_orden_dxn: dict[str, Any] | None = None,
 ) -> bytes:
-    """Genera un PDF A4 limpio en Python puro (fpdf2) sin depender de Chrome."""
+    """Genera un PDF A4 limpio en Python puro (fpdf2) sin depender de Chrome.
+    Para Compras genera la réplica oficial en 1 página A4 de la Orden de Compra DXN Argentina."""
     es_dev = tipo == "devolucion"
+    if not es_dev:
+        return generar_pdf_orden_compra_dxn_oficial(
+            fecha_dmy=fecha_dmy,
+            items=items,
+            datos_orden=datos_orden_dxn,
+            medio_pago=medio_pago,
+        )
     pdf = FPDF(orientation="P", unit="mm", format="A4")
     pdf.set_auto_page_break(auto=True, margin=16)
     pdf.add_page()

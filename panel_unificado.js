@@ -7791,36 +7791,147 @@ function prellenarArcaDesdeVentaModal() {
 // =========================================================================
 // MÓDULO DEDICADO: NUEVA COMPRA A DXN (SIN MEZCLAR CON CASH BILL / VENTAS)
 // =========================================================================
+const DXN_CATALOGO_COMPRA_OFICIAL = [
+  { codigo: 'FB093', desc_en: 'DXN Coffee 3 in 1', desc_es: 'Café 3 en 1 DXN', precio: 47031.19, sv: 12.60, pv: 4.60, min: 36 },
+  { codigo: 'FB094', desc_en: 'DXN Black Coffee', desc_es: 'Café Negro DXN', precio: 45714.31, sv: 12.30, pv: 4.60, min: 80 },
+  { codigo: 'FB215', desc_en: "DXN Lion's Mane Coffee", desc_es: 'Café con Melena de León DXN', precio: 48536.19, sv: 11.60, pv: 8.30, min: 36 },
+  { codigo: 'FB219', desc_en: 'DXN Aloe Vita', desc_es: 'Bebida de Aloe Vera DXN', precio: 16743.10, sv: 4.50, pv: 3.00, min: 18 },
+  { codigo: 'FB223', desc_en: 'DXN Zhitea', desc_es: 'Té Zhitea DXN', precio: 47031.19, sv: 13.30, pv: 5.50, min: 24 },
+  { codigo: 'FB250', desc_en: "DXN Lion's Mane Oocha", desc_es: 'Té Oocha con Melena de León DXN', precio: 56625.55, sv: 13.50, pv: 8.30, min: 22 },
+  { codigo: 'FB273', desc_en: 'DXN Cocoshii', desc_es: 'Bebida de Cacao Cocoshii DXN', precio: 54556.18, sv: 14.70, pv: 6.00, min: 20 },
+  { codigo: 'FB274', desc_en: 'DXN Shiitake Coffee 3 in 1', desc_es: 'Café con Shiitake 3 en 1 DXN', precio: 47031.19, sv: 12.60, pv: 4.60, min: 36 },
+  { codigo: 'FB276', desc_en: 'DXN Shiitake Coffee 3 in 1 Lite', desc_es: 'Café con Shiitake 3 en 1 Lite DXN', precio: 45902.44, sv: 12.40, pv: 4.60, min: 36 },
+  { codigo: 'FB277', desc_en: 'DXN Shiitake Cream Coffee', desc_es: 'Café con Crema y Shiitake DXN', precio: 47595.56, sv: 12.80, pv: 5.90, min: 36 },
+  { codigo: 'FB278', desc_en: 'DXN Lemonshii', desc_es: 'Té con Limón y Shiitake DXN', precio: 34991.20, sv: 9.50, pv: 4.70, min: 36 },
+  { codigo: 'FB281', desc_en: 'DXN Shiitake Mocha', desc_es: 'Café Moca con Shiitake DXN', precio: 55308.68, sv: 14.90, pv: 6.50, min: 36 },
+  { codigo: 'FB284', desc_en: 'DXN White Coffee Shino', desc_es: 'Café Blanco Shino DXN', precio: 55496.80, sv: 14.90, pv: 7.00, min: 22 },
+  { codigo: 'FB344', desc_en: 'DXN Shii Latte', desc_es: 'Café Latte con Shiitake DXN', precio: 55496.80, sv: 14.90, pv: 7.00, min: 22 },
+  { codigo: 'FB382', desc_en: "DXN Lion's Mane Lemon Tea", desc_es: 'Té de Limón con Melena de León DXN', precio: 41763.69, sv: 9.90, pv: 5.50, min: 36 },
+  { codigo: 'FB395', desc_en: "DXN Lion's Mane Coffee Latte", desc_es: 'Café Latte con Melena de León DXN', precio: 48536.19, sv: 11.60, pv: 8.30, min: 36 },
+  { codigo: 'FB396', desc_en: "DXN Lion's Mane Oocha Latte", desc_es: 'Té Oocha Latte con Melena de León DXN', precio: 57566.17, sv: 13.70, pv: 8.10, min: 36 },
+  { codigo: 'FB603', desc_en: 'DXN Honey with Lemon', desc_es: 'Miel con Limón DXN', precio: 40446.82, sv: 10.00, pv: 10.60, min: 24 },
+  { codigo: 'HF263', desc_en: 'DXN Spirulina Powder 50g (doypack)', desc_es: 'Espirulina en Polvo 50g (doypack) DXN', precio: 26713.71, sv: 6.70, pv: 5.60, min: 10 },
+  { codigo: 'HF264', desc_en: 'DXN Spirulina Powder 50g', desc_es: 'Espirulina en Polvo 50g DXN', precio: 26713.71, sv: 6.70, pv: 5.60, min: 10 },
+  { codigo: 'HF265', desc_en: "DXN Spirulina Capsule 30's", desc_es: 'Cápsulas de Espirulina x 30 DXN', precio: 16178.73, sv: 4.00, pv: 3.40, min: 10 },
+  { codigo: 'HF266', desc_en: 'DXN Turmeric Powder 50g (doypack)', desc_es: 'Cúrcuma en Polvo 50g (doypack) DXN', precio: 27089.96, sv: 6.80, pv: 5.70, min: 10 },
+  { codigo: 'HF267', desc_en: 'DXN Turmeric Powder 50g', desc_es: 'Cúrcuma en Polvo 50g DXN', precio: 27089.96, sv: 6.80, pv: 5.70, min: 10 },
+  { codigo: 'HF268', desc_en: "DXN Turmeric Capsule 30's", desc_es: 'Cápsulas de Cúrcuma x 30 DXN', precio: 16178.73, sv: 4.10, pv: 3.40, min: 10 },
+  { codigo: 'HF269', desc_en: 'DXN Hibiscus Powder 50g (doypack)', desc_es: 'Hibisco en Polvo 50g (doypack) DXN', precio: 30476.21, sv: 7.60, pv: 6.40, min: 10 },
+  { codigo: 'HF270', desc_en: 'DXN Hibiscus Powder 50g', desc_es: 'Hibisco en Polvo 50g DXN', precio: 30476.21, sv: 7.60, pv: 6.40, min: 10 },
+  { codigo: 'HF271', desc_en: "DXN Hibiscus Capsule 30's", desc_es: 'Cápsulas de Hibisco x 30 DXN', precio: 18248.10, sv: 4.60, pv: 3.80, min: 10 },
+  { codigo: 'HF272', desc_en: 'DXN Spirulina Powder 100g', desc_es: 'Espirulina en Polvo 100g DXN', precio: 48536.19, sv: 12.20, pv: 10.20, min: 10 },
+  { codigo: 'HF273', desc_en: "DXN Pollen Tablet 30's", desc_es: 'Tabletas de Polen x 30 DXN', precio: 15238.10, sv: 3.80, pv: 3.20, min: 10 },
+  { codigo: 'PC004', desc_en: 'DXN Ganozhi Shampoo', desc_es: 'Shampú Ganozhi DXN', precio: 36119.95, sv: 9.10, pv: 5.00, min: 20 },
+  { codigo: 'PC005', desc_en: 'DXN Ganozhi Body Foam', desc_es: 'Gel de Baño Corporal Ganozhi DXN', precio: 36119.95, sv: 9.10, pv: 5.00, min: 20 },
+  { codigo: 'PC006', desc_en: 'DXN Ganozhi Toothpaste', desc_es: 'Pasta Dental Ganozhi DXN', precio: 22386.85, sv: 5.60, pv: 3.00, min: 40 },
+  { codigo: 'PC036', desc_en: 'DXN Ganozhi Soap', desc_es: 'Jabón Ganozhi DXN', precio: 11475.61, sv: 2.90, pv: 1.50, min: 150 },
+  { codigo: 'PC041', desc_en: 'DXN Toothbrush (For Adults)', desc_es: 'Cepillo Dental para Adultos DXN', precio: 11851.86, sv: 2.80, pv: 1.50, min: 30 },
+  { codigo: 'PC042', desc_en: 'DXN Toothbrush (For Children)', desc_es: 'Cepillo Dental para Niños DXN', precio: 11851.86, sv: 2.80, pv: 1.50, min: 30 },
+  { codigo: 'PC133', desc_en: 'DXN Gano Body Oil', desc_es: 'Aceite Corporal Gano DXN', precio: 28783.09, sv: 7.20, pv: 3.80, min: 20 },
+  { codigo: 'SC114', desc_en: 'DXN Organics Hydrating Cream', desc_es: 'Crema Hidratante Orgánica DXN', precio: 31040.58, sv: 7.80, pv: 7.80, min: 12 },
+  { codigo: 'SC115', desc_en: 'DXN Organics Firming Cream', desc_es: 'Crema Reafirmante Orgánica DXN', precio: 31040.58, sv: 7.80, pv: 7.80, min: 12 },
+  { codigo: 'SC116', desc_en: 'DXN Organics Moisturizing Cream', desc_es: 'Crema Humectante Orgánica DXN', precio: 31040.58, sv: 7.80, pv: 7.80, min: 12 },
+  { codigo: 'SC117', desc_en: 'DXN Ultra Nutritive Cream', desc_es: 'Crema Ultra Nutritiva DXN', precio: 17871.85, sv: 4.50, pv: 4.50, min: 24 },
+  { codigo: 'SC118', desc_en: 'DXN Deep Moisturizing Cream', desc_es: 'Crema Humectante Profunda DXN', precio: 17871.85, sv: 4.50, pv: 4.50, min: 24 },
+  { codigo: 'SC119', desc_en: 'DXN Maximum Hydration Cream', desc_es: 'Crema de Máxima Hidratación DXN', precio: 17871.85, sv: 4.50, pv: 4.50, min: 24 },
+  { codigo: 'SC120', desc_en: 'DXN Total Moisturizing Cream', desc_es: 'Crema Humectante Total DXN', precio: 9594.36, sv: 2.40, pv: 2.40, min: 24 },
+  { codigo: 'SC121', desc_en: 'DXN Smoothness and Nourishment Cream', desc_es: 'Crema Suavizante y Nutritiva DXN', precio: 9594.36, sv: 2.40, pv: 2.40, min: 24 },
+];
+
 const mncCantidades = new Map();
+const mncPreciosEditados = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem('dxn_mnc_precios_v1') || '{}');
+    return new Map(Object.entries(raw).map(([k, v]) => [k, Number(v)]));
+  } catch {
+    return new Map();
+  }
+})();
 let mncFiltro = 'todos';
+
+function redondeoDecenasDxn(val) {
+  const v = Math.round(Number(val || 0) * 100) / 100;
+  if (v <= 0) return 0;
+  return Math.floor((v + 5) / 10) * 10;
+}
+
+function leerDatosDistribuidorCompraUI() {
+  return {
+    nombre: (el('mnc-dist-nombre')?.value || 'DANIEL ROBERTO RUIZ').trim(),
+    nro_distribuidor: (el('mnc-dist-nro')?.value || '610034508').trim(),
+    cuit_dni: (el('mnc-dist-cuit')?.value || '20-26988554-9').trim(),
+    telefono: (el('mnc-dist-tel')?.value || '').trim(),
+    email: (el('mnc-dist-email')?.value || '').trim(),
+    calle: (el('mnc-dist-calle')?.value || 'SALTA 707').trim(),
+    localidad: (el('mnc-dist-loc')?.value || 'SAN SALVADOR DE JUJUY').trim(),
+    provincia: (el('mnc-dist-prov')?.value || 'JUJUY').trim(),
+    codigo_postal: (el('mnc-dist-cp')?.value || '4600').trim(),
+    condicion_iva: el('mnc-dist-iva')?.value || 'RI',
+    cargo_envio: Math.max(0, Number(el('mnc-envio')?.value ?? 7200)),
+    metodo_pago: el('mnc-pago')?.value || 'Transferencia electrónica',
+    productos_agotados: (el('mnc-agotados')?.value || '').trim(),
+  };
+}
+
+function guardarDatosDistribuidorCompraLocal() {
+  try {
+    localStorage.setItem('dxn_mnc_dist_v1', JSON.stringify(leerDatosDistribuidorCompraUI()));
+  } catch {}
+}
+
+function cargarDatosDistribuidorCompraLocal(emailDefault = '') {
+  try {
+    const saved = JSON.parse(localStorage.getItem('dxn_mnc_dist_v1') || '{}');
+    const setIf = (id, val) => { if (el(id) && val !== undefined && val !== null && val !== '') el(id).value = String(val); };
+    setIf('mnc-dist-nombre', saved.nombre);
+    setIf('mnc-dist-nro', saved.nro_distribuidor);
+    setIf('mnc-dist-cuit', saved.cuit_dni);
+    setIf('mnc-dist-tel', saved.telefono);
+    setIf('mnc-dist-email', saved.email || emailDefault);
+    setIf('mnc-dist-calle', saved.calle);
+    setIf('mnc-dist-loc', saved.localidad);
+    setIf('mnc-dist-prov', saved.provincia);
+    setIf('mnc-dist-cp', saved.codigo_postal);
+    setIf('mnc-dist-iva', saved.condicion_iva);
+    if (saved.cargo_envio !== undefined && el('mnc-envio')) el('mnc-envio').value = String(saved.cargo_envio);
+  } catch {}
+}
 
 function obtenerCatalogoConStockCompra() {
   const mapStock = new Map();
   for (const s of cacheStockDatos || []) {
     if (s.codigo) mapStock.set(String(s.codigo).toUpperCase(), s);
   }
-  const vistos = new Set();
-  const lista = [];
+  const mapCat = new Map();
   for (const p of catalogoProductos || []) {
-    const cod = String(p.codigo || '').toUpperCase();
-    if (!cod || vistos.has(cod)) continue;
-    vistos.add(cod);
-    const st = mapStock.get(cod);
-    const stockDxn = st ? Number(st.stock_dxn ?? p.stock_actual ?? 0) : Number(p.stock_actual || 0);
+    if (p.codigo) mapCat.set(String(p.codigo).toUpperCase(), p);
+  }
+  const aliasStock = { FB344: 'FB343', PC133: 'PC007' };
+  return DXN_CATALOGO_COMPRA_OFICIAL.map((of) => {
+    const cod = of.codigo;
+    const alt = aliasStock[cod];
+    const st = mapStock.get(cod) || (alt ? mapStock.get(alt) : null);
+    const cp = mapCat.get(cod) || (alt ? mapCat.get(alt) : null);
+    const stockDxn = st ? Number(st.stock_dxn ?? cp?.stock_actual ?? 0) : Number(cp?.stock_actual || 0);
     const enCamino = st ? Number(st.en_camino || 0) : 0;
-    const stockTeo = st ? Number(st.stock_efectivo ?? st.esperado_local ?? Math.max(0, stockDxn - enCamino)) : stockDxn;
-    lista.push({
+    const stockTeo = st
+      ? Number(st.stock_efectivo ?? st.esperado_local ?? Math.max(0, stockDxn - enCamino))
+      : (cp?.stock_fisico != null ? Number(cp.stock_fisico) : stockDxn);
+    const precioEdit = mncPreciosEditados.get(cod);
+    return {
       codigo: cod,
-      nombre: p.nombre || st?.nombre || cod,
+      desc_en: of.desc_en,
+      desc_es: of.desc_es,
+      nombre: `${of.desc_en} / ${of.desc_es}`,
       stock_dxn: stockDxn,
       en_camino: enCamino,
       stock_teorico: stockTeo,
-      precio_unitario: Number(p.precio_unitario || 0),
-      pv_unitario: Number(p.pv_unitario || 0),
-      sv_unitario: Number(p.sv_unitario || 0),
-    });
-  }
-  return lista.sort((a, b) => a.stock_teorico - b.stock_teorico || a.nombre.localeCompare(b.nombre, 'es'));
+      precio_unitario: Number.isFinite(precioEdit) && precioEdit > 0 ? precioEdit : of.precio,
+      pv_unitario: of.pv,
+      sv_unitario: of.sv,
+      orden_minima: of.min,
+    };
+  });
 }
 
 function seleccionarModoModalCompra(modo) {
@@ -7840,19 +7951,27 @@ function actualizarTotalesNuevaCompra(listaCatalogo) {
   }
   const cantProds = items.length;
   const cantUnid = items.reduce((a, i) => a + i.cantidad, 0);
-  const sub = items.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0);
+  const totalA = Math.round(items.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0) * 100) / 100;
+  const envioB = Math.max(0, Number(el('mnc-envio')?.value ?? 7200));
+  const totalAB = totalA > 0 ? Math.round((totalA + envioB) * 100) / 100 : 0;
+  const totalRed = totalAB > 0 ? redondeoDecenasDxn(totalAB) : 0;
   const pv = items.reduce((a, i) => a + i.cantidad * i.pv_unitario, 0);
   const sv = items.reduce((a, i) => a + i.cantidad * i.sv_unitario, 0);
 
   const bSel = el('mnc-fil-sel');
   if (bSel) bSel.textContent = `En mi pedido (${cantProds})`;
+  if (el('mnc-res-a')) el('mnc-res-a').textContent = fmtArs(totalA);
+  if (el('mnc-res-b')) el('mnc-res-b').textContent = fmtArs(envioB);
+  if (el('mnc-res-ab')) el('mnc-res-ab').textContent = fmtArs(totalAB);
+  if (el('mnc-res-red')) el('mnc-res-red').textContent = fmtArs(totalRed);
+
   const res = el('mnc-totales-resumen');
   const subEl = el('mnc-totales-sub');
-  if (res) res.textContent = `${cantProds} producto(s) · ${fmtCant(cantUnid)} u. · Total estimado: ${fmtArs(sub)}`;
+  if (res) res.textContent = `${cantProds} producto(s) · ${fmtCant(cantUnid)} u. · Total a transferir (redondeado): ${fmtArs(totalRed)}`;
   if (subEl) {
     subEl.textContent = cantProds
-      ? `PV: ${fmtNum(pv)} · SV: ${fmtNum(sv)} · Los precios definitivos los confirma DXN ARGENTINA SRL al emitir la orden.`
-      : 'Escribí las cantidades que querés pedir a DXN ARGENTINA SRL.';
+      ? `Total PV: ${fmtNum(pv)} · Total SV: ${fmtNum(sv)} · Regla DXN: pago único exacto redondeado en decenas.`
+      : 'Elegí cantidades (o tocá +Mín) para armar la Orden de Compra oficial DXN.';
   }
   if (el('mnc-btn-copiar')) el('mnc-btn-copiar').disabled = cantProds === 0;
   if (el('mnc-btn-pdf')) el('mnc-btn-pdf').disabled = cantProds === 0;
@@ -7873,12 +7992,12 @@ function renderizarTablaNuevaCompra() {
       b.style.color = mncFiltro === f ? '#c24515' : '';
     }
   }
-  const q = (el('mnc-buscar')?.value || '').trim().toLocaleLowerCase('es');
+  const q = normalizarTextoBusq(el('mnc-buscar')?.value || '');
   const visibles = todos.filter((p) => {
     if (mncFiltro === 'cero' && p.stock_teorico > 0) return false;
     if (mncFiltro === 'bajo' && p.stock_teorico > 5) return false;
     if (mncFiltro === 'sel' && !(Number(mncCantidades.get(p.codigo) || 0) > 0)) return false;
-    if (q && !`${p.codigo} ${p.nombre}`.toLocaleLowerCase('es').includes(q)) return false;
+    if (q && !normalizarTextoBusq(`${p.codigo} ${p.desc_en} ${p.desc_es}`).includes(q)) return false;
     return true;
   });
 
@@ -7886,7 +8005,7 @@ function renderizarTablaNuevaCompra() {
   if (!visibles.length) {
     const tr = tbody.insertRow();
     const td = tr.insertCell();
-    td.colSpan = 8;
+    td.colSpan = 9;
     td.style.color = '#64748b';
     td.textContent = 'No hay productos que coincidan con este filtro.';
     actualizarTotalesNuevaCompra(todos);
@@ -7896,59 +8015,79 @@ function renderizarTablaNuevaCompra() {
   for (const p of visibles) {
     const cant = Number(mncCantidades.get(p.codigo) || 0);
     const tr = tbody.insertRow();
-    if (cant > 0) tr.style.background = '#fff7f2';
+    if (cant > 0) tr.style.background = '#ecfdf5';
     else if (p.stock_teorico <= 0) tr.classList.add('fila-sin-stock');
 
-    tr.insertCell().innerHTML = `<strong>${escaparHtml(p.codigo)}</strong>`;
-    tr.insertCell().textContent = p.nombre;
+    tr.insertCell().innerHTML = `<strong style="font-family:ui-monospace,monospace;">${escaparHtml(p.codigo)}</strong>`;
+    const tdDesc = tr.insertCell();
+    tdDesc.innerHTML = `<strong>${escaparHtml(p.desc_en)}</strong> <span style="color:#64748b;">/ ${escaparHtml(p.desc_es)}</span>`;
 
-    const tdDxn = tr.insertCell();
-    tdDxn.className = 'num';
-    tdDxn.textContent = fmtCant(p.stock_dxn);
+    const tdSt = tr.insertCell();
+    tdSt.className = 'num';
+    if (p.stock_teorico <= 0) {
+      tdSt.innerHTML = '<span class="st-pill st-pill-cero">0</span>';
+    } else if (p.stock_teorico <= 5) {
+      tdSt.innerHTML = `<span class="st-pill st-pill-bajo">${fmtCant(p.stock_teorico)}</span>`;
+    } else {
+      tdSt.innerHTML = `<span class="st-pill st-pill-ok">${fmtCant(p.stock_teorico)}</span>`;
+    }
 
     const tdCam = tr.insertCell();
     tdCam.className = 'num';
     tdCam.textContent = p.en_camino > 0 ? fmtCant(p.en_camino) : '—';
     if (p.en_camino > 0) tdCam.style.color = '#b45309';
 
-    const tdTeo = tr.insertCell();
-    tdTeo.className = 'num';
-    if (p.stock_teorico <= 0) {
-      tdTeo.innerHTML = '<span class="st-pill st-pill-cero">0 · Sin stock</span>';
-    } else if (p.stock_teorico <= 5) {
-      tdTeo.innerHTML = `<span class="st-pill st-pill-bajo">${fmtCant(p.stock_teorico)}</span>`;
-    } else {
-      tdTeo.textContent = fmtCant(p.stock_teorico);
-    }
-
     const tdPr = tr.insertCell();
     tdPr.className = 'num';
-    tdPr.textContent = p.precio_unitario > 0 ? fmtArs(p.precio_unitario) : '—';
+    const inpPr = document.createElement('input');
+    inpPr.type = 'number';
+    inpPr.min = '0';
+    inpPr.step = '0.01';
+    inpPr.value = p.precio_unitario.toFixed(2);
+    inpPr.title = 'Precio incl. IVA (ARS) — editable si DXN actualiza lista';
+    inpPr.style.cssText = 'width:94px;text-align:right;padding:4px 6px;font-size:11.5px;';
+    tdPr.append(inpPr);
+
+    const tdPvSv = tr.insertCell();
+    tdPvSv.className = 'num';
+    tdPvSv.style.cssText = 'font-size:11px;color:#475569;white-space:nowrap;';
+    tdPvSv.textContent = `${fmtNum(p.sv_unitario)} / ${fmtNum(p.pv_unitario)}`;
+
+    const tdMin = tr.insertCell();
+    tdMin.className = 'num';
+    tdMin.style.cssText = 'background:#fce4d6;font-weight:750;color:#7c2d12;text-align:center;';
+    tdMin.textContent = String(p.orden_minima);
 
     const tdQty = tr.insertCell();
     tdQty.className = 'num';
     const wrapQ = document.createElement('div');
-    wrapQ.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
+    wrapQ.style.cssText = 'display:inline-flex;align-items:center;gap:3px;';
     const bMenos = document.createElement('button');
     bMenos.type = 'button';
     bMenos.className = 'dash-mini-btn';
     bMenos.textContent = '−';
-    bMenos.style.padding = '3px 8px';
+    bMenos.style.padding = '3px 7px';
     const inp = document.createElement('input');
     inp.type = 'number';
     inp.min = '0';
     inp.step = '1';
     inp.value = String(cant);
-    inp.style.cssText = 'width:58px;text-align:center;padding:4px 6px;font-weight:700;';
+    inp.style.cssText = 'width:54px;text-align:center;padding:4px 5px;font-weight:700;';
     const bMas = document.createElement('button');
     bMas.type = 'button';
     bMas.className = 'dash-mini-btn';
     bMas.textContent = '+';
-    bMas.style.padding = '3px 8px';
+    bMas.style.padding = '3px 7px';
+    const bMin = document.createElement('button');
+    bMin.type = 'button';
+    bMin.className = 'dash-mini-btn';
+    bMin.textContent = `+${p.orden_minima}`;
+    bMin.title = `Sumar 1 caja / orden mínima (${p.orden_minima} u.)`;
+    bMin.style.cssText = 'padding:3px 6px;font-size:11px;background:#fff3ec;border-color:#fdba74;color:#c24515;font-weight:700;';
 
     const tdSub = tr.insertCell();
     tdSub.className = 'num';
-    tdSub.style.fontWeight = '700';
+    tdSub.style.fontWeight = '750';
     tdSub.textContent = cant > 0 ? fmtArs(cant * p.precio_unitario) : '—';
 
     const setVal = (v) => {
@@ -7957,13 +8096,25 @@ function renderizarTablaNuevaCompra() {
       else mncCantidades.delete(p.codigo);
       inp.value = String(n);
       tdSub.textContent = n > 0 ? fmtArs(n * p.precio_unitario) : '—';
-      tr.style.background = n > 0 ? '#fff7f2' : '';
+      tr.style.background = n > 0 ? '#ecfdf5' : '';
       actualizarTotalesNuevaCompra(todos);
     };
+    inpPr.addEventListener('change', () => {
+      const nv = Math.max(0, Number(inpPr.value || 0));
+      if (nv > 0) {
+        p.precio_unitario = nv;
+        mncPreciosEditados.set(p.codigo, nv);
+        try { localStorage.setItem('dxn_mnc_precios_v1', JSON.stringify(Object.fromEntries(mncPreciosEditados))); } catch {}
+        const cNow = Number(mncCantidades.get(p.codigo) || 0);
+        tdSub.textContent = cNow > 0 ? fmtArs(cNow * p.precio_unitario) : '—';
+        actualizarTotalesNuevaCompra(todos);
+      }
+    });
     bMenos.addEventListener('click', () => setVal((Number(mncCantidades.get(p.codigo) || 0)) - 1));
     bMas.addEventListener('click', () => setVal((Number(mncCantidades.get(p.codigo) || 0)) + 1));
+    bMin.addEventListener('click', () => setVal((Number(mncCantidades.get(p.codigo) || 0)) + p.orden_minima));
     inp.addEventListener('input', () => setVal(inp.value));
-    wrapQ.append(bMenos, inp, bMas);
+    wrapQ.append(bMenos, inp, bMas, bMin);
     tdQty.append(wrapQ);
   }
   actualizarTotalesNuevaCompra(todos);
@@ -7977,9 +8128,12 @@ async function abrirModalNuevaCompra() {
   seleccionarModoModalCompra('armar');
   if (!catalogoProductos.length) await cargarCatalogosParaPedidos();
   if (!cacheStockDatos.length && usuarioActual) await cargarStockDesdeSupabase(false);
-  renderizarTablaNuevaCompra();
   const cfgM = await cargarConfigMailCache(false);
-  if (el('mnc-mail-para') && !el('mnc-mail-para').value && cfgM?.email_compras) el('mnc-mail-para').value = cfgM.email_compras;
+  cargarDatosDistribuidorCompraLocal(cfgM?.smtp_user || usuarioActual?.email || '');
+  renderizarTablaNuevaCompra();
+  if (el('mnc-mail-para') && !el('mnc-mail-para').value) {
+    el('mnc-mail-para').value = cfgM?.email_compras || 'sales.arg@dxn2u.com';
+  }
   if (el('mnc-mail-cc') && !el('mnc-mail-cc').value && cfgM?.email_cc) el('mnc-mail-cc').value = cfgM.email_cc;
   if (el('mnc-mail-asunto') && !el('mnc-mail-asunto').value) {
     el('mnc-mail-asunto').value = `Orden de Compra — Centro DXN 610034508 (${fmtFechaArg(hoyIsoLocal())})`;
@@ -7987,8 +8141,8 @@ async function abrirModalNuevaCompra() {
   const estM = el('mnc-mail-estado');
   if (estM) {
     estM.innerHTML = cfgM?.configurado
-      ? `<span class="st-pill st-pill-ok">Gmail conectado: ${escaparHtml(cfgM.smtp_user)}</span>`
-      : '<button type="button" class="link-inline" id="mnc-link-cfg-mail">Falta conectar tu Gmail (clic acá)</button>';
+      ? `<span class="st-pill st-pill-ok">Correo conectado: ${escaparHtml(cfgM.smtp_user)}</span>`
+      : '<button type="button" class="link-inline" id="mnc-link-cfg-mail">Falta configurar tu correo (clic acá)</button>';
     el('mnc-link-cfg-mail')?.addEventListener('click', abrirModalConfigMail);
   }
 }
@@ -8208,12 +8362,14 @@ async function previsualizarPdfNuevaCompra() {
   if (!items.length) return;
   try {
     mostrarMsg('mnc-msg', 'Generando PDF automático de la Orden de Compra…', 'info');
+    guardarDatosDistribuidorCompraLocal();
     await previsualizarPdfMail({
       tipo: 'compra',
       referencia: generarReferencia('orden_compra'),
-      medio_pago: el('mnc-pago')?.value || 'Transferencia',
+      medio_pago: el('mnc-pago')?.value || 'Transferencia electrónica',
       observaciones: (el('mnc-obs')?.value || '').trim(),
       adjuntos_nombres: Array.from(el('mnc-mail-files')?.files || []).map((f) => f.name),
+      datos_orden_dxn: leerDatosDistribuidorCompraUI(),
       items,
     });
     mostrarMsg('mnc-msg', '');
@@ -8238,19 +8394,25 @@ async function enviarCompraPorMail() {
     mostrarMsg('mnc-msg', 'Completá el correo destino de compras DXN en el campo "Para".', 'error');
     return;
   }
-  const tot = items.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0);
+  guardarDatosDistribuidorCompraLocal();
+  const datosOrd = leerDatosDistribuidorCompraUI();
+  const totA = Math.round(items.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0) * 100) / 100;
+  const totAB = Math.round((totA + datosOrd.cargo_envio) * 100) / 100;
+  const totRed = redondeoDecenasDxn(totAB);
   const unid = items.reduce((a, i) => a + i.cantidad, 0);
   const ok = confirm(
-    `¿Confirmás enviar esta Orden de Compra por Mail?\n\n` +
+    `¿Confirmás enviar esta Orden de Compra oficial DXN por Mail?\n\n` +
     `Para: ${para}${cc ? `\nCC: ${cc}` : ''}\n` +
-    `Productos: ${items.length} (${fmtCant(unid)} u.) · Ref.: ${fmtArs(tot)}\n` +
-    `PDF automático: ${el('mnc-chk-pdf')?.checked ? 'Sí, adjunto' : 'No'}`
+    `Productos: ${items.length} (${fmtCant(unid)} u.)\n` +
+    `Total Ordenado (A): ${fmtArs(totA)} + Envío: ${fmtArs(datosOrd.cargo_envio)}\n` +
+    `REDONDEO (Decenas ARS): ${fmtArs(totRed)}\n` +
+    `PDF oficial DXN: ${el('mnc-chk-pdf')?.checked ? 'Sí, adjunto' : 'No'}`
   );
   if (!ok) return;
 
   const btn = el('mnc-btn-enviar-mail');
   if (btn) btn.disabled = true;
-  mostrarMsg('mnc-msg', 'Generando PDF y enviando correo desde tu Gmail…', 'info');
+  mostrarMsg('mnc-msg', 'Generando PDF oficial DXN y enviando correo…', 'info');
   try {
     const refLocal = generarReferencia('orden_compra');
     const adjuntos = await leerAdjuntosInputBase64(el('mnc-mail-files'));
@@ -8263,10 +8425,11 @@ async function enviarCompraPorMail() {
         para,
         cc,
         asunto,
-        medio_pago: el('mnc-pago')?.value || 'Transferencia',
+        medio_pago: datosOrd.metodo_pago,
         observaciones: (el('mnc-obs')?.value || '').trim(),
         adjuntar_pdf: Boolean(el('mnc-chk-pdf')?.checked),
         enviado_por_nombre: usuarioActual?.nombre || usuarioActual?.email || '',
+        datos_orden_dxn: datosOrd,
         items,
         adjuntos,
       }),
@@ -9011,6 +9174,23 @@ export function inicializarPanelUnificado() {
   if (el('mnc-btn-pdf')) el('mnc-btn-pdf').addEventListener('click', previsualizarPdfNuevaCompra);
   if (el('mnc-btn-guardar')) el('mnc-btn-guardar').addEventListener('click', guardarOrdenCompraDirecta);
   if (el('mnc-btn-enviar-mail')) el('mnc-btn-enviar-mail').addEventListener('click', enviarCompraPorMail);
+  if (el('mnc-envio')) {
+    el('mnc-envio').addEventListener('input', () => {
+      guardarDatosDistribuidorCompraLocal();
+      actualizarTotalesNuevaCompra(obtenerCatalogoConStockCompra());
+    });
+  }
+  if (el('mnc-btn-copiar-cbu')) {
+    el('mnc-btn-copiar-cbu').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('0720784820000001057986');
+        mostrarMsg('mnc-msg', 'CBU Santander Río copiado: 0720784820000001057986', 'ok');
+      } catch {}
+    });
+  }
+  for (const idD of ['mnc-dist-nombre', 'mnc-dist-nro', 'mnc-dist-cuit', 'mnc-dist-tel', 'mnc-dist-email', 'mnc-dist-calle', 'mnc-dist-loc', 'mnc-dist-prov', 'mnc-dist-cp', 'mnc-dist-iva']) {
+    if (el(idD)) el(idD).addEventListener('change', guardarDatosDistribuidorCompraLocal);
+  }
   if (el('mnc-btn-ref-guardadas')) el('mnc-btn-ref-guardadas').addEventListener('click', cargarOrdenesCompraGuardadas);
 
   // Eventos Configurar Gmail y Devoluciones por Mail

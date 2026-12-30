@@ -1262,7 +1262,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.36.0</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.37.0</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -2315,73 +2315,140 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
     </div>
   </div>
 
-  <!-- MODAL DEDICADO: NUEVA COMPRA DE PRODUCTOS A DXN (SIN MEZCLAR CON CASH BILL / VENTAS) -->
+  <!-- MODAL DEDICADO: ORDEN DE COMPRA OFICIAL DXN ARGENTINA (RÉPLICA DEL FORMULARIO OFICIAL + PDF A4 1 PÁGINA) -->
   <div id="modal-nueva-compra" class="modal-fondo" style="z-index:76;" hidden>
-    <div class="modal-caja" style="width:min(1080px,100%);" role="dialog" aria-modal="true" aria-labelledby="mnc-titulo">
-      <div class="modal-cab">
+    <div class="modal-caja" style="width:min(1180px,100%);" role="dialog" aria-modal="true" aria-labelledby="mnc-titulo">
+      <div class="modal-cab" style="background:#1a365d;color:#fff;margin:-20px -20px 14px;padding:14px 20px;border-radius:14px 14px 0 0;border-bottom:0;">
         <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#d94e1f;">Orden de compra a proveedor</div>
-          <h2 id="mnc-titulo" style="margin-top:2px;">Nueva compra a DXN</h2>
-          <small style="display:block;color:#64748b;">Proveedor: <strong>DXN ARGENTINA SRL (00000047)</strong> · Centro 610034508 — Elegí las cantidades mirando tu stock real y lo que viene en camino.</small>
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#fed7aa;">DXN ARGENTINA SRL · CUIT 33-71206219-9</div>
+          <h2 id="mnc-titulo" style="margin:2px 0 0;color:#fff;font-size:18px;">Orden de Compra para Centros de Distribución (Argentina)</h2>
+          <small style="display:block;color:#cbd5e1;margin-top:2px;">Modelo oficial DXN (44 productos con orden mínima, envío $ 7.200 y redondeo a decenas) · PDF A4 exacto listo para enviar a <strong>sales.arg@dxn2u.com</strong>.</small>
         </div>
-        <button id="mnc-cerrar" type="button">✕ Cerrar</button>
+        <button id="mnc-cerrar" type="button" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28);">✕ Cerrar</button>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eceef2;">
-        <button id="mnc-modo-armar" class="btn-primario" type="button">Armar orden de compra</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eceef2;">
+        <button id="mnc-modo-armar" class="btn-primario" type="button">Armar orden oficial DXN</button>
         <button id="mnc-modo-guardadas" type="button">Órdenes guardadas</button>
+        <span style="margin-left:auto;font-size:11.5px;color:#475569;">
+          Santander Río · Cta <strong>784-010579/8</strong> · CBU <code>0720784820000001057986</code>
+          <button id="mnc-btn-copiar-cbu" type="button" class="dash-mini-btn" style="margin-left:5px;padding:3px 8px;font-size:11px;">Copiar CBU</button>
+        </span>
       </div>
 
-      <!-- SECCIÓN 1: ARMAR COMPRA -->
+      <!-- SECCIÓN 1: ARMAR COMPRA OFICIAL DXN -->
       <div id="mnc-sec-armar">
+        <details style="margin-bottom:10px;padding:10px 13px;border:1px solid #dbe4ee;border-radius:11px;background:#f8fafc;">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#1a365d;">
+            Datos del Distribuidor Independiente (se guardan automáticamente para tus próximas compras)
+          </summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px;font-size:12px;">
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">Nombre
+              <input id="mnc-dist-nombre" type="text" value="DANIEL ROBERTO RUIZ">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">N° Distribuidor
+              <input id="mnc-dist-nro" type="text" value="610034508">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">CUIT / DNI
+              <input id="mnc-dist-cuit" type="text" value="20-26988554-9">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">Teléfono
+              <input id="mnc-dist-tel" type="text" placeholder="Ej: 388-...">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">Email
+              <input id="mnc-dist-email" type="email" placeholder="Tu correo">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">Calle y Número
+              <input id="mnc-dist-calle" type="text" value="SALTA 707">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">Localidad
+              <input id="mnc-dist-loc" type="text" value="SAN SALVADOR DE JUJUY">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">Provincia
+              <input id="mnc-dist-prov" type="text" value="JUJUY">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">Código Postal
+              <input id="mnc-dist-cp" type="text" value="4600">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-weight:600;">Condición frente al IVA
+              <select id="mnc-dist-iva">
+                <option value="RI" selected>Responsable Inscripto</option>
+                <option value="MO">Monotributo</option>
+                <option value="CF">Consumidor final</option>
+              </select>
+            </label>
+          </div>
+        </details>
+
         <div class="controles" style="gap:8px;margin-bottom:10px;">
-          <input id="mnc-buscar" type="search" placeholder="Buscar producto por código o nombre…" style="flex:1 1 220px;">
-          <button id="mnc-fil-todos" type="button" class="dash-mini-btn" data-activo="true">Todos</button>
+          <input id="mnc-buscar" type="search" placeholder="Escribí código o nombre del producto…" style="flex:1 1 220px;">
+          <button id="mnc-fil-todos" type="button" class="dash-mini-btn" data-activo="true">Todos (44)</button>
           <button id="mnc-fil-cero" type="button" class="dash-mini-btn">Sin stock (0)</button>
           <button id="mnc-fil-bajo" type="button" class="dash-mini-btn">Stock bajo (≤ 5)</button>
           <button id="mnc-fil-sel" type="button" class="dash-mini-btn">En mi pedido (0)</button>
         </div>
 
-        <div style="overflow-x:auto;max-height:46vh;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
-          <table class="factura-tabla" aria-label="Productos disponibles para comprar a DXN">
+        <div style="overflow-x:auto;max-height:43vh;border:1px solid #d7e0ea;border-radius:12px;background:#fff;">
+          <table class="factura-tabla" aria-label="Lista oficial de compra DXN Argentina">
             <thead>
-              <tr>
-                <th>Código</th>
-                <th>Producto</th>
-                <th class="num">Stock DXN</th>
-                <th class="num">En camino</th>
-                <th class="num">Stock teórico</th>
-                <th class="num">Precio ref.</th>
-                <th class="num" style="width:148px;">Cant. a comprar</th>
-                <th class="num">Subtotal</th>
+              <tr style="background:#1a365d;color:#fff;">
+                <th style="color:#fff;">Código</th>
+                <th style="color:#fff;">Descripción (Inglés / Español)</th>
+                <th class="num" style="color:#fff;">Stock</th>
+                <th class="num" style="color:#fff;">En camino</th>
+                <th class="num" style="color:#fff;width:112px;">Precio (IVA incl.)</th>
+                <th class="num" style="color:#fff;">SV / PV</th>
+                <th class="num" style="color:#fff;background:#c26d3a;">Mín.</th>
+                <th class="num" style="color:#fff;width:185px;">Unidades</th>
+                <th class="num" style="color:#fff;">Total (ARS)</th>
               </tr>
             </thead>
             <tbody id="mnc-prods-body">
-              <tr><td colspan="8" style="color:#64748b;">Cargando catálogo y stock…</td></tr>
+              <tr><td colspan="9" style="color:#64748b;">Cargando lista oficial DXN y stock…</td></tr>
             </tbody>
           </table>
         </div>
 
-        <div class="controles" style="gap:10px;margin-top:12px;">
-          <label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;">Medio de pago:
-            <select id="mnc-pago" style="padding:6px 10px;font-size:12.5px;">
-              <option value="Transferencia" selected>Transferencia</option>
-              <option value="Efectivo">Efectivo</option>
-              <option value="Tarjeta">Tarjeta</option>
-              <option value="Otro">Otro</option>
-            </select>
-          </label>
-          <input id="mnc-obs" type="text" placeholder="Nota opcional (ej: Reposición semanal, adjunto transferencia…)" style="flex:1 1 240px;">
+        <!-- RESUMEN DE PAGO OFICIAL DXN (A + B + REDONDEO A DECENAS) -->
+        <div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px;">
+          <div style="padding:11px 13px;border:1px solid #dbe4ee;border-radius:12px;background:#f8fafc;display:grid;gap:8px;">
+            <strong style="font-size:12px;color:#1a365d;text-transform:uppercase;">Método de pago y notas</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label style="font-size:12px;font-weight:600;flex:1 1 160px;display:flex;flex-direction:column;gap:3px;">Método de pago
+                <select id="mnc-pago" style="padding:6px 10px;font-size:12.5px;">
+                  <option value="Transferencia electrónica" selected>Transferencia electrónica</option>
+                  <option value="Depósito bancario">Depósito bancario</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:600;width:140px;display:flex;flex-direction:column;gap:3px;">Cargo por envío (B) $
+                <input id="mnc-envio" type="number" min="0" step="10" value="7200" style="padding:6px 9px;font-weight:700;">
+              </label>
+            </div>
+            <input id="mnc-agotados" type="text" placeholder="Productos temporalmente agotados (opcional, figura en la planilla)">
+            <input id="mnc-obs" type="text" placeholder="Nota opcional para el cuerpo del mail (ej: Adjunto transferencia y DNI)">
+          </div>
+
+          <div style="padding:11px 14px;border:1.5px solid #bfdbfe;border-radius:12px;background:#eff6ff;display:grid;gap:5px;font-size:12.5px;">
+            <strong style="font-size:12px;color:#1a365d;text-transform:uppercase;margin-bottom:2px;">Resumen de Pago Oficial DXN (ARS)</strong>
+            <div style="display:flex;justify-content:space-between;"><span>Total Ordenado (A):</span><strong id="mnc-res-a">$ 0,00</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Cargo por Envío (B):</span><strong id="mnc-res-b">$ 7.200,00</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Total a Pagar (A + B):</span><strong id="mnc-res-ab">$ 0,00</strong></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;margin-top:3px;border-top:1.5px solid #93c5fd;font-size:14.5px;color:#1a365d;">
+              <strong>REDONDEO (Decenas ARS):</strong>
+              <strong id="mnc-res-red" style="font-size:16px;color:#b91c1c;">$ 0,00</strong>
+            </div>
+            <div id="mnc-totales-sub" style="font-size:11.5px;color:#475569;">Monto exacto único a transferir (redondeo en decenas según regla DXN).</div>
+          </div>
         </div>
 
         <div style="margin-top:10px;padding:11px 13px;border:1px solid #f0dfd6;border-radius:12px;background:#fffaf7;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:12.5px;color:#c24515;">Envío directo por Mail (Gmail) a DXN</strong>
-            <span id="mnc-mail-estado" style="font-size:11.5px;color:#64748b;">Verificando Gmail…</span>
+            <strong style="font-size:12.5px;color:#c24515;">Envío directo por Mail a DXN (orden + comprobante + DNI)</strong>
+            <span id="mnc-mail-estado" style="font-size:11.5px;color:#64748b;">Verificando correo…</span>
           </div>
           <div class="cot-form-grid">
-            <label>Para (mail de compras DXN) *
-              <input id="mnc-mail-para" type="email" placeholder="Ej: pedidos@dxnargentina.com">
+            <label>Para (mail oficial compras DXN) *
+              <input id="mnc-mail-para" type="email" value="sales.arg@dxn2u.com" placeholder="sales.arg@dxn2u.com">
             </label>
             <label>CC (opcional)
               <input id="mnc-mail-cc" type="text" placeholder="Copia opcional">
@@ -2389,27 +2456,26 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <label style="grid-column: span 2;">Asunto del correo
               <input id="mnc-mail-asunto" type="text" placeholder="Orden de Compra — Centro DXN 610034508">
             </label>
-            <label style="grid-column: span 2;">Adjuntar comprobante de transferencia / archivos (PDF o imagen, opcional)
+            <label style="grid-column: span 2;">Adjuntar comprobante de pago y DNI (PDF o imagen — podés elegir varios archivos)
               <input id="mnc-mail-files" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.doc,.docx">
             </label>
           </div>
           <label style="display:inline-flex;align-items:center;gap:7px;margin-top:7px;font-size:12px;color:#334155;cursor:pointer;">
             <input id="mnc-chk-pdf" type="checkbox" checked style="width:auto;padding:0;">
-            <span>Generar y adjuntar automáticamente el PDF oficial de la Orden de Compra</span>
+            <span>Adjuntar automáticamente la <strong>Orden de Compra oficial DXN en PDF (1 página A4)</strong></span>
           </label>
         </div>
 
         <div class="arca-sel-bar" style="margin-top:10px;">
           <div>
-            <strong id="mnc-totales-resumen" style="font-size:14px;">0 productos · 0 unidades · Total est.: $ 0,00</strong>
-            <div id="mnc-totales-sub" style="font-size:12px;color:#5b6b66;margin-top:2px;">Elegí cantidades arriba para armar tu orden de compra a DXN.</div>
+            <strong id="mnc-totales-resumen" style="font-size:14px;">0 productos · 0 unidades · A transferir: $ 0,00</strong>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="mnc-btn-limpiar" type="button">Limpiar</button>
             <button id="mnc-btn-copiar" type="button" disabled>Copiar lista</button>
-            <button id="mnc-btn-pdf" type="button" disabled title="Ver el PDF automático antes de enviar el mail">Ver PDF</button>
+            <button id="mnc-btn-pdf" type="button" disabled title="Ver / descargar el PDF oficial A4 de DXN antes de enviar">Ver PDF oficial DXN</button>
             <button id="mnc-btn-guardar" type="button" disabled>Guardar borrador</button>
-            <button id="mnc-btn-enviar-mail" class="btn-primario" type="button" disabled>Enviar compra por Mail</button>
+            <button id="mnc-btn-enviar-mail" class="btn-primario" type="button" disabled>Enviar orden por Mail a DXN</button>
           </div>
         </div>
         <div id="mnc-msg" class="msg-box" hidden></div>
@@ -4520,7 +4586,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
     })();
   </script>
   <script type="module">
-    import { inicializarPanelUnificado } from '/panel_unificado.js?v=1.36.0';
+    import { inicializarPanelUnificado } from '/panel_unificado.js?v=1.37.0';
     inicializarPanelUnificado();
   </script>
 
