@@ -1,7 +1,8 @@
 {
-  "version": "1.35.1",
+  "version": "1.36.0",
   "fecha": "2026-12-30",
   "cambios": [
+    "v1.36.0 — Buscador escribible de productos con código de colores de stock en Ventas (Nueva venta / Pedidos) y Cotizaciones: ahora podés escribir código o nombre (sin importar tildes) y navegar con flechas/Enter; cada producto se muestra coloreado según su stock en vivo (Verde = Con stock, Ámbar = Stock bajo ≤ 5 u., Rojo = SIN STOCK) tanto en la lista desplegable como en el campo seleccionado y en la tabla de ítems cargados.",
     "v1.35.1 — Corrección crítica de sintaxis en panel_unificado.js (salto de línea en firma de correo por defecto) que impedía arrancar la conexión automática a Supabase y mostrar el módulo Configuración; agregado cache-bust ?v=1.35.1 en la carga del script.",
     "v1.35.0 — Nuevo módulo 'Configuración' (reemplaza 'Equipo' en el menú lateral, solo Admin): 1) Creación directa de nuevos usuarios del sistema (Nombre, Email, Contraseña con generador rápido y Rol Vendedor/Administrador) vía POST /api/admin/usuarios (verificado por JWT de Admin, sin cerrar tu sesión), más cambio de rol y activación/desactivación en 1 clic desde la tabla. 2) Configuración completa del correo saliente (Gmail/Outlook/SMTP) directo en Configuración para que todo el sistema envíe mails desde tu cuenta, con guía de Contraseña de aplicación, botón 'Enviar mail de prueba' y acceso directo al historial de mails enviados.",
     "v1.34.1 — Auto-conexión automática de Supabase también en Vercel: apenas iniciás sesión en DXN OBS6 (o si ya tenés la sesión DXN activa), el sistema conecta tu cuenta de Supabase solo en segundo plano sin volver a pedir email ni contraseña, y publica inmediatamente la sesión DXN compartida para las demás terminales. Seguridad intacta: solo se activa tras verificar la cookie HttpOnly cifrada con Fernet del login oficial de DXN.",
@@ -70,6 +71,13 @@
   ],
   "updated_at": "2026-12-29",
   "historial": [
+    {
+      "version": "1.36.0",
+      "fecha": "2026-12-30",
+      "cambios": [
+        "v1.36.0 — Buscador escribible de productos con código de colores de stock en Ventas (Nueva venta / Pedidos) y Cotizaciones: ahora podés escribir código o nombre (sin importar tildes) y navegar con flechas/Enter; cada producto se muestra coloreado según su stock en vivo (Verde = Con stock, Ámbar = Stock bajo ≤ 5 u., Rojo = SIN STOCK) tanto en la lista desplegable como en el campo seleccionado y en la tabla de ítems cargados."
+      ]
+    },
     {
       "version": "1.35.1",
       "fecha": "2026-12-30",
