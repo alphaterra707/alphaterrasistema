@@ -193,7 +193,7 @@ function actualizarChipSyncTopbar(texto, estado = '') {
   }
 }
 
-async function refrescarEstadoEquipoUI(intentarAuto = true) {
+async function refrescarEstadoEquipoUI(intentarAuto = true, desdeEventoDxn = false) {
   const pill = el('equipo-pill');
   const formLogin = el('form-equipo-login');
   const btnSalir = el('btn-equipo-salir');
@@ -210,7 +210,9 @@ async function refrescarEstadoEquipoUI(intentarAuto = true) {
       usuarioActual = est;
       window.__dxnEsVendedorSinDxn = !est.esAdmin;
       // Al conectar Supabase, re-chequear sesión DXN compartida (si otra terminal ya ingresó, hereda la sesión sin CAPTCHA!)
-      window.__dxnVerificarSesion?.(false);
+      if (!desdeEventoDxn) {
+        window.__dxnVerificarSesion?.(false);
+      }
       actualizarTopbarCuenta(est);
       actualizarChipSyncTopbar('Supabase listo', 'ok');
       pill.textContent = `${est.esAdmin ? 'Admin' : 'Vendedor'} · ${est.email}`;
@@ -231,7 +233,7 @@ async function refrescarEstadoEquipoUI(intentarAuto = true) {
     usuarioActual = null;
     actualizarTopbarCuenta(est);
     actualizarChipSyncTopbar('Sin conectar', 'warn');
-    pill.textContent = est.autenticado ? 'Cuenta sin permisos en equipo' : 'Conectar una sola vez (queda guardada)';
+    pill.textContent = est.autenticado ? 'Cuenta sin permisos en equipo' : 'Se conecta automáticamente al ingresar a DXN';
     pill.dataset.estado = est.autenticado ? 'error' : 'esperando';
     formLogin.hidden = false;
     btnSalir.hidden = true;
@@ -8606,7 +8608,11 @@ export function inicializarPanelUnificado() {
   if (el('mdev-btn-pdf')) el('mdev-btn-pdf').addEventListener('click', previsualizarPdfDevolucion);
   if (el('mdev-btn-enviar')) el('mdev-btn-enviar').addEventListener('click', enviarDevolucionPorMail);
 
-  document.addEventListener('dxn-sesion-conectada', () => {
+  document.addEventListener('dxn-sesion-conectada', async () => {
+    if (!usuarioActual?.autorizado) {
+      await refrescarEstadoEquipoUI(true, true);
+      return;
+    }
     if (usuarioActual?.esAdmin) {
       autoSincronizarEnSegundoPlano();
     }

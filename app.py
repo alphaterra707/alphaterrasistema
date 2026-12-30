@@ -2545,16 +2545,24 @@ def supabase_config():
 
 @app.post("/api/supabase/auto-session")
 def supabase_auto_session(request: Request):
-    """Vincula automáticamente la sesión Admin de Supabase en la PC local luego de que el
-    administrador ya pasó el login oficial de DXN + CAPTCHA (evita loguearse 2 veces).
-    Solo funciona en loopback y lee SUPABASE_ADMIN_EMAIL / SUPABASE_ADMIN_PASSWORD de .env.local."""
-    client_host = request.client.host if request.client else ""
-    if client_host not in ("127.0.0.1", "::1", "localhost"):
-        raise HTTPException(403, "Solo disponible en la PC local del administrador.")
-
-    sess = obtener_sesion_existente(request)
-    if not sess or not sess.authenticated:
-        return JSONResponse({"ok": False, "motivo": "dxn_no_autenticado"}, headers={"Cache-Control": "no-store"})
+    """Vincula automáticamente la sesión Admin de Supabase luego de que el administrador
+    ya pasó el login oficial de DXN + CAPTCHA (evita tener que loguearse dos veces).
+    - En Vercel: exige cookie HttpOnly firmada con Fernet (dxn_obs_enc) emitida exclusivamente
+      tras superar el login oficial + CAPTCHA en DXN OBS6 (nunca otorga acceso a visitantes
+      anónimos ni escala permisos de cuentas vendedor).
+    - En PC local: exige loopback + sesión DXN activa.
+    Lee SUPABASE_ADMIN_EMAIL / SUPABASE_ADMIN_PASSWORD de variables de entorno o .env.local."""
+    if IS_VERCEL:
+        sess = _deserializar_sesion_cookie(request.cookies.get(DXN_OBS_COOKIE, ""))
+        if not sess or not sess.authenticated:
+            return JSONResponse({"ok": False, "motivo": "dxn_no_autenticado"}, headers={"Cache-Control": "no-store"})
+    else:
+        client_host = request.client.host if request.client else ""
+        if client_host not in ("127.0.0.1", "::1", "localhost"):
+            raise HTTPException(403, "Solo disponible en la PC local del administrador.")
+        sess = obtener_sesion_existente(request)
+        if not sess or not sess.authenticated:
+            return JSONResponse({"ok": False, "motivo": "dxn_no_autenticado"}, headers={"Cache-Control": "no-store"})
 
     url, pub_key = obtener_config_supabase()
     env_local = leer_env_local()
@@ -2577,10 +2585,13 @@ def supabase_auto_session(request: Request):
     try:
         with urllib.request.urlopen(req, timeout=15, context=ctx) as resp:
             data = json.loads(resp.read().decode("utf-8"))
+        access_tok = data.get("access_token") or ""
+        if access_tok:
+            _guardar_sesion_compartida_sb({"url": url, "pub_key": pub_key, "token": access_tok}, sess)
         return JSONResponse(
             {
                 "ok": True,
-                "access_token": data.get("access_token"),
+                "access_token": access_tok,
                 "refresh_token": data.get("refresh_token"),
             },
             headers={"Cache-Control": "no-store"},

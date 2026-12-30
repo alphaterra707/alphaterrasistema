@@ -1,7 +1,8 @@
 {
-  "version": "1.34.0",
+  "version": "1.34.1",
   "fecha": "2026-12-29",
   "cambios": [
+    "v1.34.1 — Auto-conexión automática de Supabase también en Vercel: apenas iniciás sesión en DXN OBS6 (o si ya tenés la sesión DXN activa), el sistema conecta tu cuenta de Supabase solo en segundo plano sin volver a pedir email ni contraseña, y publica inmediatamente la sesión DXN compartida para las demás terminales. Seguridad intacta: solo se activa tras verificar la cookie HttpOnly cifrada con Fernet del login oficial de DXN.",
     "v1.34.0 — Conexión de Gmail propio (SMTP + Contraseña de aplicación cifrada con Fernet) autogestionable desde Compras → 'Configurar Gmail' con guía paso a paso y botón 'Enviar mail de prueba'. Compras por Mail: dentro de '+ Nueva compra' ahora podés adjuntar el comprobante de transferencia/archivos, previsualizar/generar el PDF A4 automático de la Orden de Compra (fpdf2, funciona en Vercel y PC) y enviar el correo directo a DXN. Nuevo módulo '+ Devolución' en Compras: armá reclamos/devoluciones con productos, lote/vencimiento, motivo, fotos/remitos adjuntos, PDF automático de devolución e historial completo de mails enviados (migración SQL 010).",
     "v1.33.1 — Modo Ahorro Cuota Gratis (Vercel + Supabase): guardián de sesión DXN solo chequea cada 15 min cuando la pestaña está visible (97% menos llamadas en segundo plano), caché local ampliada a 10 min en Dashboard/Stock/Ventas/Socios/IOC y caché HTTP de 5 min en scripts estáticos sobre Vercel.",
     "v1.33.0 — Modo Multi-Terminal en Vercel: al iniciar sesión en DXN desde una terminal, la sesión temporal se comparte cifrada con Fernet en Supabase (migración 009_sesion_dxn_compartida.sql) para que todas las demás PCs y celulares del equipo la hereden automáticamente sin pedir CAPTCHA ni cerrarse entre sí. Popup de DXN inteligente: los vendedores ya no quedan bloqueados si nadie abrió DXN todavía, y cualquier usuario puede tocar 'Continuar sin DXN' para trabajar directo en Dashboard, Stock, Ventas, ARCA, Caja y Cotizaciones.",
@@ -67,6 +68,13 @@
   ],
   "updated_at": "2026-12-29",
   "historial": [
+    {
+      "version": "1.34.1",
+      "fecha": "2026-12-29",
+      "cambios": [
+        "v1.34.1 — Auto-conexión automática de Supabase también en Vercel: apenas iniciás sesión en DXN OBS6 (o si ya tenés la sesión DXN activa), el sistema conecta tu cuenta de Supabase solo en segundo plano sin volver a pedir email ni contraseña, y publica inmediatamente la sesión DXN compartida para las demás terminales. Seguridad intacta: solo se activa tras verificar la cookie HttpOnly cifrada con Fernet del login oficial de DXN."
+      ]
+    },
     {
       "version": "1.34.0",
       "fecha": "2026-12-29",
