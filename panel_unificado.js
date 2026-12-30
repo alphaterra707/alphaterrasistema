@@ -5475,8 +5475,12 @@ function actualizarTabsCajaUI() {
   }
 }
 
+function esCajaVisible(c) {
+  return Boolean(c) && c.activa !== false && c.codigo !== 'caja_general';
+}
+
 function poblarSelectoresCaja() {
-  const activas = cacheCajas.filter((c) => c.activa !== false);
+  const activas = cacheCajas.filter(esCajaVisible);
   const selOrig = el('caja-f-caja');
   const selDest = el('caja-f-destino');
   const filCaja = el('caja-fil-caja');
@@ -5515,7 +5519,7 @@ function autoSugerirCajaSegunCuenta() {
   if (!selCta || !selCaja) return;
   const cta = cacheCuentas.find((c) => c.id === selCta.value);
   if (!cta) return;
-  const buscarPorCod = (cod) => cacheCajas.find((c) => c.codigo === cod && c.activa !== false);
+  const buscarPorCod = (cod) => cacheCajas.find((c) => c.codigo === cod && esCajaVisible(c));
   if (cta.codigo === 'ING-TRANSF') {
     const b = buscarPorCod('banco_transf');
     if (b) selCaja.value = b.id;
@@ -5523,8 +5527,8 @@ function autoSugerirCajaSegunCuenta() {
     const d = buscarPorCod('caja_diaria');
     if (d) selCaja.value = d.id;
   } else if (['GAS-ALQ', 'GAS-EMP', 'GAS-MERC'].includes(cta.codigo)) {
-    const g = buscarPorCod('caja_general');
-    if (g) selCaja.value = g.id;
+    const b = buscarPorCod('banco_transf');
+    if (b) selCaja.value = b.id;
   }
 }
 
@@ -5571,10 +5575,10 @@ function abrirFormularioCaja(modo) {
     if (lblOrig) lblOrig.textContent = 'Desde caja origen';
     if (btnTraer) btnTraer.hidden = true;
     if (hint) hint.textContent = 'Pasa plata de una caja a otra sin alterar tus Ingresos ni Gastos del mes.';
-    const cDia = cacheCajas.find((c) => c.codigo === 'caja_diaria');
-    const cGen = cacheCajas.find((c) => c.codigo === 'caja_general');
+    const cDia = cacheCajas.find((c) => c.codigo === 'caja_diaria' && esCajaVisible(c));
+    const cBan = cacheCajas.find((c) => c.codigo === 'banco_transf' && esCajaVisible(c));
     if (cDia && el('caja-f-caja')) el('caja-f-caja').value = cDia.id;
-    if (cGen && el('caja-f-destino')) el('caja-f-destino').value = cGen.id;
+    if (cBan && el('caja-f-destino')) el('caja-f-destino').value = cBan.id;
   }
   el('caja-f-monto')?.focus();
 }
@@ -5584,7 +5588,7 @@ function renderizarTarjetasSaldoCajas() {
   if (!grid) return;
   grid.replaceChildren();
 
-  const activas = cacheCajas.filter((c) => c.activa !== false);
+  const activas = cacheCajas.filter(esCajaVisible);
   let totalDisp = 0;
 
   for (const c of activas) {

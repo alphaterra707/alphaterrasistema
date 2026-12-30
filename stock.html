@@ -779,7 +779,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
 
     /* === MÓDULO CAJA Y GASTOS (PLAN DE CUENTAS SENCILLO) === */
     #vista-caja { background: transparent; border: none; box-shadow: none; padding: 0; }
-    .caja-saldos-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .caja-saldos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .caja-card {
       background: #fff; border: 1px solid #e2ebe6; border-radius: 20px; padding: 18px 18px 16px;
       box-shadow: 0 6px 20px rgba(13, 122, 120, .05); display: flex; flex-direction: column; gap: 6px;
@@ -1262,7 +1262,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.37.0</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.37.1</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -1930,7 +1930,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <input id="caja-f-monto" type="number" step="0.01" min="0.01" placeholder="Ej: 45000" required>
           </label>
           <label style="grid-column: span 2;">Descripción / Nota (opcional)
-            <input id="caja-f-desc" type="text" placeholder="Ej: Ventas del día, Alquiler local, Retiro a Caja General…">
+            <input id="caja-f-desc" type="text" placeholder="Ej: Ventas del día, Alquiler local, Depósito de Caja Día a Banco…">
           </label>
         </div>
 
@@ -4586,7 +4586,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
     })();
   </script>
   <script type="module">
-    import { inicializarPanelUnificado } from '/panel_unificado.js?v=1.37.0';
+    import { inicializarPanelUnificado } from '/panel_unificado.js?v=1.37.1';
     inicializarPanelUnificado();
   </script>
 
