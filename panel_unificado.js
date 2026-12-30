@@ -7854,9 +7854,140 @@ const mncPreciosEditados = (() => {
 let mncFiltro = 'todos';
 
 function redondeoDecenasDxn(val) {
-  const v = Math.round(Number(val || 0) * 100) / 100;
-  if (v <= 0) return 0;
-  return Math.floor((v + 5) / 10) * 10;
+  const centavos = Math.round(Number(val || 0) * 100);
+  if (centavos <= 0) return 0;
+  let decenas = Math.floor(centavos / 1000);
+  if ((centavos % 1000) >= 500) decenas += 1;
+  return decenas * 10;
+}
+
+const MNC_FIRMA_STORAGE_KEY = 'dxn_mnc_firma_png_v1';
+
+function obtenerFirmaPngGuardada() {
+  try {
+    return localStorage.getItem(MNC_FIRMA_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function pintarPreviewFirmaCompra() {
+  const dataUrl = obtenerFirmaPngGuardada();
+  const wrap = el('mnc-firma-preview-wrap');
+  const img = el('mnc-firma-img');
+  const btnDl = el('mnc-firma-btn-dl');
+  const btnDel = el('mnc-firma-btn-quitar');
+  const est = el('mnc-firma-estado');
+  const tiene = Boolean(dataUrl && dataUrl.startsWith('data:image/png'));
+  if (wrap) wrap.hidden = !tiene;
+  if (img) img.src = tiene ? dataUrl : '';
+  if (btnDl) btnDl.hidden = !tiene;
+  if (btnDel) btnDel.hidden = !tiene;
+  if (est) {
+    est.textContent = tiene
+      ? '✅ Firma PNG guardada — saldrá automáticamente en todos tus PDFs de compra.'
+      : 'Copiá tu firma y pegala con Ctrl+V (o subí una foto/PNG)';
+    est.style.color = tiene ? '#15803d' : '#64748b';
+  }
+}
+
+function procesarImagenFirmaAPng(blobOArchivo) {
+  return new Promise((resolve, reject) => {
+    const quitarBlanco = el('mnc-firma-transp')?.checked !== false;
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer la imagen de la firma.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('El archivo pegado o subido no es una imagen válida.'));
+      img.onload = () => {
+        const maxW = 600;
+        const maxH = 220;
+        const esc = Math.min(1, maxW / img.width, maxH / img.height);
+        const w = Math.max(1, Math.round(img.width * esc));
+        const h = Math.max(1, Math.round(img.height * esc));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+            if (quitarBlanco && a > 0) {
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (lum > 232 && Math.max(r, g, b) - Math.min(r, g, b) < 28) {
+                data[idx + 3] = 0;
+              } else if (lum > 195 && Math.max(r, g, b) - Math.min(r, g, b) < 28) {
+                data[idx + 3] = Math.round(((232 - lum) / 37) * a);
+              }
+            }
+            if (data[idx + 3] > 20) {
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+
+        // Recortar márgenes vacíos para que la firma se apoye prolija sobre la línea del PDF
+        if (maxX >= minX && maxY >= minY) {
+          const pad = 6;
+          const sx = Math.max(0, minX - pad);
+          const sy = Math.max(0, minY - pad);
+          const sw = Math.min(w - sx, (maxX - minX + 1) + pad * 2);
+          const sh = Math.min(h - sy, (maxY - minY + 1) + pad * 2);
+          const out = document.createElement('canvas');
+          out.width = sw;
+          out.height = sh;
+          out.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+          resolve(out.toDataURL('image/png'));
+        } else {
+          resolve(canvas.toDataURL('image/png'));
+        }
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(blobOArchivo);
+  });
+}
+
+async function guardarFirmaDesdeBlob(blob) {
+  try {
+    const pngDataUrl = await procesarImagenFirmaAPng(blob);
+    localStorage.setItem(MNC_FIRMA_STORAGE_KEY, pngDataUrl);
+    pintarPreviewFirmaCompra();
+    mostrarMsg('mnc-msg', '¡Firma convertida a PNG y guardada! Ya aparece abajo en tus PDFs oficiales de compra.', 'ok');
+  } catch (err) {
+    mostrarMsg('mnc-msg', err?.message || 'No se pudo procesar la firma.', 'error');
+  }
+}
+
+async function pegarFirmaDesdePortapapeles() {
+  try {
+    if (navigator.clipboard?.read) {
+      const items = await navigator.clipboard.read();
+      for (const it of items) {
+        const imgType = it.types.find((t) => t.startsWith('image/'));
+        if (imgType) {
+          const blob = await it.getType(imgType);
+          await guardarFirmaDesdeBlob(blob);
+          return;
+        }
+      }
+      mostrarMsg('mnc-msg', 'No encontramos una imagen copiada en el portapapeles. Copiá primero la firma (clic derecho → Copiar imagen o captura de pantalla) y tocá Pegar o Ctrl+V.', 'error');
+      return;
+    }
+  } catch {}
+  el('mnc-firma-zona')?.focus();
+  mostrarMsg('mnc-msg', 'Tocá Ctrl+V ahora para pegar tu firma copiada (o usá "Subir PNG/JPG").', 'info');
 }
 
 function leerDatosDistribuidorCompraUI() {
@@ -7874,12 +8005,14 @@ function leerDatosDistribuidorCompraUI() {
     cargo_envio: Math.max(0, Number(el('mnc-envio')?.value ?? 7200)),
     metodo_pago: el('mnc-pago')?.value || 'Transferencia electrónica',
     productos_agotados: (el('mnc-agotados')?.value || '').trim(),
+    firma_png_b64: obtenerFirmaPngGuardada(),
   };
 }
 
 function guardarDatosDistribuidorCompraLocal() {
   try {
-    localStorage.setItem('dxn_mnc_dist_v1', JSON.stringify(leerDatosDistribuidorCompraUI()));
+    const { firma_png_b64: _f, ...soloDatos } = leerDatosDistribuidorCompraUI();
+    localStorage.setItem('dxn_mnc_dist_v1', JSON.stringify(soloDatos));
   } catch {}
 }
 
@@ -8134,6 +8267,7 @@ async function abrirModalNuevaCompra() {
   if (!cacheStockDatos.length && usuarioActual) await cargarStockDesdeSupabase(false);
   const cfgM = await cargarConfigMailCache(false);
   cargarDatosDistribuidorCompraLocal(cfgM?.smtp_user || usuarioActual?.email || '');
+  pintarPreviewFirmaCompra();
   renderizarTablaNuevaCompra();
   if (el('mnc-mail-para') && !el('mnc-mail-para').value) {
     el('mnc-mail-para').value = cfgM?.email_compras || 'sales.arg@dxn2u.com';
@@ -9192,6 +9326,42 @@ export function inicializarPanelUnificado() {
       } catch {}
     });
   }
+  // Eventos de Firma PNG del Distribuidor (pegar Ctrl+V, subir archivo, descargar PNG o quitar)
+  if (el('mnc-firma-btn-pegar')) el('mnc-firma-btn-pegar').addEventListener('click', pegarFirmaDesdePortapapeles);
+  if (el('mnc-firma-file')) {
+    el('mnc-firma-file').addEventListener('change', async (ev) => {
+      const f = ev.target.files?.[0];
+      if (f) await guardarFirmaDesdeBlob(f);
+      ev.target.value = '';
+    });
+  }
+  if (el('mnc-firma-btn-dl')) {
+    el('mnc-firma-btn-dl').addEventListener('click', () => {
+      const u = obtenerFirmaPngGuardada();
+      if (!u) return;
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'firma_distribuidor_dxn.png';
+      a.click();
+    });
+  }
+  if (el('mnc-firma-btn-quitar')) {
+    el('mnc-firma-btn-quitar').addEventListener('click', () => {
+      try { localStorage.removeItem(MNC_FIRMA_STORAGE_KEY); } catch {}
+      pintarPreviewFirmaCompra();
+    });
+  }
+  document.addEventListener('paste', async (ev) => {
+    const modal = el('modal-nueva-compra');
+    if (!modal || modal.hidden) return;
+    const items = Array.from(ev.clipboardData?.items || []);
+    const imgItem = items.find((i) => i.type && i.type.startsWith('image/'));
+    if (!imgItem) return;
+    ev.preventDefault();
+    const blob = imgItem.getAsFile();
+    if (blob) await guardarFirmaDesdeBlob(blob);
+  });
+
   for (const idD of ['mnc-dist-nombre', 'mnc-dist-nro', 'mnc-dist-cuit', 'mnc-dist-tel', 'mnc-dist-email', 'mnc-dist-calle', 'mnc-dist-loc', 'mnc-dist-prov', 'mnc-dist-cp', 'mnc-dist-iva']) {
     if (el(idD)) el(idD).addEventListener('change', guardarDatosDistribuidorCompraLocal);
   }

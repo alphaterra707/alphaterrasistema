@@ -14,6 +14,7 @@ import datetime as dt
 import hashlib
 import html as html_lib
 import calendar
+import io
 import json
 import math
 import mimetypes
@@ -278,11 +279,15 @@ DXN_CATALOGO_COMPRA_OFICIAL: list[dict[str, Any]] = [
 
 def redondeo_decenas_dxn(valor: float) -> float:
     """Regla oficial DXN Argentina: redondear en decenas (10,00).
-    A partir de $ 5,00 ARS se redondea a la decena siguiente; menor a $ 5,00 a la decena menor."""
-    v = round(float(valor or 0.0), 2)
-    if v <= 0:
+    A partir de $ 5,00 ARS se redondea a la decena siguiente; menor a $ 5,00 a la decena menor.
+    Usa aritmética exacta en centavos enteros para evitar errores de punto flotante."""
+    centavos = int(round(float(valor or 0.0) * 100))
+    if centavos <= 0:
         return 0.0
-    return float(math.floor((v + 5.0) / 10.0) * 10)
+    decenas = centavos // 1000
+    if (centavos % 1000) >= 500:
+        decenas += 1
+    return float(decenas * 10)
 
 
 def generar_pdf_orden_compra_dxn_oficial(
@@ -624,8 +629,31 @@ def generar_pdf_orden_compra_dxn_oficial(
         pdf.cell(W, 3.1, _limpiar_latin1(n_txt))
         y += 3.1
 
-    # 6. Firma y Fecha
+    # 6. Firma (con imagen PNG opcional apoyada sobre la línea) y Fecha
     y = max(y + 4.0, 274.5)
+    firma_b64_raw = str(d.get("firma_png_b64") or "").strip()
+    if firma_b64_raw:
+        try:
+            if "," in firma_b64_raw and firma_b64_raw.lower().startswith("data:"):
+                firma_b64_raw = firma_b64_raw.split(",", 1)[1]
+            firma_bytes = base64.b64decode(firma_b64_raw)
+            if len(firma_bytes) > 64:
+                # Medir dimensiones reales del PNG (IHDR bytes 16..24) para centrarlo y apoyarlo sobre la línea
+                max_w, max_h = 39.0, 11.2
+                img_w, img_h = max_w, max_h
+                if firma_bytes[:8] == b"\x89PNG\r\n\x1a\n" and len(firma_bytes) >= 24:
+                    px_w = int.from_bytes(firma_bytes[16:20], "big")
+                    px_h = int.from_bytes(firma_bytes[20:24], "big")
+                    if px_w > 0 and px_h > 0:
+                        escala = min(max_w / px_w, max_h / px_h)
+                        img_w = px_w * escala
+                        img_h = px_h * escala
+                fx = (X0 + 117.0) + (41.0 - img_w) / 2.0
+                fy = (y + 3.5) - img_h
+                bio_firma = io.BytesIO(firma_bytes)
+                pdf.image(bio_firma, x=fx, y=fy, w=img_w, h=img_h)
+        except Exception:
+            pass
     pdf.set_text_color(20, 32, 48)
     pdf.set_font("Helvetica", "B", 7.0)
     pdf.set_xy(X0 + 82.0, y)
