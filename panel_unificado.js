@@ -454,6 +454,7 @@ async function cargarColaOperaciones() {
 
 async function cargarListaEquipo() {
   const tbody = el('equipo-body');
+  const badge = el('cfg-usr-count');
   if (!tbody || !usuarioActual?.esAdmin) return;
   tbody.replaceChildren();
   try {
@@ -464,20 +465,67 @@ async function cargarListaEquipo() {
       .order('rol', { ascending: true })
       .order('email', { ascending: true });
     if (error) throw error;
-    for (const u of data || []) {
+    const lista = data || [];
+    const activos = lista.filter((x) => x.activo).length;
+    if (badge) {
+      badge.textContent = `${activos} activo${activos === 1 ? '' : 's'} · ${lista.length} total`;
+      badge.dataset.estado = 'ok';
+    }
+    for (const u of lista) {
       const tr = tbody.insertRow();
+      const esPropio = u.user_id === usuarioActual.user.id;
       tr.insertCell().textContent = u.nombre || '—';
       tr.insertCell().textContent = u.email;
-      tr.insertCell().textContent = u.rol;
-      tr.insertCell().textContent = u.activo ? 'Activo' : 'Desactivado';
+
+      const tdRol = tr.insertCell();
+      if (!esPropio) {
+        const selRol = document.createElement('select');
+        selRol.style.cssText = 'padding:4px 8px;font-size:12px;border-radius:7px;';
+        selRol.innerHTML = '<option value="vendedor">Vendedor</option><option value="admin">Administrador</option>';
+        selRol.value = u.rol === 'admin' ? 'admin' : 'vendedor';
+        selRol.addEventListener('change', async () => {
+          selRol.disabled = true;
+          try {
+            const { error: eUpd } = await sb.from('equipo_usuarios').update({ rol: selRol.value }).eq('user_id', u.user_id);
+            if (eUpd) throw eUpd;
+            mostrarMsg('cfg-usr-msg', `Rol actualizado para ${u.email} (${selRol.value}).`, 'ok');
+            await cargarListaEquipo();
+          } catch (err) {
+            mostrarMsg('cfg-usr-msg', err?.message || 'No se pudo cambiar el rol.', 'error');
+            selRol.disabled = false;
+          }
+        });
+        tdRol.append(selRol);
+      } else {
+        const pillRol = document.createElement('span');
+        pillRol.className = 'pill-est';
+        pillRol.dataset.estado = 'ok';
+        pillRol.textContent = u.rol === 'admin' ? 'Administrador' : 'Vendedor';
+        tdRol.append(pillRol);
+      }
+
+      const tdEst = tr.insertCell();
+      const pillEst = document.createElement('span');
+      pillEst.className = 'pill-est';
+      pillEst.dataset.estado = u.activo ? 'ok' : 'error';
+      pillEst.textContent = u.activo ? 'Activo' : 'Desactivado';
+      tdEst.append(pillEst);
+
       const tdAcc = tr.insertCell();
-      if (u.user_id !== usuarioActual.user.id) {
+      if (!esPropio) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = u.activo ? 'Desactivar' : 'Activar';
         btn.addEventListener('click', async () => {
-          await sb.from('equipo_usuarios').update({ activo: !u.activo }).eq('user_id', u.user_id);
-          await cargarListaEquipo();
+          btn.disabled = true;
+          try {
+            const { error: eUpd } = await sb.from('equipo_usuarios').update({ activo: !u.activo }).eq('user_id', u.user_id);
+            if (eUpd) throw eUpd;
+            await cargarListaEquipo();
+          } catch (err) {
+            mostrarMsg('cfg-usr-msg', err?.message || 'No se pudo actualizar el estado.', 'error');
+            btn.disabled = false;
+          }
         });
         tdAcc.append(btn);
       } else {
@@ -485,6 +533,10 @@ async function cargarListaEquipo() {
       }
     }
   } catch (err) {
+    if (badge) {
+      badge.textContent = 'Error';
+      badge.dataset.estado = 'error';
+    }
     const tr = tbody.insertRow();
     const td = tr.insertCell();
     td.colSpan = 5;
@@ -492,6 +544,143 @@ async function cargarListaEquipo() {
       err?.code === 'PGRST205'
         ? 'Ejecutá 003_multiusuario_y_cola_pedidos.sql en Supabase para habilitar la tabla equipo_usuarios.'
         : err?.message || String(err);
+  }
+}
+
+async function crearUsuarioDesdeConfig(ev) {
+  ev.preventDefault();
+  const btn = el('cfg-usr-btn-crear');
+  const nombre = (el('cfg-usr-nombre')?.value || '').trim();
+  const email = (el('cfg-usr-email')?.value || '').trim().toLowerCase();
+  const password = el('cfg-usr-pass')?.value || '';
+  const rol = el('cfg-usr-rol')?.value || 'vendedor';
+  if (!email || !password) return;
+  if (btn) btn.disabled = true;
+  mostrarMsg('cfg-usr-msg', 'Creando usuario en Supabase y habilitando permisos…', 'info');
+  try {
+    const r = await fetch('/api/admin/usuarios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre, email, password, rol }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.detail || d.error || `Error HTTP ${r.status}`);
+    if (el('cfg-usr-nombre')) el('cfg-usr-nombre').value = '';
+    if (el('cfg-usr-email')) el('cfg-usr-email').value = '';
+    if (el('cfg-usr-pass')) el('cfg-usr-pass').value = '';
+    if (el('cfg-usr-rol')) el('cfg-usr-rol').value = 'vendedor';
+    mostrarMsg('cfg-usr-msg', d.mensaje || 'Usuario creado con éxito.', 'ok');
+    await cargarListaEquipo();
+  } catch (err) {
+    mostrarMsg('cfg-usr-msg', err?.message || String(err), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function generarClaveRapidaUsuario() {
+  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  const nums = '23456789';
+  let out = 'Dxn';
+  for (let i = 0; i < 4; i++) out += letras[Math.floor(Math.random() * letras.length)];
+  out += '!';
+  for (let i = 0; i < 3; i++) out += nums[Math.floor(Math.random() * nums.length)];
+  const inp = el('cfg-usr-pass');
+  if (inp) {
+    inp.value = out;
+    inp.type = 'text';
+  }
+}
+
+async function cargarConfigMailEnConfiguracion(forzar = false) {
+  if (!el('cfg-mail-form')) return;
+  const cfg = await cargarConfigMailCache(forzar);
+  if (el('cfg-mail-prov')) el('cfg-mail-prov').value = cfg.proveedor || 'gmail';
+  if (el('cfg-mail-user')) el('cfg-mail-user').value = cfg.smtp_user || '';
+  if (el('cfg-mail-pass')) el('cfg-mail-pass').value = '';
+  if (el('cfg-mail-remitente')) el('cfg-mail-remitente').value = cfg.remitente_nombre || 'Centro de Servicio DXN 610034508';
+  if (el('cfg-mail-host')) el('cfg-mail-host').value = cfg.smtp_host || 'smtp.gmail.com';
+  if (el('cfg-mail-port')) el('cfg-mail-port').value = String(cfg.smtp_port || 587);
+  if (el('cfg-mail-dest-compras')) el('cfg-mail-dest-compras').value = cfg.email_compras || '';
+  if (el('cfg-mail-dest-dev')) el('cfg-mail-dest-dev').value = cfg.email_devoluciones || '';
+  if (el('cfg-mail-cc')) el('cfg-mail-cc').value = cfg.email_cc || '';
+  if (el('cfg-mail-firma')) el('cfg-mail-firma').value = cfg.firma_texto || 'Daniel Roberto Ruiz
+Centro de Servicio DXN 610034508
+Salta 707 - San Salvador de Jujuy';
+  const esCustom = (cfg.proveedor || 'gmail') === 'custom';
+  if (el('cfg-mail-wrap-host')) el('cfg-mail-wrap-host').hidden = !esCustom;
+  if (el('cfg-mail-wrap-port')) el('cfg-mail-wrap-port').hidden = !esCustom;
+  if (el('cfg-mail-clave-est')) {
+    el('cfg-mail-clave-est').textContent = cfg.tiene_clave
+      ? '✅ Contraseña de aplicación guardada y cifrada.'
+      : 'Pendiente: pegá aquí los 16 caracteres de Google App Passwords.';
+  }
+  const pill = el('cfg-mail-pill');
+  if (pill) {
+    if (cfg.configurado) {
+      pill.textContent = `Conectado · ${cfg.smtp_user}`;
+      pill.dataset.estado = 'ok';
+    } else {
+      pill.textContent = 'Sin configurar';
+      pill.dataset.estado = 'esperando';
+    }
+  }
+}
+
+async function guardarConfigMailDesdeConfig(ev) {
+  ev.preventDefault();
+  const btn = el('cfg-mail-btn-guardar');
+  if (btn) btn.disabled = true;
+  mostrarMsg('cfg-mail-msg', 'Guardando configuración de correo…', 'info');
+  try {
+    const r = await fetch('/api/mail/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        proveedor: el('cfg-mail-prov')?.value || 'gmail',
+        smtp_user: (el('cfg-mail-user')?.value || '').trim(),
+        smtp_pass: (el('cfg-mail-pass')?.value || '').trim(),
+        remitente_nombre: (el('cfg-mail-remitente')?.value || '').trim(),
+        smtp_host: (el('cfg-mail-host')?.value || '').trim(),
+        smtp_port: Number(el('cfg-mail-port')?.value || 587),
+        email_compras: (el('cfg-mail-dest-compras')?.value || '').trim(),
+        email_devoluciones: (el('cfg-mail-dest-dev')?.value || '').trim(),
+        email_cc: (el('cfg-mail-cc')?.value || '').trim(),
+        firma_texto: el('cfg-mail-firma')?.value || '',
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.detail || 'Error guardando configuración.');
+    mailConfigCache = d.config;
+    await cargarConfigMailEnConfiguracion(false);
+    const notaNube = d.config?.guardado_nube === false
+      ? ' (Aviso: revisá tu conexión a Supabase para que se comparta en todas las terminales).'
+      : ' Quedó guardado en la nube para todo el sistema.';
+    mostrarMsg('cfg-mail-msg', `Correo guardado.${notaNube} Tocá "Enviar mail de prueba" para verificar el envío.`, 'ok');
+  } catch (err) {
+    mostrarMsg('cfg-mail-msg', err?.message || String(err), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function probarMailDesdeConfig() {
+  const btn = el('cfg-mail-btn-probar');
+  if (btn) btn.disabled = true;
+  mostrarMsg('cfg-mail-msg', 'Conectando al servidor de correo y enviando mail de prueba…', 'info');
+  try {
+    const r = await fetch('/api/mail/probar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ destino: (el('cfg-mail-user')?.value || '').trim() }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.detail || 'Error enviando correo de prueba.');
+    mostrarMsg('cfg-mail-msg', d.mensaje || '¡Mail de prueba enviado con éxito!', 'ok');
+  } catch (err) {
+    mostrarMsg('cfg-mail-msg', err?.message || String(err), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -3212,9 +3401,9 @@ async function recargarVistaActualDesdeSupabase(forzar = false) {
       catalogosPedidosCargados = true;
     }
     await cargarColaOperaciones();
-  } else if (mod === 'Equipo' && usuarioActual?.esAdmin) {
+  } else if ((mod === 'Equipo' || mod === 'Configuración') && usuarioActual?.esAdmin) {
     equipoTabCargado = true;
-    await Promise.all([cargarListaEquipo(), cargarEstadoSyncIncremental()]);
+    await Promise.all([cargarListaEquipo(), cargarConfigMailEnConfiguracion(true), cargarEstadoSyncIncremental()]);
   }
 }
 
@@ -7919,6 +8108,7 @@ async function guardarConfigMailSubmit(ev) {
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) throw new Error(d.detail || 'Error guardando configuración.');
     mailConfigCache = d.config;
+    cargarConfigMailEnConfiguracion(false);
     if (el('mmc-pass')) el('mmc-pass').value = '';
     if (el('mmc-clave-est')) {
       el('mmc-clave-est').textContent = d.config?.tiene_clave
@@ -8565,6 +8755,34 @@ export function inicializarPanelUnificado() {
   }
   if (el('mmc-form')) el('mmc-form').addEventListener('submit', guardarConfigMailSubmit);
   if (el('mmc-btn-probar')) el('mmc-btn-probar').addEventListener('click', probarMailConfig);
+
+  // Eventos de Configuración (Usuarios + Correo del sistema)
+  if (el('cfg-usr-form')) el('cfg-usr-form').addEventListener('submit', crearUsuarioDesdeConfig);
+  if (el('cfg-usr-btn-gen')) el('cfg-usr-btn-gen').addEventListener('click', generarClaveRapidaUsuario);
+  if (el('cfg-usr-btn-ver')) {
+    el('cfg-usr-btn-ver').addEventListener('click', () => {
+      const inp = el('cfg-usr-pass');
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+  }
+  if (el('cfg-mail-prov')) {
+    el('cfg-mail-prov').addEventListener('change', () => {
+      const p = el('cfg-mail-prov').value;
+      const esC = p === 'custom';
+      if (el('cfg-mail-wrap-host')) el('cfg-mail-wrap-host').hidden = !esC;
+      if (el('cfg-mail-wrap-port')) el('cfg-mail-wrap-port').hidden = !esC;
+      if (p === 'gmail') { if (el('cfg-mail-host')) el('cfg-mail-host').value = 'smtp.gmail.com'; if (el('cfg-mail-port')) el('cfg-mail-port').value = '587'; }
+      else if (p === 'outlook') { if (el('cfg-mail-host')) el('cfg-mail-host').value = 'smtp-mail.outlook.com'; if (el('cfg-mail-port')) el('cfg-mail-port').value = '587'; }
+    });
+  }
+  if (el('cfg-mail-form')) el('cfg-mail-form').addEventListener('submit', guardarConfigMailDesdeConfig);
+  if (el('cfg-mail-btn-probar')) el('cfg-mail-btn-probar').addEventListener('click', probarMailDesdeConfig);
+  if (el('cfg-mail-btn-hist')) {
+    el('cfg-mail-btn-hist').addEventListener('click', async () => {
+      await abrirModalDevolucion();
+      seleccionarTabDevolucion('hist');
+    });
+  }
 
   const mdev = el('modal-devolucion');
   if (el('mdev-cerrar') && mdev) el('mdev-cerrar').addEventListener('click', () => { mdev.hidden = true; });

@@ -209,14 +209,16 @@ def guardar_config_mail(data: dict[str, Any], sb_ctx: dict[str, str] | None = No
         **{k: cfg.get(k) for k in DEFAULT_MAIL_CFG},
         "actualizado_en": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     }
-    _arca._sb_rest_arca(
+    sb_res = _arca._sb_rest_arca(
         sb_ctx,
         "POST",
         "mail_config?on_conflict=id",
         sb_payload,
         prefer="resolution=merge-duplicates,return=minimal",
     )
-    return config_mail_publica(sb_ctx)
+    pub = config_mail_publica(sb_ctx)
+    pub["guardado_nube"] = sb_res is not None
+    return pub
 
 
 def generar_pdf_orden_o_devolucion(

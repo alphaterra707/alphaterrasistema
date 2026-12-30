@@ -2609,6 +2609,147 @@ def supabase_auto_session(request: Request):
         )
 
 
+def _verificar_admin_supabase(sb_ctx: dict[str, str] | None) -> bool:
+    """Verifica con Supabase (RPC public.es_administrador usando el JWT del usuario) que el llamador es Admin activo."""
+    if not sb_ctx or not sb_ctx.get("token"):
+        return False
+    res = _arca._sb_rest_arca(sb_ctx, "POST", "rpc/es_administrador", {})
+    return res is True
+
+
+@app.post("/api/admin/usuarios")
+async def api_admin_crear_usuario(request: Request):
+    """Crea un usuario nuevo en Supabase Auth (sin cerrar la sesión del Admin) y lo habilita en public.equipo_usuarios.
+    Requiere JWT de Administrador activo en X-Supabase-Token (nunca usa service_role)."""
+    sb_ctx = _sb_ctx_desde_request(request)
+    if not _verificar_admin_supabase(sb_ctx):
+        raise HTTPException(403, "Solo un administrador activo puede crear usuarios del equipo.")
+
+    try:
+        body = await request.json()
+    except Exception as exc:
+        raise HTTPException(400, "JSON inválido.") from exc
+
+    if not isinstance(body, dict):
+        raise HTTPException(400, "Datos inválidos.")
+
+    email = str(body.get("email") or "").strip().lower()
+    password = str(body.get("password") or "")
+    nombre = str(body.get("nombre") or "").strip()
+    rol = str(body.get("rol") or "vendedor").strip().lower()
+
+    if not email or "@" not in email or "." not in email.split("@", 1)[-1]:
+        raise HTTPException(400, "Ingresá un email válido (ej. vendedor@gmail.com).")
+    if len(password) < 6:
+        raise HTTPException(400, "La contraseña debe tener al menos 6 caracteres.")
+    if rol not in ("vendedor", "admin"):
+        raise HTTPException(400, "El rol debe ser 'vendedor' o 'admin'.")
+    if not nombre:
+        nombre = email.split("@", 1)[0]
+
+    url = sb_ctx["url"]
+    pub_key = sb_ctx["pub_key"]
+    ctx = ssl.create_default_context()
+
+    # 1. Crear cuenta en Supabase Auth vía /auth/v1/signup (server-side, sin tocar la sesión del navegador)
+    signup_payload = json.dumps({
+        "email": email,
+        "password": password,
+        "data": {"nombre": nombre, "rol": rol},
+    }).encode("utf-8")
+    req_signup = urllib.request.Request(
+        f"{url}/auth/v1/signup",
+        data=signup_payload,
+        headers={
+            "apikey": pub_key,
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req_signup, timeout=20, context=ctx) as resp:
+            signup_data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raw_err = exc.read().decode("utf-8", errors="replace")
+        try:
+            err_json = json.loads(raw_err)
+            msg_err = err_json.get("msg") or err_json.get("error_description") or err_json.get("message") or raw_err
+        except Exception:
+            msg_err = raw_err
+        low = str(msg_err).lower()
+        if exc.code == 429 or "rate limit" in low:
+            raise HTTPException(
+                429,
+                "Supabase limitó el envío de mails de confirmación por esta hora. "
+                "Podés esperar unos minutos o desactivar 'Confirm email' en Supabase → Authentication → Providers → Email para crear usuarios ilimitados al instante.",
+            ) from exc
+        if "already registered" in low or "already exists" in low:
+            raise HTTPException(
+                409,
+                "Ese email ya está registrado en Supabase Auth. Si ya estaba en el equipo desactivado, podés reactivarlo desde la tabla de usuarios.",
+            ) from exc
+        raise HTTPException(400, f"Supabase Auth rechazó el alta: {str(msg_err)[:220]}") from exc
+    except Exception as exc:
+        raise HTTPException(502, f"No se pudo conectar con Supabase Auth: {exc}") from exc
+
+    user_obj = signup_data.get("user") if isinstance(signup_data.get("user"), dict) else signup_data
+    user_id = str((user_obj or {}).get("id") or "").strip()
+    identities = (user_obj or {}).get("identities")
+    if isinstance(identities, list) and len(identities) == 0:
+        raise HTTPException(
+            409,
+            "Ese email ya estaba registrado en Supabase Auth. Si el usuario estaba desactivado, activalo desde la tabla de abajo.",
+        )
+    if not user_id:
+        raise HTTPException(502, "Supabase creó la solicitud pero no devolvió el ID de usuario.")
+
+    confirmado = bool(
+        signup_data.get("access_token")
+        or (user_obj or {}).get("email_confirmed_at")
+        or (user_obj or {}).get("confirmed_at")
+    )
+
+    # 2. Habilitar al usuario inmediatamente en public.equipo_usuarios usando el JWT del Admin (RLS equipo_admin_escritura)
+    eq_row = {
+        "user_id": user_id,
+        "email": email,
+        "nombre": nombre,
+        "rol": rol,
+        "activo": True,
+    }
+    res_eq = _arca._sb_rest_arca(
+        sb_ctx,
+        "POST",
+        "equipo_usuarios?on_conflict=user_id",
+        eq_row,
+        prefer="resolution=merge-duplicates,return=representation",
+    )
+    if res_eq is None:
+        raise HTTPException(
+            500,
+            "La cuenta se creó en Auth, pero no se pudo registrar en public.equipo_usuarios. Verificá los permisos de administrador.",
+        )
+
+    if confirmado:
+        mensaje = f"Usuario {nombre} ({email}) creado y listo para ingresar inmediatamente con su contraseña."
+    else:
+        mensaje = (
+            f"Usuario {nombre} ({email}) creado y habilitado como {rol}. "
+            "Le llegó un correo de confirmación de Supabase: debe tocar ese link para iniciar sesión por primera vez "
+            "(si querés que entren directo sin confirmar mail, desactivá 'Confirm email' en Supabase → Authentication → Providers → Email)."
+        )
+
+    return JSONResponse(
+        {
+            "ok": True,
+            "confirmado": confirmado,
+            "usuario": eq_row,
+            "mensaje": mensaje,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 def _col_ref_a_indice(ref: str) -> int:
     letras = "".join(ch for ch in ref if ch.isalpha()).upper()
     idx = 0

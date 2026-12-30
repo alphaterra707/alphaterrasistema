@@ -1,7 +1,8 @@
 {
-  "version": "1.34.1",
+  "version": "1.35.0",
   "fecha": "2026-12-29",
   "cambios": [
+    "v1.35.0 — Nuevo módulo 'Configuración' (reemplaza 'Equipo' en el menú lateral, solo Admin): 1) Creación directa de nuevos usuarios del sistema (Nombre, Email, Contraseña con generador rápido y Rol Vendedor/Administrador) vía POST /api/admin/usuarios (verificado por JWT de Admin, sin cerrar tu sesión), más cambio de rol y activación/desactivación en 1 clic desde la tabla. 2) Configuración completa del correo saliente (Gmail/Outlook/SMTP) directo en Configuración para que todo el sistema envíe mails desde tu cuenta, con guía de Contraseña de aplicación, botón 'Enviar mail de prueba' y acceso directo al historial de mails enviados.",
     "v1.34.1 — Auto-conexión automática de Supabase también en Vercel: apenas iniciás sesión en DXN OBS6 (o si ya tenés la sesión DXN activa), el sistema conecta tu cuenta de Supabase solo en segundo plano sin volver a pedir email ni contraseña, y publica inmediatamente la sesión DXN compartida para las demás terminales. Seguridad intacta: solo se activa tras verificar la cookie HttpOnly cifrada con Fernet del login oficial de DXN.",
     "v1.34.0 — Conexión de Gmail propio (SMTP + Contraseña de aplicación cifrada con Fernet) autogestionable desde Compras → 'Configurar Gmail' con guía paso a paso y botón 'Enviar mail de prueba'. Compras por Mail: dentro de '+ Nueva compra' ahora podés adjuntar el comprobante de transferencia/archivos, previsualizar/generar el PDF A4 automático de la Orden de Compra (fpdf2, funciona en Vercel y PC) y enviar el correo directo a DXN. Nuevo módulo '+ Devolución' en Compras: armá reclamos/devoluciones con productos, lote/vencimiento, motivo, fotos/remitos adjuntos, PDF automático de devolución e historial completo de mails enviados (migración SQL 010).",
     "v1.33.1 — Modo Ahorro Cuota Gratis (Vercel + Supabase): guardián de sesión DXN solo chequea cada 15 min cuando la pestaña está visible (97% menos llamadas en segundo plano), caché local ampliada a 10 min en Dashboard/Stock/Ventas/Socios/IOC y caché HTTP de 5 min en scripts estáticos sobre Vercel.",
@@ -68,6 +69,13 @@
   ],
   "updated_at": "2026-12-29",
   "historial": [
+    {
+      "version": "1.35.0",
+      "fecha": "2026-12-29",
+      "cambios": [
+        "v1.35.0 — Nuevo módulo 'Configuración' (reemplaza 'Equipo' en el menú lateral, solo Admin): 1) Creación directa de nuevos usuarios del sistema (Nombre, Email, Contraseña con generador rápido y Rol Vendedor/Administrador) vía POST /api/admin/usuarios (verificado por JWT de Admin, sin cerrar tu sesión), más cambio de rol y activación/desactivación en 1 clic desde la tabla. 2) Configuración completa del correo saliente (Gmail/Outlook/SMTP) directo en Configuración para que todo el sistema envíe mails desde tu cuenta, con guía de Contraseña de aplicación, botón 'Enviar mail de prueba' y acceso directo al historial de mails enviados."
+      ]
+    },
     {
       "version": "1.34.1",
       "fecha": "2026-12-29",

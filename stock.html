@@ -1070,7 +1070,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
             <span class="theme-swatch swatch-em"></span>Esmeralda
           </button>
         </div>
-        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.34.1</span>
+        <span id="app-version-badge" class="pill-est" style="cursor:pointer;font-weight:700;" title="Ver historial de versiones">v1.35.0</span>
         <button id="btn-cuenta-topbar" class="user-trigger" type="button" aria-expanded="false" aria-controls="topbar-popover">
           <span id="topbar-avatar" class="user-avatar">DX</span>
           <span class="user-meta">
@@ -1498,56 +1498,190 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       </div>
     </div>
 
-    <!-- VISTA UNIFICADA: EQUIPO, DIAGNÓSTICO SUPABASE E INSPECTOR OBS6 (SOLO ADMIN) -->
+    <!-- VISTA UNIFICADA: CONFIGURACIÓN (USUARIOS DEL EQUIPO, CORREO DEL SISTEMA Y SINCRONIZACIÓN) — SOLO ADMIN -->
     <div id="vista-equipo" class="panel" hidden>
-      <h2 style="margin:0 0 8px;font-size:18px;">Equipo, Base de Datos e Inspector OBS6</h2>
-      <p style="margin:0 0 12px;font-size:12px;color:#5a7368;">
-        Creá nuevos usuarios en Supabase Auth (Authentication → Users) y habilitalos en <code>public.equipo_usuarios</code> con rol <code>vendedor</code> o <code>admin</code>.
-      </p>
+      <!-- SECCIÓN 1: USUARIOS DEL SISTEMA -->
+      <section style="background:#fff;border:1px solid #ece8e4;border-radius:14px;padding:18px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+          <div>
+            <h2 style="margin:0;font-size:18px;">Usuarios del sistema</h2>
+            <p style="margin:3px 0 0;font-size:12px;color:#5a7368;">
+              Creá cuentas para vendedores o administradores directamente desde acá. Los <strong>vendedores</strong> pueden operar en paralelo desde otras PCs o celulares sin acceder a Configuración.
+            </p>
+          </div>
+          <span id="cfg-usr-count" class="pill-est">Cargando…</span>
+        </div>
 
-      <div class="tabla">
-        <table>
-          <thead>
-            <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acción</th></tr>
-          </thead>
-          <tbody id="equipo-body"></tbody>
-        </table>
-      </div>
+        <form id="cfg-usr-form" autocomplete="off" style="margin-top:14px;padding:14px;background:#faf8f6;border:1px solid #efe9e3;border-radius:12px;">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:10px;color:#334155;">+ Crear nuevo usuario</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end;">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Nombre completo
+              <input id="cfg-usr-nombre" type="text" placeholder="Ej: Sofía López" required>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Email de acceso
+              <input id="cfg-usr-email" type="email" placeholder="usuario@gmail.com" autocomplete="off" required>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Contraseña (mín. 6 caracteres)
+              <div style="display:flex;gap:5px;">
+                <input id="cfg-usr-pass" type="password" minlength="6" placeholder="••••••••" autocomplete="new-password" required style="flex:1;min-width:0;">
+                <button id="cfg-usr-btn-ver" type="button" title="Mostrar / ocultar contraseña" style="padding:7px 9px;font-size:12px;">👁</button>
+                <button id="cfg-usr-btn-gen" type="button" title="Generar contraseña segura" style="padding:7px 9px;font-size:11px;">Generar</button>
+              </div>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Rol / permisos
+              <select id="cfg-usr-rol">
+                <option value="vendedor" selected>Vendedor (operación diaria)</option>
+                <option value="admin">Administrador (acceso total)</option>
+              </select>
+            </label>
+            <div>
+              <button id="cfg-usr-btn-crear" type="submit" class="btn-primario" style="width:100%;">+ Crear usuario</button>
+            </div>
+          </div>
+          <div id="cfg-usr-msg" class="msg-box" hidden style="margin-top:10px;margin-bottom:0;"></div>
+        </form>
 
-      <h3 style="margin:20px 0 8px;font-size:15px;">Cierre diario incremental (DXN ↔ Supabase)</h3>
-      <p style="margin:0 0 10px;font-size:12px;color:#5a7368;">
-        Cada día pasado se sincroniza una única vez y queda marcado <strong>cerrado</strong>. Al actualizar solo se piden días pendientes de cierre y el día de hoy (0 re-consultas de historial viejo).
-      </p>
-      <div class="kpis">
-        <div class="kpi"><span>Último día cerrado</span><strong id="sync-kpi-ultimo">—</strong></div>
-        <div class="kpi"><span>Última sincronización</span><strong id="sync-kpi-fecha" style="font-size:14px;">—</strong></div>
-        <div class="kpi"><span>Últimas filas procesadas</span><strong id="sync-kpi-cant">0</strong></div>
-      </div>
-      <div class="controles" style="margin-top:8px;">
-        <button id="btn-sync-incremental-eq" class="btn-primario" type="button">⚡ Sincronizar pendientes + hoy</button>
-        <label style="font-size:12px;">Desde <input id="sync-manual-desde" type="date"></label>
-        <label style="font-size:12px;">Hasta <input id="sync-manual-hasta" type="date"></label>
-        <button id="btn-sync-manual" type="button">Re-sincronizar rango manual</button>
-        <button id="btn-limpiar-sync-sim" type="button">Limpiar datos SIM-SYNC</button>
-      </div>
-      <div id="sync-eq-msg" class="msg-box" hidden></div>
-      <div class="tabla">
-        <table>
-          <thead>
-            <tr><th>Fecha</th><th>Estado</th><th>Modo</th><th>Leídas</th><th>Nuevas</th><th>Duplicadas</th><th>Cerrado en</th></tr>
-          </thead>
-          <tbody id="sync-dias-body"></tbody>
-        </table>
-      </div>
+        <div class="tabla" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="equipo-body"></tbody>
+          </table>
+        </div>
+      </section>
 
-      <div class="controles" style="margin-top:16px;">
-        <button id="btn-diag-unificado" class="btn-primario" type="button">Verificar tablas Supabase + RLS</button>
-        <button id="btn-inspeccionar-obs" type="button">Inspeccionar Cash Bill y Compras en OBS6 (solo lectura)</button>
-        <button id="btn-descargar-sandbox" type="button">Descargar copia local para simulador (solo lectura)</button>
-        <a href="/admin" style="font-size:12px;font-weight:650;color:#1e704d;margin-left:auto;">Importación CSV/XLSX y gestión editorial →</a>
-      </div>
-      <pre id="diag-unificado" class="diag-pre">Tocá "Verificar tablas Supabase + RLS" para comprobar la conexión.</pre>
-      <pre id="obs-inspector-out" class="diag-pre">Con tu sesión DXN abierta en la PC local, tocá "Inspeccionar Cash Bill y Compras en OBS6 (solo lectura)" para leer la estructura exacta de cbsc_new.php y órdenes de compra sin enviar nada.</pre>
+      <!-- SECCIÓN 2: CORREO DEL SISTEMA (GMAIL / SMTP) -->
+      <section style="background:#fff;border:1px solid #ece8e4;border-radius:14px;padding:18px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+          <div>
+            <h2 style="margin:0;font-size:18px;">Correo saliente del sistema (Gmail / SMTP)</h2>
+            <p style="margin:3px 0 0;font-size:12px;color:#5a7368;">
+              Cargá tu correo una sola vez y <strong>todo el sistema</strong> (Compras a DXN, Devoluciones con PDF automático, comprobantes adjuntos y pruebas) enviará los mails directamente desde tu cuenta.
+            </p>
+          </div>
+          <span id="cfg-mail-pill" class="pill-est" data-estado="esperando">Verificando…</span>
+        </div>
+
+        <details style="margin:10px 0 14px;background:#fff8f4;border:1px solid #ffdcc9;border-radius:10px;padding:10px 12px;font-size:12px;">
+          <summary style="cursor:pointer;font-weight:700;color:#b84514;">¿Cómo obtengo la Contraseña de aplicación de Gmail en 1 minuto?</summary>
+          <ol style="margin:8px 0 2px;padding-left:18px;line-height:1.55;color:#475569;">
+            <li>Entrá a tu cuenta de Google → <strong>Seguridad</strong> y verificá que tengas activa la <strong>Verificación en 2 pasos</strong>.</li>
+            <li>Entrá a <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="color:#d94e1f;font-weight:700;">myaccount.google.com/apppasswords</a>.</li>
+            <li>Escribí un nombre (ej. <em>Sistema DXN</em>) y tocá <strong>Crear</strong>.</li>
+            <li>Google te muestra una clave de <strong>16 letras</strong> (ej. <code>abcd efgh ijkl mnop</code>): pegala abajo y tocá <strong>Guardar correo</strong>. Queda cifrada con Fernet en la nube.</li>
+          </ol>
+        </details>
+
+        <form id="cfg-mail-form" autocomplete="off" style="display:grid;gap:12px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Proveedor
+              <select id="cfg-mail-prov">
+                <option value="gmail">Gmail (recomendado)</option>
+                <option value="outlook">Outlook / Hotmail</option>
+                <option value="custom">Otro servidor SMTP</option>
+              </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Tu correo (desde donde envía el sistema)
+              <input id="cfg-mail-user" type="email" placeholder="tucorreo@gmail.com" required>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Contraseña de aplicación (16 caracteres)
+              <input id="cfg-mail-pass" type="password" placeholder="Dejá vacío para mantener la guardada" autocomplete="new-password">
+              <small id="cfg-mail-clave-est" style="font-size:11px;font-weight:500;color:#5a7368;">Verificando clave…</small>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Nombre remitente
+              <input id="cfg-mail-remitente" type="text" placeholder="Centro de Servicio DXN 610034508">
+            </label>
+            <label id="cfg-mail-wrap-host" hidden style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Servidor SMTP
+              <input id="cfg-mail-host" type="text" placeholder="smtp.gmail.com">
+            </label>
+            <label id="cfg-mail-wrap-port" hidden style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Puerto SMTP
+              <input id="cfg-mail-port" type="number" value="587" min="1" max="65535">
+            </label>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Destinatario por defecto — Compras a DXN
+              <input id="cfg-mail-dest-compras" type="text" placeholder="compras@dxn... (podés poner varios con coma)">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Destinatario por defecto — Devoluciones
+              <input id="cfg-mail-dest-dev" type="text" placeholder="devoluciones@dxn... (o el mismo correo)">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+              Con copia (CC opcional)
+              <input id="cfg-mail-cc" type="text" placeholder="otro@gmail.com (opcional)">
+            </label>
+          </div>
+
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+            Firma de los mails del sistema
+            <textarea id="cfg-mail-firma" rows="2" placeholder="Daniel Roberto Ruiz&#10;Centro de Servicio DXN 610034508"></textarea>
+          </label>
+
+          <div id="cfg-mail-msg" class="msg-box" hidden style="margin:0;"></div>
+
+          <div class="controles" style="margin-top:2px;">
+            <button id="cfg-mail-btn-guardar" type="submit" class="btn-primario">Guardar correo</button>
+            <button id="cfg-mail-btn-probar" type="button">Enviar mail de prueba</button>
+            <button id="cfg-mail-btn-hist" type="button" style="margin-left:auto;">Ver historial de mails enviados</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SECCIÓN 3: SINCRONIZACIÓN DXN ↔ SUPABASE Y HERRAMIENTAS AVANZADAS -->
+      <details style="background:#fff;border:1px solid #ece8e4;border-radius:14px;padding:14px 18px;">
+        <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#2b473a;">
+          Sincronización DXN ↔ Supabase y herramientas técnicas
+        </summary>
+        <div style="margin-top:14px;">
+          <h3 style="margin:0 0 8px;font-size:14px;">Cierre diario incremental (DXN ↔ Supabase)</h3>
+          <p style="margin:0 0 10px;font-size:12px;color:#5a7368;">
+            Cada día pasado se sincroniza una única vez y queda marcado <strong>cerrado</strong>. Al actualizar solo se piden días pendientes de cierre y el día de hoy (0 re-consultas de historial viejo).
+          </p>
+          <div class="kpis">
+            <div class="kpi"><span>Último día cerrado</span><strong id="sync-kpi-ultimo">—</strong></div>
+            <div class="kpi"><span>Última sincronización</span><strong id="sync-kpi-fecha" style="font-size:14px;">—</strong></div>
+            <div class="kpi"><span>Últimas filas procesadas</span><strong id="sync-kpi-cant">0</strong></div>
+          </div>
+          <div class="controles" style="margin-top:8px;">
+            <button id="btn-sync-incremental-eq" class="btn-primario" type="button">⚡ Sincronizar pendientes + hoy</button>
+            <label style="font-size:12px;">Desde <input id="sync-manual-desde" type="date"></label>
+            <label style="font-size:12px;">Hasta <input id="sync-manual-hasta" type="date"></label>
+            <button id="btn-sync-manual" type="button">Re-sincronizar rango manual</button>
+            <button id="btn-limpiar-sync-sim" type="button">Limpiar datos SIM-SYNC</button>
+          </div>
+          <div id="sync-eq-msg" class="msg-box" hidden></div>
+          <div class="tabla">
+            <table>
+              <thead>
+                <tr><th>Fecha</th><th>Estado</th><th>Modo</th><th>Leídas</th><th>Nuevas</th><th>Duplicadas</th><th>Cerrado en</th></tr>
+              </thead>
+              <tbody id="sync-dias-body"></tbody>
+            </table>
+          </div>
+
+          <div class="controles" style="margin-top:16px;">
+            <button id="btn-diag-unificado" class="btn-primario" type="button">Verificar tablas Supabase + RLS</button>
+            <button id="btn-inspeccionar-obs" type="button">Inspeccionar Cash Bill y Compras en OBS6 (solo lectura)</button>
+            <button id="btn-descargar-sandbox" type="button">Descargar copia local para simulador (solo lectura)</button>
+            <a href="/admin" style="font-size:12px;font-weight:650;color:#1e704d;margin-left:auto;">Importación CSV/XLSX y gestión editorial →</a>
+          </div>
+          <pre id="diag-unificado" class="diag-pre">Tocá "Verificar tablas Supabase + RLS" para comprobar la conexión.</pre>
+          <pre id="obs-inspector-out" class="diag-pre">Con tu sesión DXN abierta en la PC local, tocá "Inspeccionar Cash Bill y Compras en OBS6 (solo lectura)" para leer la estructura exacta de cbsc_new.php y órdenes de compra sin enviar nada.</pre>
+        </div>
+      </details>
     </div>
     <!-- CAJA DIARIA, CAJA GENERAL Y PLAN DE CUENTAS SENCILLO -->
     <div id="vista-caja" class="panel" hidden>
@@ -3708,8 +3842,8 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
 
     function elegirModulo(nombre) {
       moduloActual = nombre;
-      const navActivo = nombre === 'Pedidos (Cola)' ? 'Ventas' : nombre;
-      document.querySelector('#titulo').textContent = nombre === 'Pedidos (Cola)' ? 'Ventas · Pedidos en cola' : nombre;
+      const navActivo = nombre === 'Pedidos (Cola)' ? 'Ventas' : (nombre === 'Equipo' ? 'Configuración' : nombre);
+      document.querySelector('#titulo').textContent = nombre === 'Pedidos (Cola)' ? 'Ventas · Pedidos en cola' : (nombre === 'Equipo' ? 'Configuración' : nombre);
       for (const boton of document.querySelectorAll('nav button')) {
         const modBtn = boton.dataset.modulo || boton.textContent;
         boton.setAttribute('aria-current', modBtn === navActivo ? 'page' : 'false');
@@ -3748,7 +3882,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         document.dispatchEvent(new CustomEvent('dxn-modulo-cambiado', { detail: { modulo: 'Pedidos (Cola)' } }));
         return;
       }
-      if (nombre === 'Equipo') {
+      if (nombre === 'Equipo' || nombre === 'Configuración') {
         if (vistaEquipo) vistaEquipo.hidden = false;
         document.dispatchEvent(new CustomEvent('dxn-modulo-cambiado', { detail: { modulo: 'Equipo' } }));
         return;
@@ -3800,7 +3934,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
       Socios: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
       IOC: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
       'Pedidos (Cola)': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/>',
-      Equipo: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+      Configuración: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
       Tienda: '<path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>',
     };
     const crearBtnNav = (nombre, onClick, idOpt = '') => {
@@ -3825,7 +3959,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
         crearBtnNav('Caja y Gastos', () => elegirModulo('Caja y Gastos'));
       }
     }
-    const equipoNavButton = crearBtnNav('Equipo', () => elegirModulo('Equipo'), 'nav-btn-equipo');
+    const equipoNavButton = crearBtnNav('Configuración', () => elegirModulo('Configuración'), 'nav-btn-equipo');
     equipoNavButton.hidden = true;
     const tiendaNavButton = crearBtnNav('Tienda', () => location.assign('/panel?view=tienda'));
     const tiendaMode = new URLSearchParams(location.search).get('view') === 'tienda';
@@ -3834,7 +3968,7 @@ body.modo-sandbox .subtabs button[aria-selected="true"]{background:#fef3c7!impor
     function openTienda() { document.body.classList.add('store-embedded'); tiendaNavButton.setAttribute('aria-current','page'); tiendaFrame.srcdoc = catalogHtmlInline; }
 
     selector.addEventListener('change', () => {
-      if (!['Socios', 'Pedidos (Cola)', 'Equipo'].includes(moduloActual)) cargarFiltrosInforme();
+      if (!['Socios', 'Pedidos (Cola)', 'Equipo', 'Configuración'].includes(moduloActual)) cargarFiltrosInforme();
     });
     buscar.addEventListener('input', () => {
       if (moduloActual === 'Ventas' || moduloActual === 'IOC') {
