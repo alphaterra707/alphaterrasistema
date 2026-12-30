@@ -604,9 +604,7 @@ async function cargarConfigMailEnConfiguracion(forzar = false) {
   if (el('cfg-mail-dest-compras')) el('cfg-mail-dest-compras').value = cfg.email_compras || '';
   if (el('cfg-mail-dest-dev')) el('cfg-mail-dest-dev').value = cfg.email_devoluciones || '';
   if (el('cfg-mail-cc')) el('cfg-mail-cc').value = cfg.email_cc || '';
-  if (el('cfg-mail-firma')) el('cfg-mail-firma').value = cfg.firma_texto || 'Daniel Roberto Ruiz
-Centro de Servicio DXN 610034508
-Salta 707 - San Salvador de Jujuy';
+  if (el('cfg-mail-firma')) el('cfg-mail-firma').value = cfg.firma_texto || 'Daniel Roberto Ruiz\nCentro de Servicio DXN 610034508\nSalta 707 - San Salvador de Jujuy';
   const esCustom = (cfg.proveedor || 'gmail') === 'custom';
   if (el('cfg-mail-wrap-host')) el('cfg-mail-wrap-host').hidden = !esCustom;
   if (el('cfg-mail-wrap-port')) el('cfg-mail-wrap-port').hidden = !esCustom;
